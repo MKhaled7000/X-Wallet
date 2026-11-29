@@ -1,0 +1,7 @@
+X-Wallet 15.3.17
+
+- Analysis: the Income/Expenses/Net summary row now has the same height as Records (removed an older taller override). The selected tab is shown by coloring its label instead of a frame.
+- Wallet: Accounts and Cards headers are flat, same color as the rows, with a thin hairline. The separator between Accounts and Cards is plain spacing.
+- Cards: one due column aligned with the accounts balance column. Tap its header word to switch between Total and Next month; the last choice is remembered.
+- Next month = unpaid installments, installment fees and card operations due next calendar month. The old card balance counts in Total only.
+- All wallet rows are 38px. Wallet data, backups and cloud behavior are unchanged.

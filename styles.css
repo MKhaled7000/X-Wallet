@@ -8264,12 +8264,15 @@ html body :is(#trans,#analytics) .day-head {
 #settings .more-menu-stack .more-menu-group+.more-menu-group{border-top:1px solid var(--line);}
 #settings .more-menu-stack .more-menu-rows{background:transparent;border:0;border-radius:0;}
 
-/* Taller Analytics summary strip: vertical breathing room for the amount rectangle */
-html body #analytics .mm-stats-card {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-}
-html body #analytics .mm-stats-card .mm-stat-box {
-  height: 46px !important;
-}
+/* V15.3.17: Analytics summary strip uses the same 48px height as Transactions (removed taller override). */
+
+/* X-Wallet V15.3.17: wallet flat section headers, spacing separator, cards due column toggles between total and next month */
+html body #wallet .wallet-table-head { background: transparent !important; border-bottom: 1px solid var(--line) !important; }
+html body #wallet .wallet-horiz-sep { background: none !important; height: 10px !important; margin: 0 !important; }
+html body #wallet .wth-col-box b.wth-total-gray, html body #wallet .wc-total { color: var(--muted) !important; }
+html body #wallet .wth-due-toggle { color: var(--mint) !important; font-weight: 700 !important; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+html body #wallet #cardsList .listitem { height: 38px !important; min-height: 38px !important; max-height: 38px !important; }
+
+/* V15.3.17: Analytics selector: no frame; the selected label itself is colored */
+html body #analytics .mm-stats-card .mm-stat-box.stat-selected::before { display: none !important; }
+html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color: var(--mint) !important; font-weight: 700 !important; }

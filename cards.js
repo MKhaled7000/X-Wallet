@@ -67,6 +67,29 @@ function reorderWalletItems(entityType,orderedIds){
   state[key]=current.map(item=>selectedIds.has(String(item.id))&&cursor<reordered.length?reordered[cursor++]:item);
   persist();toast(entityType==='account'?'تم حفظ ترتيب الحسابات ✓':'تم حفظ ترتيب البطاقات ✓');
 }
+function walletDueMode(){
+  try{return localStorage.getItem('xw_cards_due_mode')==='next'?'next':'total';}catch(e){return 'total';}
+}
+function toggleWalletDueMode(ev){
+  if(ev){ev.stopPropagation();}
+  try{localStorage.setItem('xw_cards_due_mode',walletDueMode()==='next'?'total':'next');}catch(e){}
+  renderAccountsAndCards();
+}
+function cardNextMonthDue(card,wallet=state){
+  const t=new Date();const n=new Date(t.getFullYear(),t.getMonth()+1,1);
+  const ym=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+  let sum=0;
+  (wallet.cardOps||[]).forEach(o=>{
+    if(o.deletedAt||String(o.cardId)!==String(card.id))return;
+    if(o.type==='installment'){
+      (o.schedules||[]).forEach(sc=>{if(String(sc.month||'').slice(0,7)===ym)sum+=Math.max(0,(Number(sc.amount)||0)-(Number(sc.paid)||0));});
+      if(String(o.feeMonth||'').slice(0,7)===ym)sum+=Math.max(0,(Number(o.feeDue)||0)-(Number(o.feePaid)||0));
+    }else if(String(o.dueDate||'').slice(0,7)===ym){
+      sum+=Math.max(0,(Number(o.amount)||0)-(Number(o.paid)||0));
+    }
+  });
+  return round2(sum);
+}
 function renderAccountsAndCards(){
   const showHidden = (walletToolbarMode === 'hide');
   const allAccounts = (state.accounts || []);
@@ -86,11 +109,12 @@ function renderAccountsAndCards(){
     if(b >= 0) assetsPos = round2(assetsPos + b);
     else accNegDebt = round2(accNegDebt + Math.abs(b));
   }
-  let cardsDebtSum = 0, cardsAvailSum = 0;
+  let cardsDebtSum = 0, cardsAvailSum = 0, cardsNextSum = 0;
   for(const c of allCards){
     if(c.hidden || c.includeInTotals === false) continue;
     cardsDebtSum = round2(cardsDebtSum + cardTotalOutstanding(c));
     cardsAvailSum = round2(cardsAvailSum + cardCurrentAvailable(c));
+    cardsNextSum = round2(cardsNextSum + cardNextMonthDue(c));
   }
   const liabilitiesTotal = round2(cardsDebtSum + accNegDebt);
   const netTotal = round2(assetsPos - liabilitiesTotal);
@@ -109,8 +133,14 @@ function renderAccountsAndCards(){
   }
   const cardAvailEl = document.getElementById('cardAvailTotal');
   if(cardAvailEl) cardAvailEl.textContent = maskable(fmtNum(cardsAvailSum));
+  const dueMode0 = walletDueMode();
   const cardTotalEl = document.getElementById('cardDebtTotal');
-  if(cardTotalEl) cardTotalEl.textContent = maskable(fmtNum(cardsDebtSum));
+  if(cardTotalEl){
+    cardTotalEl.textContent = maskable(fmtNum(dueMode0==='next'?cardsNextSum:cardsDebtSum));
+    cardTotalEl.className = dueMode0==='next' ? 'red' : 'wth-total-gray';
+  }
+  const dueLbl = document.getElementById('cardDueModeLabel');
+  if(dueLbl) dueLbl.textContent = dueMode0==='next' ? 'القادم' : 'الإجمالي';
 
   const renderAccountRow = a => {
     const b = accountBalance(a);
@@ -135,13 +165,14 @@ function renderAccountsAndCards(){
   }
 
   const renderCardRow = c => {
-    const d = cardTotalOutstanding(c), av = cardCurrentAvailable(c);
+    const d = cardTotalOutstanding(c), av = cardCurrentAvailable(c), nx = cardNextMonthDue(c);
+    const dueMode = walletDueMode();
     return `<div class="listitem wallet-order-row wallet-card-two-col ${c.hidden?'is-hidden-item':''}" data-cat-name="${esc(c.id)}" onclick="${walletToolbarMode==='edit' ? `openEditCardModal('${escJs(c.id)}')` : `openCardStatement('${escJs(c.id)}')`}">
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
       <div class="info"><b>${esc(c.name)}</b></div>
       <div class="wallet-card-cols" dir="ltr">
         <span class="wc-avail ${av>0?'mint':''}">${maskable(fmtNum(av))}</span>
-        <span class="wc-debt ${d>0?'red':''}">${maskable(fmtNum(d))}</span>
+        <span class="wc-debt ${dueMode==='next'?(nx>0?'red':''):'wc-total'}">${maskable(fmtNum(dueMode==='next'?nx:d))}</span>
       </div>
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}">${c.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف">🗑</button>
