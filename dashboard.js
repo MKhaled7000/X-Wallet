@@ -301,7 +301,7 @@ function closeAllOpenModalsForce(forceAll){
   if(!forceAll && state?.prefs?.modalMode === 'multi') return;
   ['quickModal','salaryModal','annualReportModal','financialToolsModal','catsManagerModal','statementFullModal',
    'accountModal','themeGridModal','settingsSubModal','aboutAppModal','appDialogModal',
-   'customSelectModal','ymModal','updateAvailableModal','exitConfirmModal'].forEach(mid=>{
+   'customSelectModal','planItemsModal','planModal','ymModal','updateAvailableModal','exitConfirmModal'].forEach(mid=>{
     document.getElementById(mid)?.classList.remove('show');
   });
   if(typeof activeCatDrillState !== 'undefined' && activeCatDrillState) closeCatDetailModal();
