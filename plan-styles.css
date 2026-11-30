@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.22: Plan styles */
+/* X-Wallet V15.3.23: Plan styles */
 /* V15.3.21: الخطة: هيدر صفين (رئيسي/فرعي)، شريط التحديد، فريم أوسع، شاشة البنود، الشريط السفلي ظاهر */
 .plan-sheet thead tr.plan-r1 th{top:0}
 .plan-sheet thead tr.plan-r2 th{top:33px}
@@ -23,3 +23,31 @@ html body:has(#planModal.show) nav.bottom,html body:has(#planItemsModal.show) na
 #planItemsTree.cats-mode-delete .cat-mode-del-el{display:inline-grid!important;border-color:var(--red)!important;color:var(--red)!important}
 
 .plan-selbar button{flex:1}
+
+/* V15.3.23: الهيدر يفضل صفين وهو مطوي، وإجمالي على سطرين */
+.plan-sheet th.tot{white-space:normal;line-height:1.15;padding-top:2px;padding-bottom:2px}
+.plan-collapsed .plan-sheet thead th.tot,.plan-collapsed .plan-sheet thead th.diff,.plan-collapsed .plan-sheet thead th.plan-corner{height:66px}
+.plan-collapsed .plan-sheet tr.plan-yearrow th{height:66px;box-sizing:border-box}
+
+/* V15.3.23: كارت التعريف في بنود الخطة بنفس مقاس صفحة المزيد */
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity {
+  margin:0 0 14px!important;
+  padding:8px 11px!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--panel2)!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  position:static!important;
+}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-logo {
+  width:38px!important;height:38px!important;border-radius:12px!important;
+}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b {font-size:.84rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span {font-size:.7rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag {font-size:.74rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#planItemsModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity {
+  height:56px!important;min-height:56px!important;max-height:none!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
