@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.21: Plan styles */
+/* X-Wallet V15.3.22: Plan styles */
 /* V15.3.21: الخطة: هيدر صفين (رئيسي/فرعي)، شريط التحديد، فريم أوسع، شاشة البنود، الشريط السفلي ظاهر */
 .plan-sheet thead tr.plan-r1 th{top:0}
 .plan-sheet thead tr.plan-r2 th{top:33px}
@@ -12,9 +12,12 @@
 .plan-selbar button{padding:5px 9px}
 .plan-selbar button.cancel{color:var(--muted)}
 .plan-scroll{max-height:calc(100vh - 190px)}
-html body #planModal{z-index:45}
-html body #planItemsModal{z-index:46}
-html body nav.bottom{z-index:60!important}
+html body #planModal,html body #planModal.financial-tool-child{z-index:92!important}
+html body #planItemsModal{z-index:93!important}
+html body:has(#planModal.show) nav.bottom,html body:has(#planItemsModal.show) nav.bottom{z-index:95!important}
+.plan-body>.panel{border-radius:6px!important}
+.plan-collapsed .plan-c,.plan-collapsed th.plan-main:not(.tot),.plan-collapsed th.plan-sub,.plan-collapsed tr.plan-r2{display:none!important}
+#planCollapseBtn.on{color:var(--mint)}
 #planItemsTree .cat-mode-reorder-el,#planItemsTree .cat-mode-del-el{display:none!important}
 #planItemsTree.cats-mode-reorder .cat-mode-reorder-el{display:inline-flex!important}
 #planItemsTree.cats-mode-delete .cat-mode-del-el{display:inline-grid!important;border-color:var(--red)!important;color:var(--red)!important}
