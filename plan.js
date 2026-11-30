@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.21 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
+/* X-Wallet V15.3.22 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
 
 function ensurePlanState(){
   state.planConfig=(state.planConfig&&typeof state.planConfig==='object'&&!Array.isArray(state.planConfig))?state.planConfig:{};
@@ -91,6 +91,15 @@ function planRowTotals(row){
 }
 function planRowName(r){return r.ym?String(r.label||'').replace(/\s*\d{4}\s*$/,''):String(r.label||'');}
 
+let _planCollapsed=false;
+function planToggleCollapse(){
+  _planCollapsed=!_planCollapsed;_planSel=null;
+  const wrap=document.getElementById('planTableWrap');
+  if(wrap)wrap.classList.toggle('plan-collapsed',_planCollapsed);
+  const b=document.getElementById('planCollapseBtn');
+  if(b){b.textContent=_planCollapsed?'⊞':'⊟';b.title=_planCollapsed?'إظهار البنود':'طي البنود';b.classList.toggle('on',_planCollapsed);}
+  try{planPaintSel();}catch(_){}
+}
 function openPlanModal(){
   ensurePlanState();planGrid();_planSel=null;
   document.getElementById('planModal')?.classList.add('show');
@@ -140,6 +149,7 @@ function renderPlanModal(){
   }
   html+='</tbody></table></div><button type="button" class="plan-addrow" onclick="planAddRow()">+ صف</button>';
   wrap.innerHTML=html;
+  wrap.classList.toggle('plan-collapsed',_planCollapsed);
   planBindLongPress(wrap);
   const sc=wrap.querySelector('.plan-scroll');if(sc){sc.scrollLeft=oL;sc.scrollTop=oT;}
   planPaintSel();
