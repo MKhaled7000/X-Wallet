@@ -186,6 +186,7 @@ function validateRestoredState(parsedDoc){
   restored.salaryConfig=restored.salaryConfig&&typeof restored.salaryConfig==='object'&&!Array.isArray(restored.salaryConfig)?restored.salaryConfig:{};
   restored.salaryMonths=restored.salaryMonths&&typeof restored.salaryMonths==='object'&&!Array.isArray(restored.salaryMonths)?restored.salaryMonths:{};
   restored.planMonths=restored.planMonths&&typeof restored.planMonths==='object'&&!Array.isArray(restored.planMonths)?restored.planMonths:{};
+  restored.planGrid=(restored.planGrid&&typeof restored.planGrid==='object'&&Array.isArray(restored.planGrid.cols)&&Array.isArray(restored.planGrid.rows))?restored.planGrid:null;
   restored.planConfig=restored.planConfig&&typeof restored.planConfig==='object'&&!Array.isArray(restored.planConfig)?restored.planConfig:{};
   restored.categoryTree=restored.categoryTree&&typeof restored.categoryTree==='object'&&!Array.isArray(restored.categoryTree)?restored.categoryTree:{expense:{},income:{}};
   for(const kind of ['expense','income']) if(!restored.categoryTree[kind]||typeof restored.categoryTree[kind]!=='object'||Array.isArray(restored.categoryTree[kind])) restored.categoryTree[kind]={};
