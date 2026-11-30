@@ -172,7 +172,7 @@ function renderManagementHub(){
 /* Audit snapshots cover financial data and non-secret configuration, without credentials. */
 let _auditSnapshot=null;
 function _auditFingerprint(){
-  const keys=['transactions','accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','annualPlanItems','salaryConfig','salaryMonths','planConfig','planMonths','categories','incomeCategories','alertRules','savedTransactionFilters','restoreLog','duplicateReviews','importBatches','reportDefaults','categoryTree'];
+  const keys=['transactions','accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','annualPlanItems','salaryConfig','salaryMonths','planConfig','planMonths','planGrid','categories','incomeCategories','alertRules','savedTransactionFilters','restoreLog','duplicateReviews','importBatches','reportDefaults','categoryTree'];
   const snap={}; for(const key of keys) snap[key]=auditCompact(state[key]||[]);
   snap.prefs=auditCompact(state.prefs||{}); return snap;
 }
