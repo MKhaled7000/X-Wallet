@@ -125,7 +125,8 @@ const FAB_SHORTCUT_DEFS = [
   { id:'yearly', label:'📊 التقرير السنوي' },
   { id:'salary', label:'💵 حاسبة الراتب' },
   { id:'backup', label:'💾 نسخة سريعة' },
-  { id:'swipe', label:'⇄ تاب/شهر' }
+  { id:'swipe', label:'⇄ تاب/شهر' },
+  { id:'plan', label:'📋 الخطة' }
 ];
 function getFabShortcutsList(){
   const arr = state.prefs?.fabShortcuts;
@@ -134,9 +135,13 @@ function getFabShortcutsList(){
       arr.splice(2, 0, 'commitments');
       state.prefs.fabCommitmentsSeeded = true;
     }
+    if(!state.prefs.fabPlanSeeded){
+      if(!arr.includes('plan'))arr.push('plan');
+      state.prefs.fabPlanSeeded = true;
+    }
     return !state.prefs.fabChartConfigured&&!arr.includes('chart')?[...arr,'chart']:arr;
   }
-  return ['search','filter','commitments','swipe','monthly','yearly','salary','backup','chart'];
+  return ['search','filter','commitments','swipe','monthly','yearly','salary','backup','chart','plan'];
 }
 function isFabSpeedDialEnabled(){
   return state.prefs?.fabSpeedDial !== false;
@@ -210,6 +215,7 @@ function runFabShortcut(id){
   else if(id === 'monthly') toggleMonthlySummaryView();
   else if(id === 'yearly'){ openAnnualReportModal(); }
   else if(id === 'salary'){ openSalaryModal(); }
+  else if(id === 'plan'){ if(typeof launchFinancialToolWindow === 'function') launchFinancialToolWindow('plan'); else openPlanModal(); }
   else if(id === 'swipe'){
     state.prefs = state.prefs || {};
     state.prefs.swipeMode = (state.prefs.swipeMode === 'months') ? 'tabs' : 'months';
