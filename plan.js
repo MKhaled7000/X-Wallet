@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.22 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
+/* X-Wallet V15.3.23 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
 
 function ensurePlanState(){
   state.planConfig=(state.planConfig&&typeof state.planConfig==='object'&&!Array.isArray(state.planConfig))?state.planConfig:{};
@@ -92,10 +92,11 @@ function planRowTotals(row){
 function planRowName(r){return r.ym?String(r.label||'').replace(/\s*\d{4}\s*$/,''):String(r.label||'');}
 
 let _planCollapsed=false;
+function planFixRowspans(wrap){wrap.querySelectorAll('th[data-rs]').forEach(t=>{if(_planCollapsed)t.removeAttribute('rowspan');else t.setAttribute('rowspan','2');});}
 function planToggleCollapse(){
   _planCollapsed=!_planCollapsed;_planSel=null;
   const wrap=document.getElementById('planTableWrap');
-  if(wrap)wrap.classList.toggle('plan-collapsed',_planCollapsed);
+  if(wrap){wrap.classList.toggle('plan-collapsed',_planCollapsed);planFixRowspans(wrap);}
   const b=document.getElementById('planCollapseBtn');
   if(b){b.textContent=_planCollapsed?'⊞':'⊟';b.title=_planCollapsed?'إظهار البنود':'طي البنود';b.classList.toggle('on',_planCollapsed);}
   try{planPaintSel();}catch(_){}
@@ -117,7 +118,7 @@ function renderPlanModal(){
   const old=wrap.querySelector('.plan-scroll');const oL=old?old.scrollLeft:0,oT=old?old.scrollTop:0;
   const cell=(r,c)=>`<td class="plan-c" data-tc="${r.id}|${c.id}"><input class="plan-in" type="text" inputmode="decimal" dir="ltr" data-r="${r.id}" data-c="${c.id}" value="${planCellVal(r,c)||''}" placeholder="0" onfocus="planCellFocus(this)" oninput="onPlanCellInput(this)"></td>`;
   const two=planHasSubs();
-  const rs=two?' rowspan="2"':'';
+  const rs=two?' rowspan="2" data-rs="1"':'';
   /* الصف الأول: البنود الرئيسية. البند اللي له فروع يمتد فوقها، والتاني بيمتد صفين */
   const mainCells=(kind,plain)=>planMains(kind).map(m=>{
     const subs=planSubs(m.id);
@@ -126,7 +127,7 @@ function renderPlanModal(){
   }).join('');
   const subCells=(kind,plain)=>planMains(kind).map(m=>planSubs(m.id).map(c=>`<th class="plan-h plan-sub ${kind}${plain?' plain':''}"${plain?'':` data-col="${c.id}"`}>${esc(c.name)}</th>`).join('')).join('');
   const head=(corner,plain)=>{
-    let h=`<tr class="plan-r1${plain?' plan-yearrow':''}"><th class="plan-corner plan-rowhead plan-year"${rs}>${esc(corner)}</th>${mainCells('inc',plain)}<th class="plan-h tot inc plain"${rs}>إجمالي الدخل</th>${mainCells('exp',plain)}<th class="plan-h tot exp plain"${rs}>إجمالي المصاريف</th><th class="plan-h diff plain"${rs}>الفرق</th></tr>`;
+    let h=`<tr class="plan-r1${plain?' plan-yearrow':''}"><th class="plan-corner plan-rowhead plan-year"${rs}>${esc(corner)}</th>${mainCells('inc',plain)}<th class="plan-h tot inc plain"${rs}>إجمالي<br>الدخل</th>${mainCells('exp',plain)}<th class="plan-h tot exp plain"${rs}>إجمالي<br>المصاريف</th><th class="plan-h diff plain"${rs}>الفرق</th></tr>`;
     if(two)h+=`<tr class="plan-r2${plain?' plan-yearrow':''}">${subCells('inc',plain)}${subCells('exp',plain)}</tr>`;
     return h;
   };
@@ -149,7 +150,7 @@ function renderPlanModal(){
   }
   html+='</tbody></table></div><button type="button" class="plan-addrow" onclick="planAddRow()">+ صف</button>';
   wrap.innerHTML=html;
-  wrap.classList.toggle('plan-collapsed',_planCollapsed);
+  wrap.classList.toggle('plan-collapsed',_planCollapsed);planFixRowspans(wrap);
   planBindLongPress(wrap);
   const sc=wrap.querySelector('.plan-scroll');if(sc){sc.scrollLeft=oL;sc.scrollTop=oT;}
   planPaintSel();
