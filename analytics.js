@@ -55,6 +55,16 @@ function toggleCatDrillChart(){ toggleUnifiedReportChart(); }
 const CHART_COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#c8d6e5','#ee5253','#10ac84'];
 function analyticsBaseAmount(t){return typeof transactionBaseAmount==='function'?transactionBaseAmount(t):(Number(t?.amount)||0); }
 
+/* V15.3.21: لون الكلمة المختارة بستايل مباشر على العنصر، عشان ما يتغلبش بأي ستايل تاني أو نسخة قديمة من الملف */
+function paintAnalyticsStatSel(){
+  [['repStatBoxInc','inc'],['repStatBoxExp','exp']].forEach(([id,k])=>{
+    const box=document.getElementById(id);const sm=box&&box.querySelector('small');if(!sm)return;
+    const on=activeReportTab===k;
+    box.classList.toggle('stat-selected',on);
+    if(on){sm.style.setProperty('color','var(--mint)','important');sm.style.setProperty('font-weight','400','important');}
+    else{sm.style.removeProperty('color');sm.style.removeProperty('font-weight');}
+  });
+}
 function switchReportTab(tab){
   activeReportTab = (tab === 'inc') ? tab : 'exp';
   if(activeCatDrillState){
@@ -64,6 +74,7 @@ function switchReportTab(tab){
   document.getElementById('repTabExp')?.classList.toggle('active', activeReportTab==='exp');
   document.getElementById('repStatBoxInc')?.classList.toggle('stat-selected', activeReportTab==='inc');
   document.getElementById('repStatBoxExp')?.classList.toggle('stat-selected', activeReportTab==='exp');
+  paintAnalyticsStatSel();
   if(typeof updateTopTabTitle==='function') updateTopTabTitle('analytics');
   renderReportsScreen();
 }
@@ -167,6 +178,7 @@ function renderReportsScreen(){
   document.getElementById('repTabExp')?.classList.toggle('active', !isInc);
   document.getElementById('repStatBoxInc')?.classList.toggle('stat-selected', isInc);
   document.getElementById('repStatBoxExp')?.classList.toggle('stat-selected', !isInc);
+  paintAnalyticsStatSel();
   document.getElementById('repCardTotalInc')?.classList.toggle('active-inc', isInc);
   document.getElementById('repCardTotalExp')?.classList.toggle('active-exp', !isInc);
 
