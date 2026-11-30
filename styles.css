@@ -8275,10 +8275,31 @@ html body #wallet #cardsList .listitem { height: 38px !important; min-height: 38
 
 /* V15.3.18: Analytics selector: no frame and no bold; the selected label itself is colored green only */
 html body #analytics .mm-stats-card .mm-stat-box.stat-selected::before { display: none !important; }
-html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color: var(--mint) !important; font-weight: 400 !important; }
+html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color: #22c55e !important; font-weight: 400 !important; }
 
-/* V15.3.18: الخطة الشهرية — five-column monthly table reusing the forecast row styles */
-.plan-table .mm-monthly-head,
-.plan-table .mm-month-row { grid-template-columns: minmax(0,1.2fr) minmax(0,.95fr) minmax(0,.85fr) minmax(0,1fr) minmax(0,.9fr); }
-.plan-row { cursor: pointer; }
-.plan-est-tag { display: block; font-size: .62rem; color: var(--muted); font-weight: 400; line-height: 1.2; }
+/* V15.3.19: الخطة كجدول شبه إكسل */
+html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color:#22c55e !important; font-weight:400 !important; }
+.plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 230px)}
+.plan-sheet{border-collapse:separate;border-spacing:0;font-size:.74rem;min-width:100%}
+.plan-sheet th,.plan-sheet td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
+.plan-sheet thead th{position:sticky;top:0;background:var(--panel2);z-index:2}
+.plan-sheet thead tr.plan-names th{top:34px}
+.plan-rowhead{position:sticky;right:0;background:var(--panel2)!important;z-index:3;min-width:70px;padding:8px 6px!important;font-weight:600;color:var(--text-sub)}
+.plan-corner{z-index:4!important}
+.plan-grp{height:34px;font-weight:700;font-size:.76rem}
+.plan-grp.inc{color:#60a5fa}.plan-grp.exp{color:#f87171}
+.plan-grp span{margin-inline-end:8px}
+.plan-plus{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--mint);font-size:1rem;line-height:1;cursor:pointer}
+.plan-h{min-width:64px;padding:8px 6px!important;font-weight:600;color:var(--text-sub);cursor:pointer}
+.plan-h.tot,.plan-h.diff{color:var(--text)}
+.plan-c{min-width:64px}
+.plan-in{width:64px;box-sizing:border-box;background:transparent;border:0;outline:0;color:var(--text);text-align:center;padding:9px 4px;font-size:.78rem;font-family:inherit}
+.plan-in:focus{background:rgba(67,214,178,.10)}
+.plan-t{min-width:64px;padding:9px 6px!important;font-weight:700;background:var(--surface)}
+.plan-t.inc{color:#60a5fa}.plan-t.exp{color:#f87171}
+.plan-t.diff.pos{color:var(--mint)}.plan-t.diff.neg{color:#f87171}
+.plan-addrow{margin:10px 8px;padding:8px 14px;border-radius:10px;border:1px dashed var(--line2);background:var(--surface);color:var(--mint);font-size:.8rem;cursor:pointer}
+.plan-menu-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100000;display:flex;align-items:flex-end;justify-content:center}
+.plan-menu{width:100%;max-width:480px;background:var(--panel);border-radius:16px 16px 0 0;padding:8px 12px 18px}
+.plan-menu-i{display:block;width:100%;padding:13px 8px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-size:.9rem;text-align:right;font-family:inherit;cursor:pointer}
+.plan-menu-i.del{color:#f87171}
