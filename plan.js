@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.20 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
+/* X-Wallet V15.3.21 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
 
 function ensurePlanState(){
   state.planConfig=(state.planConfig&&typeof state.planConfig==='object'&&!Array.isArray(state.planConfig))?state.planConfig:{};
@@ -47,7 +47,7 @@ function planMonthEffective(ym){
 }
 
 
-/* ===== V15.3.20: الخطة كجدول شبه إكسل (اتجاه من الشمال لليمين، تحديد، نقل أعمدة) =====
+/* ===== V15.3.21: الخطة كجدول شبه إكسل (اتجاه من الشمال لليمين، تحديد، نقل أعمدة) =====
    state.planGrid = { cols:[{id,kind:'inc'|'exp',name}], rows:[{id,label,ym?,v:{colId:number}}] } */
 let _planClip=null;
 let _planId=0;
@@ -73,7 +73,15 @@ function planGrid(){
   if(!state.planGrid){state.planGrid=planBuildDefaultGrid();persist();}
   return state.planGrid;
 }
-function planCols(kind){return planGrid().cols.filter(c=>c.kind===kind);}
+/* V15.3.21: بنود رئيسية وفرعية. العمود الورقي (leaf) هو اللي فيه أرقام: البند الرئيسي بدون فروع، أو الفرعي. */
+function planMains(kind){return planGrid().cols.filter(c=>c.kind===kind&&!c.parent);}
+function planSubs(mainId){return planGrid().cols.filter(c=>c.parent===mainId);}
+function planHasSubs(){return planGrid().cols.some(c=>c.parent);}
+function planCols(kind){
+  const out=[];
+  planMains(kind).forEach(m=>{const subs=planSubs(m.id);if(subs.length)out.push(...subs);else out.push(m);});
+  return out;
+}
 function planVisCols(){return [...planCols('inc'),...planCols('exp')];}
 function planCellVal(row,col){const x=Number(row.v&&row.v[col.id]);return Number.isFinite(x)?x:0;}
 function planRowTotals(row){
@@ -99,20 +107,27 @@ function renderPlanModal(){
   const inc=planCols('inc'),exp=planCols('exp');
   const old=wrap.querySelector('.plan-scroll');const oL=old?old.scrollLeft:0,oT=old?old.scrollTop:0;
   const cell=(r,c)=>`<td class="plan-c" data-tc="${r.id}|${c.id}"><input class="plan-in" type="text" inputmode="decimal" dir="ltr" data-r="${r.id}" data-c="${c.id}" value="${planCellVal(r,c)||''}" placeholder="0" onfocus="planCellFocus(this)" oninput="onPlanCellInput(this)"></td>`;
-  const th=(c)=>`<th class="plan-h ${c.kind}" data-col="${c.id}">${esc(c.name)}</th>`;
-  const thPlain=(c)=>`<th class="plan-h ${c.kind} plain">${esc(c.name)}</th>`;
+  const two=planHasSubs();
+  const rs=two?' rowspan="2"':'';
+  /* الصف الأول: البنود الرئيسية. البند اللي له فروع يمتد فوقها، والتاني بيمتد صفين */
+  const mainCells=(kind,plain)=>planMains(kind).map(m=>{
+    const subs=planSubs(m.id);
+    if(subs.length)return `<th class="plan-h plan-main ${kind} grp${plain?' plain':''}" colspan="${subs.length}"${plain?'':` data-grp="${m.id}"`}>${esc(m.name)}</th>`;
+    return `<th class="plan-h plan-main ${kind}${plain?' plain':''}"${rs}${plain?'':` data-col="${m.id}"`}>${esc(m.name)}</th>`;
+  }).join('');
+  const subCells=(kind,plain)=>planMains(kind).map(m=>planSubs(m.id).map(c=>`<th class="plan-h plan-sub ${kind}${plain?' plain':''}"${plain?'':` data-col="${c.id}"`}>${esc(c.name)}</th>`).join('')).join('');
+  const head=(corner,plain)=>{
+    let h=`<tr class="plan-r1${plain?' plan-yearrow':''}"><th class="plan-corner plan-rowhead plan-year"${rs}>${esc(corner)}</th>${mainCells('inc',plain)}<th class="plan-h tot inc plain"${rs}>إجمالي الدخل</th>${mainCells('exp',plain)}<th class="plan-h tot exp plain"${rs}>إجمالي المصاريف</th><th class="plan-h diff plain"${rs}>الفرق</th></tr>`;
+    if(two)h+=`<tr class="plan-r2${plain?' plan-yearrow':''}">${subCells('inc',plain)}${subCells('exp',plain)}</tr>`;
+    return h;
+  };
   const firstYm=(g.rows.find(r=>r.ym)||{}).ym;
-  const namesRow=(corner,plain)=>`<th class="plan-corner plan-rowhead plan-year">${esc(corner)}</th>${inc.map(plain?thPlain:th).join('')}<th class="plan-h tot inc plain">إجمالي الدخل</th>${exp.map(plain?thPlain:th).join('')}<th class="plan-h tot exp plain">إجمالي المصاريف</th><th class="plan-h diff plain">الفرق</th>`;
   let html='<div class="plan-selbar" id="planSelBar" hidden></div><div class="plan-scroll" dir="ltr"><table class="plan-sheet" dir="ltr"><thead>';
-  html+=`<tr class="plan-top"><th class="plan-corner"></th>`
-    +`<th class="plan-grp inc" colspan="${inc.length+1}"><span>دخل</span><button type="button" class="plan-plus" onclick="planAddCol('inc')">+</button></th>`
-    +`<th class="plan-grp exp" colspan="${exp.length+1}"><span>صرف</span><button type="button" class="plan-plus" onclick="planAddCol('exp')">+</button></th>`
-    +`<th class="plan-grp diff"></th></tr>`;
-  html+=`<tr class="plan-names">${namesRow(firstYm?firstYm.slice(0,4):'الشهر',false)}</tr></thead><tbody>`;
+  html+=head(firstYm?firstYm.slice(0,4):'الشهر',false)+'</thead><tbody>';
   let prevYear=firstYm?firstYm.slice(0,4):null;
   for(const r of g.rows){
     if(r.ym&&prevYear&&r.ym.slice(0,4)!==prevYear){
-      html+=`<tr class="plan-yearrow">${namesRow(r.ym.slice(0,4),true)}</tr>`;
+      html+=head(r.ym.slice(0,4),true);
     }
     if(r.ym)prevYear=r.ym.slice(0,4);
     const t=planRowTotals(r);
@@ -172,7 +187,7 @@ function planPaintSel(){
     else{
       const nr=planSelRows().length,nc=planSelCols().length;
       bar.hidden=false;
-      bar.innerHTML=`<span>محدد: ${s.kind==='rows'?nr+' صف':s.kind==='cols'?nc+' عمود':nr+'×'+nc+' خلايا'}</span><button type="button" onclick="planOpenMenu()">قائمة</button><button type="button" onclick="planClearSel()">إلغاء</button>`;
+      bar.innerHTML=`<button type="button" onclick="planCopySel()">نسخ</button><button type="button" onclick="planPasteSel()">لصق</button><button type="button" onclick="planClearVals()">مسح</button><button type="button" class="cancel" onclick="planClearSel()">إلغاء</button>`;
     }
   }
 }
@@ -185,6 +200,14 @@ function planToggleRow(id){
 function planToggleCol(id){
   if(!_planSel||_planSel.kind!=='cols')_planSel={kind:'cols',rows:null,cols:new Set()};
   if(_planSel.cols.has(id))_planSel.cols.delete(id);else _planSel.cols.add(id);
+  if(!_planSel.cols.size)_planSel=null;
+  planPaintSel();
+}
+function planToggleGrp(mainId){
+  const ids=planSubs(mainId).map(c=>c.id);if(!ids.length)return;
+  if(!_planSel||_planSel.kind!=='cols')_planSel={kind:'cols',rows:null,cols:new Set()};
+  const all=ids.every(i=>_planSel.cols.has(i));
+  ids.forEach(i=>{if(all)_planSel.cols.delete(i);else _planSel.cols.add(i);});
   if(!_planSel.cols.size)_planSel=null;
   planPaintSel();
 }
@@ -202,18 +225,28 @@ function planCellFocus(inp){
 }
 
 /* ---- عمليات ---- */
-function planAddCol(kind,beforeId){
+function planAddCol(kind,beforeId,parentId,name){
   const g=planGrid();
-  const name=kind==='inc'?'دخل '+(planCols('inc').length+1):'صرف '+(planCols('exp').length+1);
-  const col={id:planNewId('c'),kind,name};
+  if(beforeId){const b=g.cols.find(c=>c.id===beforeId);if(b&&b.parent)parentId=b.parent;}
+  const dflt=kind==='inc'?'دخل '+(planCols('inc').length+1):'صرف '+(planCols('exp').length+1);
+  const col={id:planNewId('c'),kind,name:name||dflt};
+  if(parentId)col.parent=parentId;
   const idx=beforeId?g.cols.findIndex(c=>c.id===beforeId):-1;
   if(idx>=0)g.cols.splice(idx,0,col);
-  else{
+  else if(parentId){
+    const last=g.cols.map((c,i)=>(c.parent===parentId||c.id===parentId)?i:-1).filter(i=>i>=0).pop();
+    g.cols.splice(last+1,0,col);
+  }else{
     const last=g.cols.map((c,i)=>c.kind===kind?i:-1).filter(i=>i>=0).pop();
     g.cols.splice(last===undefined?g.cols.length:last+1,0,col);
   }
-  planSaveNow();renderPlanModal();
-  setTimeout(()=>planRenameCol(col.id),50);
+  /* أول فرعي تحت بند فيه أرقام: الأرقام تنتقل له عشان ما تضيعش */
+  if(parentId&&g.cols.filter(c=>c.parent===parentId).length===1){
+    g.rows.forEach(r=>{if(r.v&&r.v[parentId]!==undefined){r.v[col.id]=r.v[parentId];delete r.v[parentId];}});
+  }
+  planSaveNow();renderPlanModal();if(document.getElementById('planItemsModal')?.classList.contains('show'))renderPlanItems();
+  if(!name)setTimeout(()=>planRenameCol(col.id),50);
+  return col;
 }
 function planAddRow(beforeId){
   const g=planGrid();
@@ -228,7 +261,7 @@ function planAddRow(beforeId){
 }
 function planRenameCol(id){
   const c=planGrid().cols.find(x=>x.id===id);if(!c)return;
-  showAppPrompt('اسم العمود','اسم البند',c.name,v=>{const n=String(v||'').trim();if(n){c.name=n;planSaveNow();renderPlanModal();}});
+  showAppPrompt('اسم العمود','اسم البند',c.name,v=>{const n=String(v||'').trim();if(n){c.name=n;planSaveNow();renderPlanModal();planItemsRefresh();}});
 }
 function planRenameRow(id){
   const r=planGrid().rows.find(x=>x.id===id);if(!r)return;
@@ -239,9 +272,9 @@ function planDeleteSel(){
   if(!_planSel)return;
   if(_planSel.kind==='cols'){
     const ids=planSelCols().map(c=>c.id);
-    if(ids.length>=g.cols.length){toast('لازم يفضل عمود واحد على الأقل');return;}
+    if(ids.length>=planVisCols().length){toast('لازم يفضل عمود واحد على الأقل');return;}
     showAppConfirm('حذف الأعمدة','حذف '+ids.length+' عمود بأرقامها؟',()=>{
-      g.cols=g.cols.filter(x=>!ids.includes(x.id));g.rows.forEach(r=>{ids.forEach(i=>{if(r.v)delete r.v[i];});});
+      g.cols=g.cols.filter(x=>!ids.includes(x.id));planCleanOrphans();g.rows.forEach(r=>{ids.forEach(i=>{if(r.v)delete r.v[i];});});
       _planSel=null;planSaveNow();renderPlanModal();toast('اتحذفت الأعمدة ✓');
     },true);
   }else if(_planSel.kind==='rows'){
@@ -316,7 +349,7 @@ function planMoveCol(srcId,dstId){
   const si=g.cols.findIndex(c=>c.id===srcId),di=g.cols.findIndex(c=>c.id===dstId);
   if(si<0||di<0||si===di)return;
   const src=g.cols[si];
-  if(src.kind!==g.cols[di].kind)return;
+  if(src.kind!==g.cols[di].kind||(src.parent||'')!==(g.cols[di].parent||''))return;
   g.cols.splice(si,1);
   const ni=g.cols.findIndex(c=>c.id===dstId);
   g.cols.splice(si<di?ni+1:ni,0,src);
@@ -385,9 +418,78 @@ function planBindLongPress(wrap){
   wrap.addEventListener('contextmenu',e=>{if(target(e.target))e.preventDefault();});
   wrap.addEventListener('click',e=>{
     if(fired){fired=false;e.preventDefault();return;}
+    const gh=e.target.closest&&e.target.closest('th[data-grp]');
+    if(gh){planToggleGrp(gh.dataset.grp);return;}
     const t=target(e.target);if(!t)return;
     if(t[0]==='col')planToggleCol(t[1]);
     else if(t[0]==='row')planToggleRow(t[1]);
     else if(_planSel&&_planSel.kind==='cells'){e.preventDefault();planSetRange(_planSel.anchor,{r:t[1],c:t[2]});}
   });
+}
+
+
+/* ---- V15.3.21: شاشة بنود الخطة (رئيسي / فرعي) ---- */
+function planCleanOrphans(){const g=planGrid();const ids=new Set(g.cols.map(c=>c.id));g.cols.forEach(c=>{if(c.parent&&!ids.has(c.parent))delete c.parent;});}
+let _piKind='inc',_piMode='',_piOpen='';
+function planItemsRefresh(){if(document.getElementById('planItemsModal')?.classList.contains('show'))renderPlanItems();}
+function openPlanItems(){planCloseMenu();_planSel=null;planPaintSel();_piMode='';document.getElementById('planItemsModal')?.classList.add('show');renderPlanItems();}
+function closePlanItems(){document.getElementById('planItemsModal')?.classList.remove('show');}
+function planItemsTab(k){_piKind=k;_piOpen='';renderPlanItems();}
+function planItemsMode(m){_piMode=(_piMode===m)?'':m;renderPlanItems();}
+function planItemToggle(id){_piOpen=(_piOpen===id)?'':id;renderPlanItems();}
+function planItemsReorder(kind,parent,order){
+  const g=planGrid();
+  const sib=g.cols.filter(x=>x.kind===kind&&(x.parent||'')===(parent||''));
+  const slots=sib.map(x=>g.cols.indexOf(x));
+  const byId=Object.fromEntries(sib.map(x=>[x.id,x]));
+  const ordered=order.map(i=>byId[i]).filter(Boolean);
+  sib.forEach(x=>{if(!ordered.includes(x))ordered.push(x);});
+  slots.forEach((pos,i)=>{g.cols[pos]=ordered[i];});
+  planSaveNow();renderPlanModal();toast('تم حفظ الترتيب ✓');
+}
+function renderPlanItems(){
+  const box=document.getElementById('planItemsTree');if(!box)return;
+  document.getElementById('planTabInc')?.classList.toggle('active',_piKind==='inc');
+  document.getElementById('planTabExp')?.classList.toggle('active',_piKind==='exp');
+  document.getElementById('planBtnReorder')?.classList.toggle('active',_piMode==='reorder');
+  document.getElementById('planBtnDelete')?.classList.toggle('active',_piMode==='delete');
+  box.classList.toggle('cats-mode-reorder',_piMode==='reorder');
+  box.classList.toggle('cats-mode-delete',_piMode==='delete');
+  const mains=planMains(_piKind);
+  if(!mains.length){box.innerHTML='<div class="empty">لا توجد بنود. اضغط على علامة ＋ بالأعلى للإضافة.</div>';return;}
+  box.innerHTML=mains.map(m=>{
+    const subs=planSubs(m.id);
+    const open=_piOpen===m.id;
+    const preview=subs.length?subs.slice(0,5).map(x=>esc(x.name)).join('، ')+(subs.length>5?'…':''):'لا توجد بنود فرعية';
+    const subsHtml=open?`<div class="cat-mgr-subs"><div class="sub-drag-list" data-parent="${m.id}">`
+      +subs.map(c=>`<div class="cat-mgr-sub-row" data-cat-name="${c.id}" style="margin-bottom:4px"><div style="display:flex;align-items:center;min-width:0;flex:1"><span class="cat-drag-handle sub-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span></div><button type="button" class="icon-act-btn" title="تعديل" onclick="planRenameCol('${c.id}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" onclick="planItemDelete('${c.id}')">🗑</button></div>`).join('')
+      +`</div><button type="button" class="smallbtn" style="width:100%;margin-top:2px;border-color:var(--mint);color:var(--mint)" onclick="planItemAddSub('${m.id}')">＋ إضافة بند فرعي تحت «${esc(m.name)}»</button></div>`:'';
+    return `<div class="cat-mgr-row" data-cat-name="${m.id}"><div class="cat-mgr-main"><div class="cat-mgr-main-title cat-clean-title" onclick="planItemToggle('${m.id}')"><b>${esc(m.name)}</b><span class="cat-mgr-count-badge">${subs.length}</span></div><div class="cat-mgr-icons"><button type="button" class="icon-act-btn" title="تعديل" onclick="planRenameCol('${m.id}')">✎</button><span class="cat-drag-handle main-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" onclick="planItemDelete('${m.id}')">🗑</button></div></div>${subsHtml}</div>`;
+  }).join('');
+  initDragReorderContainer(box,'.cat-mgr-row','.main-drag-handle',order=>planItemsReorder(_piKind,'',order));
+  box.querySelectorAll('.sub-drag-list').forEach(l=>{
+    const p=l.getAttribute('data-parent');
+    initDragReorderContainer(l,'.cat-mgr-sub-row','.sub-drag-handle',order=>planItemsReorder(_piKind,p,order));
+  });
+}
+function planItemAddMain(kind){kind=kind||_piKind;
+  showAppPrompt('بند رئيسي جديد في '+(kind==='inc'?'الدخل':'الصرف'),'اسم البند الرئيسي','',v=>{const n=String(v||'').trim();if(n)planAddCol(kind,null,null,n);});
+}
+function planItemAddSub(mainId){
+  const m=planGrid().cols.find(c=>c.id===mainId);if(!m)return;
+  showAppPrompt('بند فرعي جديد تحت «'+m.name+'»','اسم البند الفرعي','',v=>{const n=String(v||'').trim();if(n){_piOpen=mainId;planAddCol(m.kind,null,mainId,n);}});
+}
+function planItemRename(id){planRenameCol(id);}
+function planItemDelete(id){
+  const g=planGrid();
+  const c=g.cols.find(x=>x.id===id);if(!c)return;
+  const kill=new Set([id,...g.cols.filter(x=>x.parent===id).map(x=>x.id)]);
+  const left=g.cols.filter(x=>!kill.has(x.id));
+  const leavesAfter=['inc','exp'].reduce((n,k)=>n+left.filter(x=>x.kind===k&&!x.parent&&!left.some(y=>y.parent===x.id)).length+left.filter(x=>x.kind===k&&x.parent).length,0);
+  if(leavesAfter<1){toast('لازم يفضل بند واحد على الأقل');return;}
+  const nsub=kill.size-1;
+  showAppConfirm('حذف «'+c.name+'»',nsub?'حذف البند الرئيسي مع '+nsub+' فرعي وأرقامهم؟':'حذف البند وأرقامه؟',()=>{
+    g.cols=left;g.rows.forEach(r=>{kill.forEach(i=>{if(r.v)delete r.v[i];});});
+    if(_piOpen&&kill.has(_piOpen))_piOpen='';planSaveNow();renderPlanModal();renderPlanItems();toast('اتحذف ✓');
+  },true);
 }
