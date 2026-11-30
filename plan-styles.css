@@ -1,0 +1,22 @@
+/* X-Wallet V15.3.21: Plan styles */
+/* V15.3.21: الخطة: هيدر صفين (رئيسي/فرعي)، شريط التحديد، فريم أوسع، شاشة البنود، الشريط السفلي ظاهر */
+.plan-sheet thead tr.plan-r1 th{top:0}
+.plan-sheet thead tr.plan-r2 th{top:33px}
+.plan-sheet thead th{height:33px;box-sizing:border-box}
+.plan-sheet th.plan-main.inc{color:#60a5fa}
+.plan-sheet th.plan-main.exp{color:#f87171}
+.plan-sheet th.plan-main.grp{border-bottom:1px solid var(--line2)}
+.plan-sheet th.plan-sub{font-weight:500;font-size:.7rem}
+.plan-sheet th.plan-year{vertical-align:middle}
+.plan-selbar{gap:6px;padding:7px 8px}
+.plan-selbar button{padding:5px 9px}
+.plan-selbar button.cancel{color:var(--muted)}
+.plan-scroll{max-height:calc(100vh - 190px)}
+html body #planModal{z-index:45}
+html body #planItemsModal{z-index:46}
+html body nav.bottom{z-index:60!important}
+#planItemsTree .cat-mode-reorder-el,#planItemsTree .cat-mode-del-el{display:none!important}
+#planItemsTree.cats-mode-reorder .cat-mode-reorder-el{display:inline-flex!important}
+#planItemsTree.cats-mode-delete .cat-mode-del-el{display:inline-grid!important;border-color:var(--red)!important;color:var(--red)!important}
+
+.plan-selbar button{flex:1}
