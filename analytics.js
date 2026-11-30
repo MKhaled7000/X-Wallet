@@ -55,13 +55,13 @@ function toggleCatDrillChart(){ toggleUnifiedReportChart(); }
 const CHART_COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#c8d6e5','#ee5253','#10ac84'];
 function analyticsBaseAmount(t){return typeof transactionBaseAmount==='function'?transactionBaseAmount(t):(Number(t?.amount)||0); }
 
-/* V15.3.21: لون الكلمة المختارة بستايل مباشر على العنصر، عشان ما يتغلبش بأي ستايل تاني أو نسخة قديمة من الملف */
+/* V15.3.22: اللون أخضر ثابت في كل الثيمات (مش مربوط بلون الثيم). V15.3.21: لون الكلمة المختارة بستايل مباشر على العنصر، عشان ما يتغلبش بأي ستايل تاني أو نسخة قديمة من الملف */
 function paintAnalyticsStatSel(){
   [['repStatBoxInc','inc'],['repStatBoxExp','exp']].forEach(([id,k])=>{
     const box=document.getElementById(id);const sm=box&&box.querySelector('small');if(!sm)return;
     const on=activeReportTab===k;
     box.classList.toggle('stat-selected',on);
-    if(on){sm.style.setProperty('color','var(--mint)','important');sm.style.setProperty('font-weight','400','important');}
+    if(on){sm.style.setProperty('color','#43d6b2','important');sm.style.setProperty('font-weight','400','important');}
     else{sm.style.removeProperty('color');sm.style.removeProperty('font-weight');}
   });
 }
