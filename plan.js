@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.23 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
+/* X-Wallet V15.3.24 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
 
 function ensurePlanState(){
   state.planConfig=(state.planConfig&&typeof state.planConfig==='object'&&!Array.isArray(state.planConfig))?state.planConfig:{};
@@ -230,7 +230,6 @@ function planSetRange(a,b){
   planPaintSel();
 }
 function planCellFocus(inp){
-  if(_planSel&&_planSel.kind==='cells'){inp.blur();return;}
   if(_planSel){_planSel=null;planPaintSel();}
   inp.select();
 }
@@ -347,6 +346,7 @@ function planOpenMenu(){
   items.push(['مسح القيم','planClearVals()']);
   if(k!=='cells')items.push([k==='rows'?'إدراج صف قبله':'إدراج عمود قبله','planInsertBefore()']);
   if(single)items.push(['تغيير الاسم','planRenameSel()']);
+  if(k==='cols'&&single)items.push(['نقل العمود','planMoveArm()']);
   if(k!=='cells')items.push(['حذف','planDeleteSel()']);
   const d=document.createElement('div');d.id='planMenu';d.className='plan-menu-back';
   d.onclick=e=>{if(e.target===d)planCloseMenu();};
@@ -355,6 +355,12 @@ function planOpenMenu(){
 }
 
 /* ---- نقل عمود ---- */
+let _planMoveArm=null;
+function planMoveArm(){
+  const cs=planSelCols();if(!cs.length)return;
+  _planMoveArm=cs[0].id;
+  toast('دوس على العمود واسحبه لمكانه');
+}
 function planMoveCol(srcId,dstId){
   const g=planGrid();
   const si=g.cols.findIndex(c=>c.id===srcId),di=g.cols.findIndex(c=>c.id===dstId);
@@ -400,17 +406,23 @@ function planBindLongPress(wrap){
   function onDocUp(e){endMove(e.type==='pointerup');}
   wrap.addEventListener('pointerdown',e=>{
     const t=target(e.target);if(!t)return;
+    if(_planMoveArm){const arm=_planMoveArm;_planMoveArm=null;
+      if(t[0]==='col'&&t[1]===arm){
+        const col=planGrid().cols.find(c=>c.id===arm);
+        if(col){mv={id:arm,kind:col.kind,to:null};
+          wrap.querySelector(`th.plan-h[data-col="${arm}"]`)?.classList.add('plan-lift');
+          document.addEventListener('pointermove',onDocMove,true);
+          document.addEventListener('pointerup',onDocUp,true);
+          document.addEventListener('pointercancel',onDocUp,true);
+          toast('اسحب العمود لمكانه وسيبه');}
+      }
+      return;}
     fired=false;sx=e.clientX;sy=e.clientY;
     timer=setTimeout(()=>{
       fired=true;if(navigator.vibrate)try{navigator.vibrate(20);}catch(_){}
       if(t[0]==='col'){
-        const col=planGrid().cols.find(c=>c.id===t[1]);if(!col)return;
-        mv={id:t[1],kind:col.kind,to:null};
-        wrap.querySelector(`th.plan-h[data-col="${t[1]}"]`)?.classList.add('plan-lift');
-        document.addEventListener('pointermove',onDocMove,true);
-        document.addEventListener('pointerup',onDocUp,true);
-        document.addEventListener('pointercancel',onDocUp,true);
-        toast('اسحب العمود لمكانه وسيبه');
+        if(!_planSel||_planSel.kind!=='cols'||!_planSel.cols.has(t[1]))_planSel={kind:'cols',rows:null,cols:new Set([t[1]])};
+        planPaintSel();planOpenMenu();
       }else if(t[0]==='row'){
         if(!_planSel||_planSel.kind!=='rows'||!_planSel.rows.has(t[1]))_planSel={kind:'rows',rows:new Set([t[1]]),cols:null};
         planPaintSel();planOpenMenu();
@@ -432,9 +444,8 @@ function planBindLongPress(wrap){
     const gh=e.target.closest&&e.target.closest('th[data-grp]');
     if(gh){planToggleGrp(gh.dataset.grp);return;}
     const t=target(e.target);if(!t)return;
-    if(t[0]==='col')planToggleCol(t[1]);
+    if(t[0]==='col')planRenameCol(t[1]);
     else if(t[0]==='row')planToggleRow(t[1]);
-    else if(_planSel&&_planSel.kind==='cells'){e.preventDefault();planSetRange(_planSel.anchor,{r:t[1],c:t[2]});}
   });
 }
 
