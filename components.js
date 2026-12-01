@@ -128,6 +128,10 @@ window.addEventListener('popstate', function(){
   if(dp && dp.classList.contains('show')){ closeAppDatePicker(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const ad = document.getElementById('appDialogModal');
   if(ad && ad.classList.contains('show')){ closeAppDialog(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
+  const pim = document.getElementById('planItemsModal');
+  if(pim && pim.classList.contains('show')){ closePlanItems(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
+  const plm = document.getElementById('planModal');
+  if(plm && plm.classList.contains('show')){ closePlanModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const ft = document.getElementById('financialToolsModal');
   if(ft && ft.classList.contains('show')){ closeFinancialTools(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const am = document.getElementById('accountModal');
