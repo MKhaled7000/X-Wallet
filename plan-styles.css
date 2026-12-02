@@ -59,3 +59,9 @@ html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#ann
 /* V15.3.25: the selection bar keeps its space so the grid never jumps under the finger */
 .plan-selbar[hidden]{display:flex!important;visibility:hidden}
 .plan-selbar{min-height:41px;box-sizing:border-box}
+
+/* V15.3.26: تحديد الخانة بلمسة واحدة من غير مؤشر كتابة */
+.plan-in[readonly]{caret-color:transparent;-webkit-user-select:none;user-select:none}
+.plan-in:not([readonly]){caret-color:auto}
+/* V15.3.26: مسافة أكبر بين إجمالي والكلمة اللي تحتها */
+.plan-sheet th.tot{line-height:1.6!important}
