@@ -8348,11 +8348,17 @@ html[data-bg="cream"] :is(#repCatBreakdownList,#wallet #accountsList,#wallet #ca
 [data-bg="cream"] .more-menu-rows .more-menu-row{border-radius:18px;border-top:0;box-shadow:inset 0 0 0 3px var(--panel)}
 [data-bg="cream"] #repLegendChips .tag{background:var(--pcard)}
 [data-bg="cream"] #repDonutWrap{background:transparent}
-/* V15.3.28: كل يوم بلون واحد، واليوم اللي بعده لون تاني */
-[data-bg="cream"] .day-group:nth-child(4n+1) .tx-wrap{background:var(--pa0)!important}
-[data-bg="cream"] .day-group:nth-child(4n+2) .tx-wrap{background:var(--pa1)!important}
-[data-bg="cream"] .day-group:nth-child(4n+3) .tx-wrap{background:var(--pa2)!important}
-[data-bg="cream"] .day-group:nth-child(4n) .tx-wrap{background:var(--pa3)!important}
-[data-bg="cream"] .day-group .tx-wrap{border-radius:18px;box-shadow:inset 0 0 0 3px var(--pcard);border-bottom:0}
-[data-bg="cream"] .day-group{background:var(--pcard)}
-[data-bg="cream"] .day-group .tx-row{border-bottom:0}
+/* V15.3.29: كل يوم مساحة واحدة بلون باستيل واحد، بدون إطار لكل معاملة */
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+1),html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+1) .day-head{background:var(--pa0)!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+2),html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+2) .day-head{background:var(--pa1)!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+3),html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n+3) .day-head{background:var(--pa2)!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n),html[data-bg="cream"] body :is(#trans,#analytics) .day-group:nth-child(4n) .day-head{background:var(--pa3)!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group .tx-wrap{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group .tx-row{background:transparent!important;border-bottom:0!important}
+/* V15.3.29: خيار "لون واحد" يعمل في الكريمي أيضا */
+html[data-bg="cream"][data-bg-gradient="solid"] body{background-image:none!important}
+/* V15.3.29: بطاقة الهوية في كل صفحات المزيد بنفس الشكل: ظل خفيف وسطر "مديرك المالي الذكي" أقرب لاسم X-Wallet */
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity,
+html body #settingsSubModal .dev-profile-card.pinned-sub-dev-card{box-shadow:0 8px 24px rgba(0,0,0,.2)!important}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info b{line-height:1.1!important}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info span{margin-top:0!important;line-height:1.1!important}
