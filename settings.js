@@ -58,6 +58,9 @@ const THEMES = {
   violet:  {mint:'#8b5cf6', mint2:'#6d28d9', h1:'#7c3aed', h2:'#5b21b6', h3:'#4c1d95'},
   slate:   {mint:'#94a3b8', mint2:'#475569', h1:'#64748b', h2:'#334155', h3:'#1e293b'},
   olive:   {mint:'#84cc16', mint2:'#4d7c0f', h1:'#65a30d', h2:'#3f6212', h3:'#365314'},
+  xgold:   {mint:'#e8b94a', mint2:'#a9801f', h1:'#9a7418', h2:'#6b4f12', h3:'#4a360d', bg:'gold'},
+  xindigo: {mint:'#9b8cff', mint2:'#5b4de0', h1:'#5a49e0', h2:'#3d2fa8', h3:'#2a2078', bg:'indigo'},
+  xcream:  {mint:'#0f7a5f', mint2:'#0b5c47', h1:'#0f7a5f', h2:'#0b5c47', h3:'#0a4a3a', bg:'cream'},
   bronze:  {mint:'#d97706', mint2:'#92400e', h1:'#b45309', h2:'#78350f', h3:'#451a03'}
 };
 
@@ -132,6 +135,7 @@ function selectTempTheme(thName){
   _pendingTheme = thName;
   document.querySelectorAll('.theme-dot').forEach(btn=>btn.classList.toggle('active', btn.dataset.theme===thName));
   const th = THEMES[thName] || THEMES.mint;
+  if(th.bg){previewBgMode(th.bg);const sel=document.getElementById('prefBgMode');if(sel)sel.value=th.bg;}
   document.documentElement.style.setProperty('--mint', th.mint);
   document.documentElement.style.setProperty('--mint2', th.mint2);
   document.documentElement.style.setProperty('--hero1', th.h1);
