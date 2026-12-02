@@ -61,7 +61,7 @@ function paintAnalyticsStatSel(){
     const box=document.getElementById(id);const sm=box&&box.querySelector('small');if(!sm)return;
     const on=activeReportTab===k;
     box.classList.toggle('stat-selected',on);
-    if(on){sm.style.setProperty('color','#43d6b2','important');sm.style.setProperty('font-weight','400','important');}
+    if(on){sm.style.setProperty('color','var(--mint)','important');sm.style.setProperty('font-weight','400','important');}
     else{sm.style.removeProperty('color');sm.style.removeProperty('font-weight');}
   });
 }
@@ -291,7 +291,7 @@ function buildSvgLineChartWithYAxis(monthTotals, isInc){
   const padL = 48, padR = 14, padT = 16, padB = 26;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
-  const strokeColor = isInc ? '#73a7ff' : '#43d6b2';
+  const strokeColor = isInc ? 'var(--blue)' : 'var(--mint)';
 
   const ticks = [0, Math.round(niceMax * 0.33), Math.round(niceMax * 0.66), niceMax];
   const gridHtml = ticks.map(tv => {
