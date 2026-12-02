@@ -52,8 +52,8 @@ function toggleUnifiedReportChart(){
   }
 }
 function toggleCatDrillChart(){ toggleUnifiedReportChart(); }
-const XW_PASTEL_STR = ['#5fae8a','#e3b53f','#e48b84','#9d92d9'];
-function xwChartColor(i){ return document.documentElement.getAttribute('data-bg')==='cream' ? XW_PASTEL_STR[i%4] : CHART_COLORS[i % CHART_COLORS.length]; }
+const XW_PASTEL_STR = ['#5fae8a', '#e69a5c', '#5f95c9', '#e3b53f', '#d97aa8', '#4fa8a0', '#a9805a', '#9d92d9', '#9aa84f', '#e48b84'];
+function xwChartColor(i){ return document.documentElement.getAttribute('data-bg')==='cream' ? XW_PASTEL_STR[i%XW_PASTEL_STR.length] : CHART_COLORS[i % CHART_COLORS.length]; }
 const CHART_COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#c8d6e5','#ee5253','#10ac84'];
 function analyticsBaseAmount(t){return typeof transactionBaseAmount==='function'?transactionBaseAmount(t):(Number(t?.amount)||0); }
 
