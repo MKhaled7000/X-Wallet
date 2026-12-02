@@ -185,7 +185,7 @@ function openCloudSyncModal(){
 (function(){
   const sp = document.getElementById('appSplashScreen');
   if(sp){
-    setTimeout(()=> sp.classList.add('hide'), 950);
+    setTimeout(()=> sp.classList.add("hide"), 1500);
   }
 })();
 
