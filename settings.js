@@ -61,6 +61,8 @@ const THEMES = {
   xgold:   {mint:'#e8b94a', mint2:'#a9801f', h1:'#9a7418', h2:'#6b4f12', h3:'#4a360d', bg:'gold'},
   xindigo: {mint:'#9b8cff', mint2:'#5b4de0', h1:'#5a49e0', h2:'#3d2fa8', h3:'#2a2078', bg:'indigo'},
   xcream:  {mint:'#0f7a5f', mint2:'#0b5c47', h1:'#0f7a5f', h2:'#0b5c47', h3:'#0a4a3a', bg:'cream'},
+  xnavy:   {mint:'#f06a12', mint2:'#c2540a', h1:'#f06a12', h2:'#b8480a', h3:'#7a3008', bg:'navy'},
+  xmm:     {mint:'#f0503c', mint2:'#c93b29', h1:'#f0503c', h2:'#d6402d', h3:'#b0301f', bg:'mm'},
   bronze:  {mint:'#d97706', mint2:'#92400e', h1:'#b45309', h2:'#78350f', h3:'#451a03'}
 };
 
