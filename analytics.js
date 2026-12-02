@@ -52,6 +52,8 @@ function toggleUnifiedReportChart(){
   }
 }
 function toggleCatDrillChart(){ toggleUnifiedReportChart(); }
+const XW_PASTEL_STR = ['#5fae8a','#e3b53f','#e48b84','#9d92d9'];
+function xwChartColor(i){ return document.documentElement.getAttribute('data-bg')==='cream' ? XW_PASTEL_STR[i%4] : CHART_COLORS[i % CHART_COLORS.length]; }
 const CHART_COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#c8d6e5','#ee5253','#10ac84'];
 function analyticsBaseAmount(t){return typeof transactionBaseAmount==='function'?transactionBaseAmount(t):(Number(t?.amount)||0); }
 
@@ -241,7 +243,7 @@ function renderReportsScreen(){
   const repTypeStr0 = isInc ? 'income' : 'expense';
   window.__xwDonutSlices = entries.map(([cat, amt], idx)=>({
     cat, amt, pct: Math.max(1, Math.round((amt / grandTotal) * 100)),
-    color: CHART_COLORS[idx % CHART_COLORS.length], repType: repTypeStr0
+    color: xwChartColor(idx), repType: repTypeStr0
   }));
   window.__xwDonutActiveIdx = -1;
   const segsHtml = window.__xwDonutSlices.map((sl, idx)=>{
@@ -264,13 +266,13 @@ function renderReportsScreen(){
 
   const repTypeStr = isInc ? 'income' : 'expense';
   chipsWrap.innerHTML = entries.slice(0, 6).map(([cat, amt], idx)=>{
-    const color = CHART_COLORS[idx % CHART_COLORS.length];
+    const color = xwChartColor(idx);
     const pct = Math.round((amt / grandTotal) * 100);
     return `<span class="tag" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')"><i style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block"></i>${esc(cat)} ${pct}%</span>`;
   }).join('');
 
   listEl.innerHTML = entries.map(([cat, amt], idx)=>{
-    const color = CHART_COLORS[idx % CHART_COLORS.length];
+    const color = xwChartColor(idx);
     const pct = Math.max(1, Math.round((amt / grandTotal) * 100));
     return `
       <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')" title="اضغط لتحليل تفاصيل البند">
@@ -511,3 +513,6 @@ function onLineChartPointTap(mNum, valNum, hitEl){
     d.setAttribute('r', String(d.dataset.m) === String(mNum) ? '6' : '3.6');
   });
 }
+
+// V15.3.27: إعادة رسم ألوان الدونات لما الخلفية تتغير (الباستيل في الكريمي)
+try{ new MutationObserver(()=>{ try{ if(document.getElementById('repDonutWrap') && typeof renderReportsScreen==='function') renderReportsScreen(); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['data-bg']}); }catch(e){}
