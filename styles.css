@@ -8362,3 +8362,19 @@ html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportM
 html body #settingsSubModal .dev-profile-card.pinned-sub-dev-card{box-shadow:0 8px 24px rgba(0,0,0,.2)!important}
 html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info b{line-height:1.1!important}
 html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info span{margin-top:0!important;line-height:1.1!important}
+
+/* V15.3.30: شكل الكروت والخلفية والتصميم العام (على الهوية الكريمي): كروت كبيرة الاستدارة بدون إطار، خلفية هادئة، لون واحد للتمييز */
+html[data-bg="cream"]{--bg:#f4f0e7;--bg-grad:none;--panel:#fffdf8;--line:#e6dfcf}
+html[data-bg="cream"] body{background-image:none!important}
+html[data-bg="cream"] body :is(#trans,#analytics,#commitments) > .panel,
+html[data-bg="cream"] body #wallet .wallet-section-card,
+html[data-bg="cream"] body #settings .dev-profile-card,
+html[data-bg="cream"] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card{border:0!important;border-radius:20px!important;background:var(--panel)!important;box-shadow:0 1px 3px rgba(70,60,40,.08)!important}
+html[data-bg="cream"] body #settings .more-menu-stack{border:0!important;background:transparent!important;border-radius:20px!important;box-shadow:none!important;padding-inline:0!important}
+html[data-bg="cream"] body #settings .more-menu-group{border:0!important}
+html[data-bg="cream"] body .more-menu-rows .more-menu-row{border-radius:20px!important;box-shadow:none!important;margin-bottom:8px}
+html[data-bg="cream"] body .more-menu-rows .more-menu-row > span:first-child{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:11px;background:rgba(255,255,255,.6);flex:0 0 30px}
+html[data-bg="cream"] body :is(#repCatBreakdownList,#wallet #accountsList,#wallet #cardsList){background:transparent!important;border-radius:20px}
+html[data-bg="cream"] body :is(#repCatBreakdownList,#wallet #accountsList,#wallet #cardsList) .listitem{box-shadow:none!important;margin-bottom:8px;border-radius:20px!important}
+html[data-bg="cream"] body :is(#trans,#analytics) .day-group{border-radius:20px!important;overflow:hidden;margin-bottom:10px;border:0!important;box-shadow:none!important}
+html[data-bg="cream"] body #repLegendChips .tag{background:#fffdf8;border:0;border-radius:999px}
