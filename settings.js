@@ -106,26 +106,26 @@ function previewBgMode(mode){
 }
 let _pendingFieldStyle = null;
 function previewFieldStyle(st){
-  _pendingFieldStyle = st || 'frameless';
+  _pendingFieldStyle = st || 'divider';
   document.documentElement.setAttribute('data-field-style', _pendingFieldStyle);
 }
 let _pendingHeaderStyle = null;
 function previewHeaderStyle(st){
-  _pendingHeaderStyle = st || 'framed';
+  _pendingHeaderStyle = st || 'divider';
   document.documentElement.setAttribute('data-header-style', _pendingHeaderStyle);
 }
 let _pendingItemStyle = null;
 function previewItemStyle(st){
-  _pendingItemStyle = st || 'framed';
+  _pendingItemStyle = st || 'divider';
   document.documentElement.setAttribute('data-item-style', _pendingItemStyle);
 }
 let _pendingRecordStyle = null;
 function previewRecordStyle(st){
-  _pendingRecordStyle = st || 'framed';
+  _pendingRecordStyle = st || 'frameless';
   document.documentElement.setAttribute('data-record-style', _pendingRecordStyle);
 }
 const pendingTableSeparators={};
-function tableSeparatorMode(value){return ['show','hide'].includes(value)?value:'auto';}
+function tableSeparatorMode(value){return ['auto','show','hide'].includes(value)?value:'show';}
 function previewTableSeparators(axis,value){
   if(!['horizontal','vertical'].includes(axis))return;
   pendingTableSeparators[axis]=tableSeparatorMode(value);
@@ -168,16 +168,16 @@ function applyPreferences(){
   document.documentElement.setAttribute('data-group-frames', gf ? 'on' : 'off');
   const gfCb = document.getElementById('prefGroupFrames');
   if(gfCb) gfCb.checked = gf;
-  const fs = p.fieldStyle || 'frameless';
+  const fs = p.fieldStyle || 'divider';
   document.documentElement.setAttribute('data-field-style', fs);
   setv('prefFieldStyle', fs);
-  const hs = p.headerStyle || 'framed';
+  const hs = p.headerStyle || 'divider';
   document.documentElement.setAttribute('data-header-style', hs);
   setv('prefHeaderStyle', hs);
-  const isty = p.itemStyle || 'framed';
+  const isty = (!p.itemStyle || p.itemStyle==='framed') ? 'divider' : p.itemStyle;
   document.documentElement.setAttribute('data-item-style', isty);
   setv('prefItemStyle', isty);
-  const rsty = p.recordStyle || 'framed';
+  const rsty = p.recordStyle || 'frameless';
   document.documentElement.setAttribute('data-record-style', rsty);
   setv('prefRecordStyle', rsty);
   if(typeof applyPageVisibilityPrefs === 'function') applyPageVisibilityPrefs();
@@ -271,10 +271,10 @@ function saveGeneralSettings(){
   state.prefs.monthStartDay = Number(document.getElementById('prefMonthStartDay')?.value || 1);
   state.prefs.swipeMode = document.getElementById('prefSwipeMode')?.value || 'tabs';
   state.prefs.bgMode = _pendingBgMode || document.getElementById('prefBgMode')?.value || 'dark';
-  state.prefs.fieldStyle = _pendingFieldStyle || document.getElementById('prefFieldStyle')?.value || 'frameless';
-  state.prefs.headerStyle = _pendingHeaderStyle || document.getElementById('prefHeaderStyle')?.value || 'framed';
-  state.prefs.itemStyle = _pendingItemStyle || document.getElementById('prefItemStyle')?.value || 'framed';
-  state.prefs.recordStyle = _pendingRecordStyle || document.getElementById('prefRecordStyle')?.value || 'framed';
+  state.prefs.fieldStyle = _pendingFieldStyle || document.getElementById('prefFieldStyle')?.value || 'divider';
+  state.prefs.headerStyle = _pendingHeaderStyle || document.getElementById('prefHeaderStyle')?.value || 'divider';
+  state.prefs.itemStyle = _pendingItemStyle || document.getElementById('prefItemStyle')?.value || 'divider';
+  state.prefs.recordStyle = _pendingRecordStyle || document.getElementById('prefRecordStyle')?.value || 'frameless';
   for(const axis of ['horizontal','vertical']){
     const id=axis==='horizontal'?'prefHorizontalSeparators':'prefVerticalSeparators';
     state.prefs[axis+'Separators']=tableSeparatorMode(pendingTableSeparators[axis]??document.getElementById(id)?.value);
@@ -749,7 +749,7 @@ const XW_AR_TO_EN = {
   'وضع الخلفية':'Background Mode', 'داكن':'Dark', 'فاتح':'Light', 'معدني':'Metallic', 'أسود':'Black',
   'تدرج الخلفية':'Background Gradient', 'مموج':'Gradient', 'لون واحد':'Solid', 'متوهج':'Glow',
   'نقشة الخلفية':'Background Pattern', 'سادة':'Plain', 'خطوط':'Lines', 'شبكة':'Grid', 'نقاط':'Dots', 'فريمات':'Frames',
-  'إطار المجموعات والأيام':'Group & Day Frames',
+  'إطار المجموعات والأيام':'Group & Day Frames', 'شكل العناصر والخلفية':'Items & Background Style', 'فتح ›':'Open ›',
   'تصميم الشريط العلوي':'Header Style', 'تصميم البطاقات والبنود':'Cards & Items Style',
   'تصميم حقول الإدخال':'Input Fields Style', 'تصميم صفوف السجل':'Records Row Style',
   'فريم':'Framed', 'ناعم':'Soft', 'خط فاصل':'Divider', 'خط فاصل طولي':'Vertical Divider', 'خط سفلي':'Underline',
@@ -876,6 +876,6 @@ function showAppearancePreview(control){
   frame.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="'+new URL('styles.css',location.href).href+'"><style>html,body{margin:0;min-height:100%;}body{padding:12px!important;}body::before{position:absolute!important}body>*{position:relative;z-index:1}.page{display:block!important;padding:0!important;margin:0!important}.sub-tabs{margin:0 0 12px!important}#appearanceSampleModal{position:relative!important;inset:auto!important;display:block!important;background:none!important;padding:0!important}#appearanceSampleModal>.sheet{width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.tx-cat-col{width:82px;min-width:70px}.tx-amt-col{width:100px;min-width:100px}.listitem{display:flex;justify-content:space-between;gap:8px;padding:14px 10px}.fold-header{padding:10px}.c-row input{max-width:55%}.tx-acc-col{min-width:0}*{pointer-events:none!important}</style></head><body>'+content+'</body></html>';
   panel.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-document.getElementById('setPane_appearance')?.addEventListener('change',e=>{
+['setPane_appearance','setPane_appearanceShape'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
   if(e.target.matches('select,input[type="checkbox"]'))scheduleAppearancePreview(e.target);
-});
+}));
