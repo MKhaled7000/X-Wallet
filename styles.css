@@ -8328,3 +8328,42 @@ html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color:var
 #catsManagerModal .cats-top-frame{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:8px;margin:0 0 8px;flex-shrink:0}
 #catsManagerModal .cats-top-frame .sub-tabs,#catsManagerModal .cats-top-frame .cats-toolbar{margin:0 0 8px}
 #catsManagerModal .cats-top-frame .cats-toolbar{margin-bottom:0}
+
+/* V15.3.27: الشكل الباستيل في الهوية الكريمية: كل بند جوه الكارت بلون باستيل */
+[data-bg="cream"]{--pa0:#cfe6d8;--ps0:#5fae8a;--pa1:#f3dfa9;--ps1:#e3b53f;--pa2:#f2d0cb;--ps2:#e48b84;--pa3:#d9d3f0;--ps3:#9d92d9;--pcard:#f6efe0}
+[data-bg="cream"] #repCatBreakdownList .listitem:nth-child(4n+1){background:var(--pa0)!important}
+html[data-bg="cream"] #wallet :is(#accountsList,#cardsList) .listitem:nth-child(4n+1){background:var(--pa0)!important}
+[data-bg="cream"] .more-menu-rows .more-menu-row:nth-child(4n+1){background:var(--pa0)!important}
+[data-bg="cream"] #repCatBreakdownList .listitem:nth-child(4n+2){background:var(--pa1)!important}
+html[data-bg="cream"] #wallet :is(#accountsList,#cardsList) .listitem:nth-child(4n+2){background:var(--pa1)!important}
+[data-bg="cream"] .more-menu-rows .more-menu-row:nth-child(4n+2){background:var(--pa1)!important}
+[data-bg="cream"] #repCatBreakdownList .listitem:nth-child(4n+3){background:var(--pa2)!important}
+html[data-bg="cream"] #wallet :is(#accountsList,#cardsList) .listitem:nth-child(4n+3){background:var(--pa2)!important}
+[data-bg="cream"] .more-menu-rows .more-menu-row:nth-child(4n+3){background:var(--pa2)!important}
+[data-bg="cream"] #repCatBreakdownList .listitem:nth-child(4n){background:var(--pa3)!important}
+html[data-bg="cream"] #wallet :is(#accountsList,#cardsList) .listitem:nth-child(4n){background:var(--pa3)!important}
+[data-bg="cream"] .more-menu-rows .more-menu-row:nth-child(4n){background:var(--pa3)!important}
+html[data-bg="cream"] :is(#repCatBreakdownList,#wallet #accountsList,#wallet #cardsList) .listitem{border-radius:18px!important;border-bottom:0!important;box-shadow:inset 0 0 0 3px var(--pcard)!important}
+[data-bg="cream"] :is(#repCatBreakdownList,#accountsList,#cardsList){background:var(--pcard);border-radius:20px}
+[data-bg="cream"] .more-menu-rows .more-menu-row{border-radius:18px;border-top:0;box-shadow:inset 0 0 0 3px var(--panel)}
+[data-bg="cream"] #repLegendChips .tag{background:var(--pcard)}
+[data-bg="cream"] #repDonutWrap{background:transparent}
+[data-bg="cream"] .day-group:nth-child(4n+1) .tx-wrap:nth-child(4n+2){background:var(--pa0)!important}
+[data-bg="cream"] .day-group:nth-child(4n+1) .tx-wrap:nth-child(4n+3){background:var(--pa1)!important}
+[data-bg="cream"] .day-group:nth-child(4n+1) .tx-wrap:nth-child(4n+4){background:var(--pa2)!important}
+[data-bg="cream"] .day-group:nth-child(4n+1) .tx-wrap:nth-child(4n+1){background:var(--pa3)!important}
+[data-bg="cream"] .day-group:nth-child(4n+2) .tx-wrap:nth-child(4n+2){background:var(--pa1)!important}
+[data-bg="cream"] .day-group:nth-child(4n+2) .tx-wrap:nth-child(4n+3){background:var(--pa2)!important}
+[data-bg="cream"] .day-group:nth-child(4n+2) .tx-wrap:nth-child(4n+4){background:var(--pa3)!important}
+[data-bg="cream"] .day-group:nth-child(4n+2) .tx-wrap:nth-child(4n+1){background:var(--pa0)!important}
+[data-bg="cream"] .day-group:nth-child(4n+3) .tx-wrap:nth-child(4n+2){background:var(--pa2)!important}
+[data-bg="cream"] .day-group:nth-child(4n+3) .tx-wrap:nth-child(4n+3){background:var(--pa3)!important}
+[data-bg="cream"] .day-group:nth-child(4n+3) .tx-wrap:nth-child(4n+4){background:var(--pa0)!important}
+[data-bg="cream"] .day-group:nth-child(4n+3) .tx-wrap:nth-child(4n+1){background:var(--pa1)!important}
+[data-bg="cream"] .day-group:nth-child(4n) .tx-wrap:nth-child(4n+2){background:var(--pa3)!important}
+[data-bg="cream"] .day-group:nth-child(4n) .tx-wrap:nth-child(4n+3){background:var(--pa0)!important}
+[data-bg="cream"] .day-group:nth-child(4n) .tx-wrap:nth-child(4n+4){background:var(--pa1)!important}
+[data-bg="cream"] .day-group:nth-child(4n) .tx-wrap:nth-child(4n+1){background:var(--pa2)!important}
+[data-bg="cream"] .day-group .tx-wrap{border-radius:18px;box-shadow:inset 0 0 0 3px var(--pcard);border-bottom:0}
+[data-bg="cream"] .day-group{background:var(--pcard)}
+[data-bg="cream"] .day-group .tx-row{border-bottom:0}
