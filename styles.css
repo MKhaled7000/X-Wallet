@@ -8594,8 +8594,8 @@ html[data-theme="shabaka"] body #wallet .wallet-section-card{background:transpar
 html[data-theme="shabaka"] body #wallet .wallet-section-body{padding:4px 2px!important}
 
 /* atlas log: whole day = one card, day header a band inside it, no inner dividers */
-html[data-theme="shabaka"] body :is(#trans,#analytics) .day-group{border-radius:26px!important;overflow:hidden!important;margin-bottom:16px!important}
-html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head{background:var(--surface2)!important;padding:12px 16px!important;border-bottom:0!important;font-size:.8rem!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .day-group{border-radius:26px!important;overflow:hidden!important;margin-bottom:10px!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head{background:var(--surface2)!important;padding:7px 16px!important;border-bottom:1px solid var(--line)!important;font-size:.8rem!important}
 html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head .day-totals{font-size:.78rem!important}
 html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-row{border-bottom:0!important;padding:11px 16px!important}
 html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-wrap{border:0!important;box-shadow:none!important;background:transparent!important}
@@ -8655,8 +8655,11 @@ html[data-theme="daftar"] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-cat-
 /* V15.3.43: daftar ledger back to full width (gutter removed); shabaka tiles follow content, never clip text, grid tracks can shrink */
 html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row{min-height:86px!important;height:auto!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:12px 14px!important}
 html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info{flex:0 0 auto!important;width:100%!important;min-width:0!important;overflow:visible!important;text-align:center!important}
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info b{display:block!important;width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row > strong{flex:0 0 auto!important;display:block!important;width:100%!important;text-align:center!important;white-space:normal!important;overflow:visible!important}
-html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{width:auto!important;min-width:0!important;max-width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info b{display:block!important;width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row > strong{flex:0 0 auto!important;display:block!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;text-align:center!important;white-space:normal!important;overflow:visible!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{width:auto!important;min-width:0!important;max-width:100%!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
 html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols span{display:block!important;width:auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:center!important}
 html[data-theme="shabaka"] body #accountsNativeReorder,html[data-theme="shabaka"] body #cardsNativeReorder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+
+/* V15.3.44: full-width tile amounts center; card cols center; day header tighter with divider; chips never clip a name */
+html[data-theme="shabaka"] body .qm-bottom-dock .qg-item{overflow:visible!important;height:auto!important;min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;flex-wrap:wrap!important;line-height:1.25!important}
