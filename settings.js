@@ -68,11 +68,13 @@ const THEMES = {
 
 /* ---- V15.3.37: three identities x light/dark. Identity = structure + palette. ---- */
 const IDENTITIES = {
-  calm:  {accent:'green',  legacy:'cream'},
-  atlas: {accent:'orange', legacy:'navy'},
-  mizan: {accent:'coral',  legacy:'mm'}
+  calm:    {accent:'green',  legacy:'cream'},
+  atlas:   {accent:'orange', legacy:'navy'},
+  mizan:   {accent:'coral',  legacy:'mm'},
+  shabaka: {accent:'teal',   legacy:'shabaka'},
+  daftar:  {accent:'blue',   legacy:'daftar'}
 };
-const IDENTITY_KEYS = ['calm','atlas','mizan'];
+const IDENTITY_KEYS = ['calm','atlas','mizan','shabaka','daftar'];
 const ACCENTS = {
   green: {mint:'#0f7a5f',mint2:'#0b5c47',h1:'#0f7a5f',h2:'#0b5c47',h3:'#0a4a3a'},
   blue:  {mint:'#569aff',mint2:'#2d68c4',h1:'#2563eb',h2:'#1e40af',h3:'#1e3a8a'},

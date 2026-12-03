@@ -159,7 +159,7 @@ html[data-mode="light"] .mint{color:#0d9488}html[data-mode="light"] .blue{color:
 .qm-bottom-dock{margin-top:8px;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:8px;height:245px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
 .quick-grid-head{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--muted);margin-bottom:6px;padding:0 4px;flex-shrink:0}
 .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;flex:1;min-height:0}
-.qg-item{background:var(--surface2);border:1px solid var(--line);color:var(--text-sub);border-radius:10px;padding:11px 5px;font-size:.74rem;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qg-item{background:var(--surface2);border:1px solid var(--line);color:var(--text-sub);border-radius:10px;padding:8px 5px;font-size:.74rem;font-weight:400;text-align:center;white-space:normal;overflow:hidden;line-height:1.3;overflow-wrap:break-word;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .qg-item.selected{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 13%,transparent);color:var(--mint)}
 
 /* Money Manager 2-Column Side-by-Side Category & Subcategory Picker in Lower Half */
@@ -8542,3 +8542,87 @@ html body #wallet .cards-head .wth-mode-lbl.wth-due-toggle{
   #quickModal .qm-lower-desc-section{margin-top:4px!important}
   #qmBottomDock.qm-bottom-dock{height:30dvh!important;min-height:180px!important;max-height:250px!important}
 }
+
+/* =========================================================================
+   V15.3.39 — two NEW structural identities beside the untouched three:
+   شبكة (shabaka): tile-grid wallet + banded day cards. teal accent.
+   دفتر (daftar): flat columned ledger, no cards. blue accent.
+   ========================================================================= */
+html[data-theme="shabaka"]{
+  --radius-card:22px;--radius-row:16px;--radius-seg:999px;
+  --gap-row:12px;--gap-section:18px;--pad-card:16px;--pad-row:12px;
+  --header-h:60px;--row-h:54px;--icon-box:36px;--icon-radius:13px;
+  --card-border:1px solid var(--line);--card-shadow:0 10px 26px rgba(0,0,0,.20);
+}
+html[data-theme="daftar"]{
+  --radius-card:8px;--radius-row:8px;--radius-seg:6px;
+  --gap-row:0px;--gap-section:8px;--pad-card:10px;--pad-row:8px;
+  --header-h:50px;--row-h:42px;--icon-box:26px;--icon-radius:7px;
+  --card-border:0;--card-shadow:none;
+}
+html[data-theme="shabaka"][data-mode="light"]{--bg:#eef4f3;--bg-grad:none;--panel:#ffffff;--panel2:#f2f8f6;--surface:#e6efed;--surface2:#dde9e6;--line:#d3e0dd;--line2:#b3c6c1;--muted:#5b6f6a;--text:#12201c;--text-sub:#2c3d38;--nav-bg:#fffffff0;--modal-bg:#12201c99;--scheme:light;--blue:#1d6fd1;--orange:#c2701b;--red:#c2410c;--purple:#7a4bb5}
+html[data-theme="shabaka"][data-mode="dark"]{--bg:#0c1211;--bg-grad:none;--panel:#131b1a;--panel2:#182221;--surface:#0f1615;--surface2:#1d2927;--line:#22302d;--line2:#32443f;--muted:#8ba39c;--text:#edf5f2;--text-sub:#d3e2dc;--nav-bg:#0c1211f5;--modal-bg:#000000cc;--scheme:dark;--blue:#5aa9f0;--orange:#f0a35e;--red:#f0716b;--purple:#c4a3e8}
+html[data-theme="daftar"][data-mode="light"]{--bg:#f7f7f5;--bg-grad:none;--panel:#ffffff;--panel2:#ffffff;--surface:#f0f0ee;--surface2:#e7e7e4;--line:#dededa;--line2:#c2c2bc;--muted:#61615c;--text:#171715;--text-sub:#35352f;--nav-bg:#fffffff0;--modal-bg:#17171599;--scheme:light;--blue:#1d4ed8;--orange:#b4530a;--red:#b91c1c;--purple:#6d3fb5}
+html[data-theme="daftar"][data-mode="dark"]{--bg:#101013;--bg-grad:none;--panel:#17171b;--panel2:#17171b;--surface:#101013;--surface2:#1e1e24;--line:#26262c;--line2:#3a3a44;--muted:#94949e;--text:#f0f0f2;--text-sub:#d8d8dc;--nav-bg:#101013f5;--modal-bg:#000000cc;--scheme:dark;--blue:#6ea8ff;--orange:#f59a3c;--red:#f0503c;--purple:#a77be8}
+
+/* picker mocks for the two new cards */
+.xw-th-card[data-xwth="shabaka"] .xw-th-mock{background:#eef4f3;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px}
+.xw-th-card[data-xwth="shabaka"] .xw-th-mock u{border-radius:6px;background:#ffffff;border:1px solid #d3e0dd}
+.xw-th-card[data-xwth="daftar"] .xw-th-mock{background:#ffffff;gap:0;padding:0;overflow:hidden}
+.xw-th-card[data-xwth="daftar"] .xw-th-mock u{flex:1;border-radius:0;background:#ffffff;border:0;border-bottom:1px solid #dededa}
+.xw-th-card[data-xwth="daftar"] .xw-th-mock u:last-child{border-bottom:0}
+
+/* =========================================================================
+   V15.3.39 — STRUCTURAL IDENTITIES. Not skins: layout itself differs.
+   calm = his current identity (untouched). atlas = tiles + banded day cards.
+   mizan = flat columned ledger, no cards.
+   ========================================================================= */
+
+/* ---------------- شبكة: tiles + banded day cards ---------------- */
+html[data-theme="shabaka"] body #accountsNativeReorder,
+html[data-theme="shabaka"] body #cardsNativeReorder{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:14px!important;border-radius:var(--radius-card)!important;background:var(--panel)!important;border:var(--card-border)!important;box-shadow:var(--card-shadow)!important;min-height:86px!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info b{font-size:.86rem!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row > strong{font-size:1.05rem!important;font-weight:700!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{display:flex!important;flex-direction:column!important;gap:2px!important;align-items:flex-start!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols span{font-size:.92rem!important;font-weight:700!important}
+html[data-theme="shabaka"] body #wallet .wallet-order-handle{display:none!important}
+html[data-theme="shabaka"] body #wallet .wallet-row-mode-btn{position:absolute!important;top:8px;left:8px}
+html[data-theme="shabaka"] body #wallet .wallet-row-del-btn{top:32px!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{position:relative!important}
+html[data-theme="shabaka"] body #wallet .wallet-section-card{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme="shabaka"] body #wallet .wallet-section-body{padding:4px 2px!important}
+
+/* atlas log: whole day = one card, day header a band inside it, no inner dividers */
+html[data-theme="shabaka"] body :is(#trans,#analytics) .day-group{border-radius:26px!important;overflow:hidden!important;margin-bottom:16px!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head{background:var(--surface2)!important;padding:12px 16px!important;border-bottom:0!important;font-size:.8rem!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head .day-totals{font-size:.78rem!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-row{border-bottom:0!important;padding:11px 16px!important}
+html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-wrap{border:0!important;box-shadow:none!important;background:transparent!important}
+
+/* ---------------- دفتر: flat columned ledger, no cards ---------------- */
+/* log: no card chrome at all; day = plain date row; rows = hairline table */
+html[data-theme="daftar"] body :is(#trans,#analytics) .day-group{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-bottom:4px!important;margin-left:0!important;margin-right:0!important;overflow:visible!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .day-head{background:transparent!important;border-bottom:1px solid var(--line2)!important;padding:6px 2px!important;font-size:.72rem!important;font-weight:700!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .day-head .day-totals{font-size:.72rem!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row{border-bottom:1px solid var(--line)!important;padding:7px 2px!important;gap:8px!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row:last-child{border-bottom:1px solid var(--line)!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col b{font-size:.8rem!important;font-weight:600!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col small,
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-acc-col small{font-size:.68rem!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-amt-col{font-variant-numeric:tabular-nums!important;font-size:.82rem!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-wrap{border:0!important;box-shadow:none!important;background:transparent!important}
+
+/* mizan wallet: one flush list, no gaps, no cards */
+html[data-theme="daftar"] body #wallet .wallet-section-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+html[data-theme="daftar"] body #wallet .wallet-table-head{border-bottom:1px solid var(--line2)!important;padding:8px 2px!important}
+html[data-theme="daftar"] body #wallet .wallet-section-body{padding:0!important}
+html[data-theme="daftar"] body #wallet .listitem.wallet-order-row{border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;margin:0!important;padding:8px 2px!important;min-height:0!important;gap:6px!important}
+html[data-theme="daftar"] body #wallet .wallet-horiz-sep{display:none!important}
+html[data-theme="daftar"] body #accountsNativeReorder,html[data-theme="daftar"] body #cardsNativeReorder{display:flex!important;flex-direction:column!important;gap:0!important}
+
+/* mizan: stats + plan keep content, lose card chrome */
+html[data-theme="daftar"] body .mm-stats-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important}
+html[data-theme="daftar"] body .mm-stat-box{background:transparent!important;border:0!important;border-radius:0!important;border-left:1px solid var(--line)!important;padding:4px 8px!important}
+html[data-theme="daftar"] body .mm-stat-box:last-child{border-left:0!important}
+html[data-theme="daftar"] body #planModal .plan-card,html[data-theme="daftar"] body #planModal .card,html[data-theme="daftar"] body #planModal .listitem{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important}
