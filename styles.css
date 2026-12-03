@@ -8510,3 +8510,4 @@ html body header .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn{font-fam
 .xw-sw input:checked+span{background:var(--mint)}
 .xw-sw input:checked+span:before{transform:translateX(20px)}
 .xw-hide,#prefBgMode{display:none!important}
+#prefBgMode + .custom-sel-trigger,.custom-sel-trigger.xw-hide{display:none!important}
