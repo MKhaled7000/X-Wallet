@@ -11,7 +11,7 @@
 
 *{box-sizing:border-box}
 html{font-size:calc(16px * var(--scale))}
-body{margin:0;background:var(--bg-grad),var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Tahoma',sans-serif;min-height:100vh;padding-bottom:105px;transition:background .2s,color .2s}
+body{margin:0;background:var(--bg-grad),var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Tahoma',sans-serif;min-height:100vh;padding-bottom:calc(208px + env(safe-area-inset-bottom));transition:background .2s,color .2s}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{max-width:520px;margin:auto;padding:14px 15px 30px}
@@ -8353,9 +8353,7 @@ html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportM
   border:var(--card-border);border-radius:var(--radius-card)!important;background:var(--panel);box-shadow:var(--card-shadow);
 }
 html body #mainUnifiedHeader,html body .unified-top-bar{min-height:var(--header-h)}
-html body .utb-brand-stack{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;gap:2px}
-html body .utb-brand-name{font-size:.6rem;letter-spacing:.08em;color:var(--muted);font-weight:600;text-transform:uppercase;display:none}
-html[data-tab="trans"] body .utb-brand-name,html:not([data-tab]) body .utb-brand-name{display:block}
+html body .utb-brand-stack{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;gap:2px;justify-content:center}
 html body #mainUnifiedHeader .utb-left{gap:10px!important;align-items:center!important}
 html body .utb-left .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:2px 2px 4px!important;font-size:1.15rem!important;font-weight:700!important;color:var(--text)!important;font-family:'Cairo','Noto Sans Arabic',var(--app-font,system-ui),sans-serif!important}
 html body #mainUnifiedHeader :is(.utb-ico-btn,.ym-stepper){background:var(--panel)!important;border:var(--card-border)!important;border-radius:var(--radius-pill)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
@@ -8419,6 +8417,7 @@ html body #wallet #cardsList .listitem{height:auto!important;min-height:var(--ro
 html body #wallet .wallet-table-head{background:transparent!important;border-bottom:1px solid var(--line)!important;padding:6px var(--pad-row)}
 html body #wallet .wallet-horiz-sep{display:none!important}
 html body :is(#trans,#analytics) .day-group{border-radius:var(--radius-card)!important;overflow:hidden;margin-bottom:var(--gap-row)!important;border:var(--card-border)!important;box-shadow:var(--card-shadow)!important;background:var(--panel)!important}
+html body :is(#trans,#analytics) .day-group{margin-left:-10px!important;margin-right:-10px!important}
 html body :is(#trans,#analytics) .day-head{background:transparent!important}
 html body :is(#trans,#analytics) .day-group .tx-wrap{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important}
 html body :is(#trans,#analytics) .day-group .tx-row{background:transparent!important;border-bottom:0!important}
@@ -8528,4 +8527,18 @@ html body #wallet .cards-head .wth-mode-lbl.wth-due-toggle{
   background:color-mix(in srgb,var(--mint) 26%,transparent)!important;
   border-color:color-mix(in srgb,var(--mint) 42%,transparent)!important;
   color:var(--text-sub)!important;opacity:1!important;
+}
+
+/* V15.3.38: short-viewport compaction for quick entry — no scroll at 640-700px usable height */
+@media (max-height: 740px){
+  #quickModal .sheet.fullpage-sheet{padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+  #quickModal header.top{min-height:36px!important;padding-top:2px!important;padding-bottom:2px!important}
+  #quickModal .mm-type-tabs{margin-top:2px!important;margin-bottom:4px!important}
+  #quickModal .mm-tab{padding-top:5px!important;padding-bottom:5px!important;font-size:.8rem!important}
+  #quickModal .qm-form-scroll{gap:0!important;padding-top:2px!important;padding-bottom:2px!important}
+  #quickModal .qm-form-scroll .c-row{min-height:36px!important;padding-top:3px!important;padding-bottom:3px!important}
+  #quickModal .actions.qm-mid-actions{margin-top:4px!important;gap:6px!important}
+  #quickModal .actions.qm-mid-actions button{min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}
+  #quickModal .qm-lower-desc-section{margin-top:4px!important}
+  #qmBottomDock.qm-bottom-dock{height:30dvh!important;min-height:180px!important;max-height:250px!important}
 }
