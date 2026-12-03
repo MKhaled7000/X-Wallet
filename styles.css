@@ -8467,34 +8467,34 @@ html[data-bg="mm"] body .smallbtn{border-radius:4px}
 .xw-id-picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:64%}
 
 
-/* V15.3.35: شاشة البداية بلون وهوية الثيم المحفوظ */
+/* V15.3.36: شاشة البداية بلون وهوية الثيم المحفوظ */
 .app-splash-screen .splash-brand-name{color:var(--text)!important}
 .app-splash-screen .splash-brand-sub{color:var(--mint)!important}
 .app-splash-screen{display:none!important}
 
-/* V15.3.35 (الهوية الجديدة): اللوجو الجديد بمربعه الداكن في كل مكان */
+/* V15.3.36 (الهوية الجديدة): اللوجو الجديد بمربعه الداكن في كل مكان */
 html body header .logo,html body .utb-left .logo{width:40px!important;height:40px!important}
 html body header .logo img,html body .utb-left .logo img{border-radius:11px!important}
 html body .dev-card-logo img{border-radius:12px!important}
 html body .lock-logo{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 html body .lock-logo img{border-radius:18px!important}
 
-/* V15.3.35: زوايا أصغر وصفوف منفصلة بمسافات */
+/* V15.3.36: زوايا أصغر وصفوف منفصلة بمسافات */
 html body :is(.panel,.wallet-section-card,.more-menu-stack,.dev-profile-card){border-radius:12px!important}
 html body #settings .more-menu-rows{display:flex;flex-direction:column;gap:8px}
 html body #settings .more-menu-row{border-radius:12px!important}
 
-/* V15.3.35: خط عنوان الهيدر */
+/* V15.3.36: خط عنوان الهيدر */
 html body header .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn{font-family:'Cairo','Noto Sans Arabic',var(--app-font,system-ui),sans-serif!important;font-weight:700!important}
 
-/* V15.3.35: بطاقة الهوية كبيرة في صفحة التحديثات فقط */
+/* V15.3.36: بطاقة الهوية كبيرة في صفحة التحديثات فقط */
 .xw-id-big{display:flex!important;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 16px!important;margin-bottom:12px}
 .xw-id-big .dev-card-logo{width:96px!important;height:96px!important;min-width:96px!important}
 .xw-id-big .dev-card-info b{display:block;font-size:1.25rem;margin-bottom:4px}
 .xw-id-big .dev-card-info span{color:var(--muted);font-size:.85rem}
 .xw-id-big .tag{border:1px solid var(--mint);color:var(--mint);padding:4px 12px;font-size:.78rem;border-radius:8px}
 
-/* V15.3.35: صفحة المظهر */
+/* V15.3.36: صفحة المظهر */
 .xw-th-cards{display:flex;gap:10px;padding:10px 0;justify-content:space-between}
 .xw-th-card{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);font-family:inherit;font-size:.9rem;cursor:pointer}
 .xw-th-card.active{border-color:var(--mint)}
@@ -8511,3 +8511,4 @@ html body header .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn{font-fam
 .xw-sw input:checked+span:before{transform:translateX(20px)}
 .xw-hide,#prefBgMode{display:none!important}
 #prefBgMode + .custom-sel-trigger,.custom-sel-trigger.xw-hide{display:none!important}
+.xw-acc-row{display:grid!important;grid-template-columns:repeat(4,28px);gap:10px 12px;width:auto!important;justify-content:end}
