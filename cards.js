@@ -171,8 +171,8 @@ function renderAccountsAndCards(){
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
       <div class="info"><b>${esc(c.name)}</b></div>
       <div class="wallet-card-cols" dir="ltr">
-        <span class="wc-avail ${av>0?'mint':''}">${maskable(fmtNum(av))}</span>
-        <span class="wc-debt ${dueMode==='next'?(nx>0?'red':''):'wc-total'}">${maskable(fmtNum(dueMode==='next'?nx:d))}</span>
+        <small class="wc-lbl">متاح</small><span class="wc-avail ${av>0?'mint':''}">${maskable(fmtNum(av))}</span>
+        <small class="wc-lbl">${dueMode==='next'?'قادم':'إجمالي'}</small><span class="wc-debt ${dueMode==='next'?(nx>0?'red':''):'wc-total'}">${maskable(fmtNum(dueMode==='next'?nx:d))}</span>
       </div>
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}">${c.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف">🗑</button>
