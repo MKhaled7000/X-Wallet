@@ -66,6 +66,31 @@ const THEMES = {
   bronze:  {mint:'#d97706', mint2:'#92400e', h1:'#b45309', h2:'#78350f', h3:'#451a03'}
 };
 
+const XW_BG_OK = ['cream','navy','mm'];
+function xwMigrateBg(v){
+  if(XW_BG_OK.includes(v)) return v;
+  if(v==='light') return 'cream';
+  return 'mm';
+}
+let _xwLastLight = 'xcream';
+function xwSyncAppearance(){
+  const bg = document.documentElement.getAttribute('data-bg') || 'cream';
+  const th = bg==='navy' ? 'xnavy' : (bg==='mm' ? 'xmm' : 'xcream');
+  document.querySelectorAll('.xw-th-card').forEach(b=>b.classList.toggle('active', b.dataset.xwth===th));
+  const t = document.getElementById('xwNightToggle'); if(t) t.checked = (bg!=='cream');
+  if(bg==='cream') _xwLastLight='xcream'; else if(bg==='navy') _xwLastLight='xnavy';
+}
+function xwNightChanged(on){
+  if(on){ selectTempTheme(_xwLastLight==='xcream' ? 'xnavy' : _xwLastLight); }
+  else { selectTempTheme('xcream'); }
+}
+function selectAccent(key){
+  const th = THEMES[key]; if(!th) return;
+  _pendingTheme = key;
+  const r = document.documentElement.style;
+  r.setProperty('--mint', th.mint); r.setProperty('--mint2', th.mint2);
+  r.setProperty('--hero1', th.h1); r.setProperty('--hero2', th.h2); r.setProperty('--hero3', th.h3);
+}
 let _pendingTheme = null;
 let _pendingBgMode = null;
 
@@ -143,6 +168,7 @@ function selectTempTheme(thName){
   document.documentElement.style.setProperty('--hero1', th.h1);
   document.documentElement.style.setProperty('--hero2', th.h2);
   document.documentElement.style.setProperty('--hero3', th.h3);
+  xwSyncAppearance();
   const control=document.querySelector('#setPane_appearance .theme-open-btn');
   if(control&&document.getElementById('setPane_appearance')?.style.display!=='none')scheduleAppearancePreview(control);
 }
@@ -157,7 +183,7 @@ function applyPreferences(){
   const fKey = p.fontFamily || 'system';
   document.documentElement.style.setProperty('--app-font', FONT_STACKS[fKey] || FONT_STACKS.system);
   setv('prefFontFamily', fKey);
-  const bg = p.bgMode || 'dark';
+  const bg = xwMigrateBg(p.bgMode);
   document.documentElement.setAttribute('data-bg', bg);
   setv('prefBgMode', bg);
   const bgG = p.bgGradient || 'gradient';
@@ -191,6 +217,7 @@ function applyPreferences(){
   document.documentElement.style.setProperty('--hero2', th.h2);
   document.documentElement.style.setProperty('--hero3', th.h3);
   document.querySelectorAll('.theme-dot').forEach(btn=>btn.classList.toggle('active', btn.dataset.theme===(p.theme||'mint')));
+  xwSyncAppearance();
   try{localStorage.setItem('xw_boot_theme',JSON.stringify({bg:bg,mint:th.mint}));}catch(_){}
 
   const lang = p.lang || 'ar';
