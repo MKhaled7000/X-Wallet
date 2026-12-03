@@ -8104,3 +8104,7 @@ html body #wallet .wc-lbl{display:none}
 
 /* WIP 15.3.46 (UNMERGED - waits for his حدث): shabaka top page header sits higher with a divider line under it */
 
+
+/* V15.3.47: one shared design - app header sits higher with a divider line under it, in every identity */
+html body .app{padding-top:2px!important}
+html body #mainUnifiedHeader{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
