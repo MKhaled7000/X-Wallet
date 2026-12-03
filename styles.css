@@ -7490,8 +7490,8 @@ html body #salaryModal .salary-scroll-body {
   html body #mainUnifiedHeader .utb-right {gap:3px!important;}
   html body #mainUnifiedHeader .utb-ico-btn {width:28px!important;height:32px!important;min-width:28px!important;}
   html body #mainUnifiedHeader .ym-stepper.utb-stepper {width:106px!important;min-width:106px!important;max-width:106px!important;}
-  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow {width:18px!important;min-width:18px!important;}
-  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label {font-size:.62rem!important;min-width:0!important;flex:1!important;}
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow {width:16px!important;min-width:16px!important;padding-inline:2px!important;}
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label {font-size:.60rem!important;min-width:0!important;flex:1!important;padding-inline:2px!important;}
 }
 
 /* V15.3.12: older attribute selectors overrode Transactions only.
