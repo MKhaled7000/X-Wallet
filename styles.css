@@ -8507,3 +8507,25 @@ html body #wallet .cards-head .wth-due-toggle{
   text-decoration:underline dotted!important;text-decoration-thickness:1px!important;
   text-underline-offset:2px!important;text-decoration-skip-ink:none!important;
 }
+/* Cards header: «المتاح» and «الإجمالي» are two labels of the same kind.
+   Same size, weight, colour and baseline; the second toggles between
+   الإجمالي and القادم and carries a dotted rule in the same muted colour. */
+html body #wallet .cards-head .wth-mode-lbl{
+  display:block!important;width:fit-content!important;margin-inline-start:auto!important;
+  font-size:.68rem!important;font-weight:600!important;line-height:1.15!important;
+  color:var(--muted)!important;text-decoration:none!important;padding:0!important;
+  border:0!important;cursor:pointer;
+}
+html body #wallet .cards-head .wth-mode-lbl.wth-due-toggle{
+  border-bottom:1px dotted var(--muted)!important;padding-bottom:1px!important;
+}
+/* Primary action in the quick-entry bar must be readable in every identity and mode */
+#qmBottomActionsBar.actions.qm-mid-actions button.primary{
+  background:var(--mint)!important;border-color:var(--mint)!important;color:var(--bg)!important;font-weight:700!important;
+}
+#qmBottomActionsBar.actions.qm-mid-actions button.primary:disabled,
+#qmBottomActionsBar.actions.qm-mid-actions button.primary[disabled]{
+  background:color-mix(in srgb,var(--mint) 26%,transparent)!important;
+  border-color:color-mix(in srgb,var(--mint) 42%,transparent)!important;
+  color:var(--text-sub)!important;opacity:1!important;
+}
