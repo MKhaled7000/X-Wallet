@@ -18,7 +18,7 @@ button{cursor:pointer}
 /* Global Light/Regular Typography (Bold reserved ONLY for Titles/Headings) */
 body{font-weight:400}
 b,strong{font-weight:400}
-.brand b,.section-head h2,.sheet h3,details.fold > summary{font-weight:400}
+.brand b,.sheet h3,details.fold > summary{font-weight:400}
 
 /* Top Header */
 
@@ -26,15 +26,8 @@ b,strong{font-weight:400}
 .logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:10px}
 
 .brand small{display:block;color:var(--muted);font-size:.66rem;margin-top:-2px}
-.top-right{display:flex;align-items:center;gap:7px}
-.avatar{min-width:38px;height:38px;padding:0 11px;border-radius:13px;background:var(--surface2);border:1px solid var(--line);color:var(--text-sub);display:grid;place-items:center;font-weight:400;font-size:.82rem;white-space:nowrap}
-.icon-pill{height:38px;padding:0 10px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:.76rem;font-weight:400;display:inline-flex;align-items:center;justify-content:center}
-.icon-pill.active{border-color:var(--mint);color:var(--mint);background:var(--surface)}
 
 /* Slim Liquidity Bar in Transactions Home */
-.liq-strip{background:linear-gradient(135deg,var(--hero1),var(--hero2) 60%,var(--hero3));border:1px solid #ffffff30;border-radius:18px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;box-shadow:0 10px 25px #0003}
-.liq-strip span{font-size:.74rem;color:#e6faf5;font-weight:400}
-.liq-strip b{font-size:1.12rem;font-weight:400;direction:ltr;color:#fff}
 
 /* Month Stepper & MM-Style 3-Column Summary Strip */
 
@@ -52,19 +45,9 @@ b,strong{font-weight:400}
 .day-group{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);overflow:hidden}
 .day-head{display:flex;justify-content:space-between;align-items:center;}
 
-.day-num{font-size:1rem;font-weight:400;color:var(--text)}
-.day-badge{background:var(--surface2);color:var(--text-sub);padding:2px 7px;border-radius:7px;font-size:.64rem;font-weight:400}
-.day-ym{color:var(--muted);font-size:.68rem}
 .day-totals{font-weight:400;}
 
 .tx-row:last-child{border-bottom:0}
-.tx-amt-right{font-size:.86rem;font-weight:400;direction:ltr;white-space:nowrap;text-align:right;flex-shrink:0;min-width:86px}
-.tx-mid-acc{flex:1;min-width:0;text-align:center}
-.tx-mid-acc span{display:block;font-size:.74rem;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx-mid-acc small{display:block;font-size:.66rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx-cat-left{min-width:95px;max-width:145px;text-align:left;flex-shrink:0}
-.tx-cat-left b{display:block;font-size:.72rem;font-weight:400;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx-cat-left small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .tap-actions{flex-wrap:wrap}
 .tx-wrap.expanded .tap-actions,.listitem.expanded .tap-actions{display:flex}
@@ -74,13 +57,7 @@ b,strong{font-weight:400}
 
 .hero .amount{font-weight:400;letter-spacing:-1px;}
 .hero .sub{font-size:.68rem;color:#e0f7f2}
-.hero-foot{display:flex;gap:8px;margin-top:12px}
-.hero-pill{background:#ffffff19;border:1px solid #ffffff22;padding:7px 9px;border-radius:12px;font-size:.65rem;flex:1;color:#fff}
-.hero-pill b{display:block;font-size:.8rem;margin-top:2px;direction:ltr}
 
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}
-.section-head h2{font-size:.96rem;margin:0;font-weight:700}
-.section-head span{font-size:.7rem;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .metric{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:13px}
 .metric small{font-size:.7rem;color:var(--muted);display:block}
@@ -156,7 +133,6 @@ html[data-mode="light"] .mint{color:#0d9488}html[data-mode="light"] .blue{color:
 /* Money Manager 2-Column Side-by-Side Category & Subcategory Picker in Lower Half */
 .mm-cat-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;height:100%}
 .mm-cat-col{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;height:100%}
-.mm-cat-col-title{font-size:.65rem;color:var(--muted);text-align:center;padding:3px 0 5px;border-bottom:1px solid var(--line);font-weight:400;position:sticky;top:0;background:var(--panel2);z-index:1}
 .mm-cat-item{background:transparent;border:1px solid transparent;color:var(--text-sub);border-radius:9px;padding:9px 8px;font-size:.72rem;font-weight:400;text-align:right;width:100%;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .mm-cat-item.active{background:color-mix(in srgb,var(--mint) 13%,transparent);border-color:var(--mint);color:var(--mint)}
 
@@ -174,13 +150,6 @@ html[data-mode="light"] .mint{color:#0d9488}html[data-mode="light"] .blue{color:
 /* Sub-tabs inside screens */
 .sub-tabs{display:grid;margin-bottom:12px}
 .sub-tab-btn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:13px;font-weight:400;text-align:center}
-
-/* Horizontal 3-button action bar */
-.h-action-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.h-action-btn{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);color:var(--text);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;font-weight:400}
-.h-action-btn.active{border-color:var(--mint);background:var(--surface);color:var(--mint)}
-.card-subpanel{display:none;margin-bottom:12px}
-.card-subpanel.show{display:block}
 
 /* Accordion & Buttons */
 details.fold{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;margin:10px 0;overflow:hidden}
@@ -249,11 +218,6 @@ details.fold .fold-body{padding:12px 14px}
   justify-content: space-between;
   margin-bottom: 6px;
 }
-.mm-tools {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
 .mm-tool-btn {
   width: 32px;
   height: 32px;
@@ -272,30 +236,6 @@ details.fold .fold-body{padding:12px 14px}
   
   font-size: .78rem;
   
-}
-
-/* Row 3: Daily / Monthly Sub-tabs inside Transactions Header */
-.trans-mode-tabs {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--line);
-  margin: 0 -10px 8px;
-  padding: 0 10px;
-}
-.trans-mode-btn {
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  padding: 6px 4px;
-  font-size: .78rem;
-  text-align: center;
-  transition: color .15s, border-color .15s;
-}
-.trans-mode-btn.active {
-  color: var(--mint);
-  border-bottom-color: var(--mint);
 }
 
 /* Row 4: Compact 3 Summary Boxes (Left-to-Right: Income | Expenses | Net) */
@@ -379,38 +319,6 @@ details.fold .fold-body{padding:12px 14px}
 }
 .mm-month-row.cur-month {
   background: color-mix(in srgb,var(--mint) 7%,transparent);
-}
-.mm-m-name b {
-  display: block;
-  font-size: .84rem;
-  color: var(--text);
-  text-align: left;
-}
-.mm-m-name small {
-  display: block;
-  font-size: .64rem;
-  color: var(--muted);
-  margin-top: 2px;
-  text-align: left;
-}
-.mm-m-inc {
-  text-align: center;
-  font-size: .8rem;
-  direction: ltr;
-}
-.mm-m-exp {
-  text-align: right;
-  direction: ltr;
-}
-.mm-m-exp b {
-  display: block;
-  font-size: .8rem;
-}
-.mm-m-exp small {
-  display: block;
-  font-size: .68rem;
-  color: var(--muted);
-  margin-top: 2px;
 }
 
 /* Sub-tabs & Bottom Nav Left-to-Right Order */
@@ -524,16 +432,7 @@ html, body {
   justify-content: flex-end;
 }
 
-/* 3. All Section Headers, Accordions, Cards, Metrics, Action Bars & List Items Left-to-Right */
-.section-head,
-details.fold > summary,
-.h-action-bar,
-.grid,
-.hero-foot,
-.rowline,
-.actions,
-.cat-mgr-main,
-.cat-mgr-sub-row {
+details.fold > summary,.grid,.rowline,.actions,.cat-mgr-main,.cat-mgr-sub-row{
   direction: ltr;
 }
 .hero .amount,
@@ -582,35 +481,6 @@ details.fold > summary,
   flex-direction: column;
   justify-content: flex-start;
   box-shadow: none;
-}
-.qm-top-bar {
-  direction: ltr;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  
-  flex-shrink: 0;
-}
-.qm-back-btn {
-  background: transparent;
-  border: 0;
-  color: var(--text);
-  font-size: 1.25rem;
-  padding: 4px 8px;
-  line-height: 1;
-}
-.qm-top-bar b {
-  font-size: .98rem;
-  font-weight: 700;
-  color: var(--text);
-}
-.qm-top-save {
-  background: var(--mint);
-  color: #06221e;
-  border: 0;
-  border-radius: 9px;
-  padding: 6px 14px;
-  font-size: .78rem;
 }
 
 /* Spacious Flat Underline Form Rows in Upper Half of Quick Entry (Like Image 4) */
@@ -709,11 +579,6 @@ details.fold > summary,
   border-right: 0;
   background: var(--surface);
 }
-.qm-bottom-dock .mm-cat-col-title {
-  background: var(--panel2);
-  padding: 6px 10px;
-  font-size: .68rem;
-}
 .qm-bottom-dock .mm-cat-item {
   direction: ltr;
   border: 0;
@@ -775,17 +640,6 @@ input, textarea, [contenteditable="true"] {
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -.3px;
-}
-.top-tab-title {
-  
-  
-  
-  
-  
-  
-  
-  
-  white-space: nowrap;
 }
 
 /* 4.1 & 10.2 Unified Sub-Tabs Across All Pages */
@@ -885,36 +739,11 @@ input, textarea, [contenteditable="true"] {
   flex-wrap: wrap;
   padding: 13px 8px;
 }
-.listitem .tap-actions,
-.listitem .card-detail-strip {
+.listitem .tap-actions{
   flex-basis: 100%;
   margin-top: 10px;
   border-bottom: 0;
   border-radius: 11px;
-}
-.card-detail-strip {
-  direction: ltr;
-  display: none;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 10px 8px;
-  text-align: center;
-}
-.listitem.expanded .card-detail-strip {
-  display: grid;
-}
-.card-detail-strip div small {
-  display: block;
-  font-size: .65rem;
-  color: var(--muted);
-}
-.card-detail-strip div b {
-  display: block;
-  font-size: .78rem;
-  margin-top: 3px;
-  direction: ltr;
 }
 
 /* 3.2 Monthly Summary 4-Column Table (الشهر | الدخل | المصروفات | الصافي) */
@@ -962,20 +791,6 @@ input, textarea, [contenteditable="true"] {
   
   
   gap: 5px;
-}
-.fee-toggle-pill {
-  background: var(--surface2);
-  border: 1px solid var(--line2);
-  color: var(--mint);
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: .72rem;
-  margin-left: 6px;
-  flex-shrink: 0;
-}
-.fee-toggle-pill.active {
-  background: color-mix(in srgb,var(--mint) 13%,transparent);
-  border-color: var(--mint);
 }
 
 /* 8.4 Excel-Like Yearly Table with Sticky Month Column */
@@ -1037,68 +852,12 @@ input, textarea, [contenteditable="true"] {
 }
 
 /* 4.3 Category Drill-Down Monthly Bar Chart */
-.cat-trend-bars {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
-  align-items: end;
-  height: 120px;
-  padding: 14px 4px 4px;
-  border-bottom: 1px solid var(--line);
-}
-.cat-bar-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  min-width: 0;
-}
-.cat-bar-val {
-  font-size: .54rem;
-  color: var(--muted);
-  margin-bottom: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.cat-bar-fill {
-  width: 72%;
-  background: linear-gradient(180deg, var(--mint), var(--mint2));
-  border-radius: 4px 4px 0 0;
-  min-height: 3px;
-  transition: height .2s;
-}
-.cat-bar-lbl {
-  font-size: .58rem;
-  color: var(--muted);
-  margin-top: 4px;
-}
 
 /* =========================================================
    X-Wallet V13.1 Refinements & New Components
    ========================================================= */
 
 /* General 1: Unified Dimensions & Aesthetic Polish for Top-Right Page Title Card */
-.top-tab-title {
-  min-width: 138px;
-  height: 36px;
-  
-  border-radius: 12px;
-  background: linear-gradient(145deg, var(--panel2), var(--surface2));
-  border: 1px solid var(--mint);
-  color: var(--mint);
-  
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  box-shadow: 0 4px 14px #0004, inset 0 1px 0 #ffffff14;
-  letter-spacing: -.1px;
-}
 
 /* 8.2 Icon + Text spacing in Settings & Fold Headers */
 .ic-txt {
@@ -1152,41 +911,6 @@ input, textarea, [contenteditable="true"] {
   border-color: var(--mint);
 }
 
-/* 3.1 Two Summary Boxes Under Income & Expenses Tabs in Reports */
-.rep-dual-totals {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.rep-total-card {
-  background: linear-gradient(150deg, var(--panel2), var(--panel));
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px 10px;
-  text-align: center;
-}
-.rep-total-card.active-inc {
-  border-color: var(--blue);
-  background: #73a7ff12;
-}
-.rep-total-card.active-exp {
-  border-color: var(--red);
-  background: #ff728512;
-}
-.rep-total-card small {
-  display: block;
-  font-size: .66rem;
-  color: var(--muted);
-}
-.rep-total-card b {
-  display: block;
-  font-size: .88rem;
-  margin-top: 3px;
-  direction: ltr;
-}
-
 /* 3.3.3 Subcategory Breakdown 3-Column Table (الصنف | النسبة | المبلغ) */
 .subcat-table {
   width: 100%;
@@ -1220,24 +944,6 @@ input, textarea, [contenteditable="true"] {
 .com-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-}
-.com-grid-head,
-.com-grid-row {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 0.9fr;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 10px;
-  border-bottom: 1px solid var(--line);
-  font-size: .76rem;
-  text-align: left;
-}
-.com-grid-head {
-  background: var(--surface);
-  color: var(--muted);
-  font-size: .7rem;
-  border-bottom: 1px solid var(--line2);
 }
 .com-all-table {
   width: 100%;
@@ -1329,9 +1035,6 @@ input, textarea, [contenteditable="true"] {
   
   overflow: hidden !important;
 }
-.qm-top-bar {
-  padding: 2px 2px 6px !important;
-}
 #quickModal .mm-type-tabs {
   margin-bottom: 6px !important;
 }
@@ -1398,47 +1101,6 @@ input, textarea, [contenteditable="true"] {
   
   display: flex !important;
   border-top: 1.5px solid var(--line2) !important;
-}
-
-/* 2.1 Fix Search Bar Layout & Input Width */
-.mm-search-grid {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1.65fr 1fr;
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-}
-.mm-search-input-wrap {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-}
-.mm-search-input-wrap input#actSearch {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 40px !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--line2) !important;
-  border-radius: 10px !important;
-  padding: 0 30px 0 12px !important;
-  color: var(--text) !important;
-  font-size: .8rem !important;
-  text-align: left !important;
-}
-.mm-search-input-wrap input#actSearch:focus {
-  border-color: var(--mint) !important;
-}
-.mm-search-acc-wrap {
-  width: 100%;
-  min-width: 0;
-}
-.mm-search-acc-wrap .custom-sel-trigger {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 40px !important;
-  border-radius: 10px !important;
 }
 
 /* 3.3 Framed Section Titles with Distinct Accent Border Color */
@@ -1576,9 +1238,7 @@ input, textarea, [contenteditable="true"] {
 #cardsList .listitem strong {
   font-size: .8rem !important;
 }
-#accountsList .listitem .tap-actions,
-#cardsList .listitem .tap-actions,
-#cardsList .listitem .card-detail-strip {
+#accountsList .listitem .tap-actions,#cardsList .listitem .tap-actions{
   margin-top: 6px !important;
   padding: 6px 6px !important;
 }
@@ -1586,29 +1246,6 @@ input, textarea, [contenteditable="true"] {
 #cardsList .listitem .tap-actions .smallbtn {
   height: 31px !important;
   font-size: .72rem !important;
-}
-
-/* 6: Organized Backup Sections */
-.backup-subbox {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 10px 11px;
-  margin-bottom: 10px;
-}
-.backup-subbox:last-child {
-  margin-bottom: 0;
-}
-.backup-subbox-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: .76rem;
-  font-weight: 700;
-  color: var(--mint);
-  margin-bottom: 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--line);
 }
 
 /* =========================================================
@@ -1797,21 +1434,6 @@ input, textarea, [contenteditable="true"] {
   padding: 4px;
   line-height: 1;
 }
-.mm-filter-icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  color: var(--mint);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.mm-filter-icon-btn.active {
-  background: color-mix(in srgb,var(--mint) 14%,transparent);
-  border-color: var(--mint);
-}
 .trans-search-nav-row .ym-stepper {
   height: 42px !important;
   border-radius: 12px !important;
@@ -1894,16 +1516,6 @@ input, textarea, [contenteditable="true"] {
   font-size: .82rem;
   direction: ltr;
 }
-.rep-mode-box {
-  flex: 1;
-  min-width: 0;
-}
-.rep-mode-box .custom-sel-trigger {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 42px !important;
-  border-radius: 12px !important;
-}
 .chart-toggle-btn {
   width: 42px !important;
   height: 42px !important;
@@ -1954,11 +1566,6 @@ input, textarea, [contenteditable="true"] {
 .c-row-btns.equal-two-btns {
   grid-template-columns: 1fr 1fr !important;
   gap: 6px !important;
-}
-.c-row-btns.equal-two-btns .icon-pill {
-  width: 100% !important;
-  height: 36px !important;
-  border-radius: 10px !important;
 }
 .bidi-ar {
   direction: rtl;
@@ -2014,20 +1621,6 @@ input, textarea, [contenteditable="true"] {
   gap: 10px !important;
 }
 
-/* 3.3 Icon & Spacing inside Period Mode Selector Box */
-.rep-mode-box .custom-sel-trigger {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  padding: 0 12px !important;
-}
-.rep-mode-box .custom-sel-trigger .cs-val {
-  display: inline-flex;
-  align-items: center !important;
-  gap: 7px !important;
-}
-
 /* 3.4 Inline From / To Date Boxes in Same Row when All or Custom Period is Selected */
 .rep-inline-dates {
   direction: ltr;
@@ -2065,45 +1658,6 @@ input, textarea, [contenteditable="true"] {
   width: 100%;
   height: 100%;
   cursor: pointer;
-}
-
-/* 4.5 Separate Type Column from Details Column in Monthly Dues (4 Columns) */
-.com-grid-head.four-cols,
-.com-grid-row.four-cols {
-  grid-template-columns: 1.25fr 0.85fr 1fr 0.85fr !important;
-  gap: 6px !important;
-  padding: 9px 10px !important;
-}
-
-/* 4.6 Hide Month Stepper in Monthly Dues Header When Collapsed */
-#monthlyDuesFold:not([open]) .dues-summary-stepper {
-  display: none !important;
-}
-
-/* 5.2 Left-Side Reorder Buttons for Main & Sub Categories in Settings */
-.cat-reorder-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-right: 6px;
-  flex-shrink: 0;
-}
-.cat-move-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  color: var(--mint);
-  font-size: .7rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  line-height: 1;
-}
-.cat-move-btn:disabled {
-  opacity: 0.25;
-  pointer-events: none;
 }
 
 /* 5.4 Equal Width & Aligned Boxes for Version Tag & Update Check Button */
@@ -2195,45 +1749,6 @@ details.fold[open] > summary .fold-arrow {
   grid-template-rows: repeat(5, 1fr) !important;
   gap: 5px !important;
   padding: 7px 10px !important;
-}
-
-/* 1.4 Framed [ + | رئيسي | ✎ ] and [ + | فرعي | ✎ ] Pills in Category Header */
-.cat-head-frame {
-  direction: ltr;
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--mint);
-  
-  
-  overflow: hidden;
-}
-.cat-head-frame.sub {
-  border-color: var(--blue);
-}
-.cat-head-frame .chf-btn {
-  background: transparent;
-  border: 0;
-  color: var(--mint);
-  
-  height: 100%;
-  
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.cat-head-frame.sub .chf-btn {
-  color: var(--blue);
-}
-.cat-head-frame .chf-lbl {
-  
-  
-  font-weight: 700;
-  color: var(--text);
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
-  
 }
 
 /* 2.1, 2.3, 2.4, 2.5 Detached 1-Row 4-Card Filter Bar & Cancel Filter Button */
@@ -2331,35 +1846,6 @@ details.fold[open] > summary .fold-arrow {
   font-size: .7rem !important;
 }
 
-/* 3.2 Green Horizontal Line Divider with Centered "التقرير التفصيلي" Badge */
-.green-line-divider {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 14px 0 12px;
-}
-.green-line-divider::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, var(--mint), transparent);
-}
-.green-line-divider span {
-  position: relative;
-  z-index: 1;
-  background: var(--panel2);
-  border: 1.5px solid var(--mint);
-  color: var(--mint);
-  padding: 3px 16px;
-  border-radius: 99px;
-  font-size: .74rem;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-}
-
 /* 5.1 Drag Handle Icon for Category Reordering */
 .cat-drag-handle {
   width: 28px;
@@ -2406,11 +1892,6 @@ nav.bottom {
 
 /* 1.1 Wider, More Comfortable Edit Pencil & Add Buttons for Main/Sub Categories */
 
-.cat-head-frame .chf-lbl {
-  
-  
-  line-height: 30px !important;
-}
 
 /* 1.2 Full-Page Scroll for Quick Entry Upper Section (No cramped internal scroll inside Description) */
 
@@ -2458,32 +1939,6 @@ nav.bottom {
   .fab-filter { right: calc(50% - 240px); left: auto; }
 }
 
-/* 4.1 Installment Months Number Pills (3 - 6 - 9 - 12 - 15 - 18 - 24) */
-.months-pill-bar {
-  width: 64%;
-  max-width: 64%;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
-}
-.months-pill-bar .m-pill {
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  color: var(--text-sub);
-  font-size: .74rem;
-  font-weight: 700;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.months-pill-bar .m-pill.active {
-  border-color: var(--mint);
-  background: color-mix(in srgb,var(--mint) 15%,transparent);
-  color: var(--mint);
-}
-
 /* 4.2 Vertical Column Borders in Monthly Dues & All Commitments Tables */
 .com-all-table th,
 .com-all-table td {
@@ -2496,27 +1951,11 @@ nav.bottom {
 }
 
 /* 5.2 Full-Page Categories Manager Trigger Card in Settings */
-.fold-link-card {
-  direction: ltr;
-  background: linear-gradient(150deg, var(--panel2), var(--panel));
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  margin: 10px 0;
-  padding: 13px 15px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 700;
-  font-size: .84rem;
-  cursor: pointer;
-}
 #catsManagerModal.with-bottom-nav {
   z-index: 45 !important;
 }
 
-/* 6.1 Exact Equal Width Between Month Stepper (.ym-stepper) and Top Tab Title Box (.top-tab-title) */
-.top-tab-title,
-.ym-stepper {
+.ym-stepper{
   width: 156px !important;
   min-width: 156px !important;
   max-width: 156px !important;
@@ -2565,23 +2004,6 @@ nav.bottom {
 }
 
 /* 1.1 (Prev) Comfortable, Wide Edit & Add Buttons for Main/Sub Categories */
-.cat-head-dual-bar {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.cat-head-frame {
-  height: 30px !important;
-  border-radius: 9px !important;
-}
-.cat-head-frame .chf-btn {
-  width: 36px !important;
-  font-size: .95rem !important;
-}
-.cat-head-frame .chf-lbl {
-  padding: 0 10px !important;
-  font-size: .74rem !important;
-}
 
 /* 1.1 (Current) Full-Page Scrollable Quick Entry Sheet with Auto-Growing Description */
 #quickModal .sheet.fullpage-sheet {
@@ -2649,10 +2071,6 @@ nav.bottom {
 }
 
 /* 4.1 (Prev) Installment Pills inside Quick Entry */
-.months-pill-bar.qm-pills {
-  width: 72% !important;
-  max-width: 72% !important;
-}
 
 /* 5.1 Smooth Transition on Category Rows During Drag Reordering */
 .cat-mgr-row,
@@ -2671,32 +2089,9 @@ nav.bottom {
 }
 
 /* 2.1 & 2.2 Standalone Filter Button Outside Search Box + Comfortable Padding for "ابحث" */
-.mm-search-with-filter-wrap {
-  direction: ltr;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 
 .mm-inline-search-bar input {
   padding: 0 2px !important;
-}
-.mm-filter-icon-btn.standalone {
-  width: 42px !important;
-  height: 42px !important;
-  border-radius: 12px !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--line2) !important;
-  color: var(--mint) !important;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.mm-filter-icon-btn.standalone.active {
-  background: color-mix(in srgb,var(--mint) 14%,transparent) !important;
-  border-color: var(--mint) !important;
 }
 
 /* 2.3 Normal (Non-Bold) Font Weight in Filter Grid Cards */
@@ -2852,21 +2247,6 @@ nav.bottom {
   word-break: break-word !important;
 }
 
-/* 2. Rotate Categories Arrow (.fold-link-card .fold-arrow) to Point Left in White like All Other Settings Rows */
-.fold-link-card .fold-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  font-size: .85rem;
-  color: #ffffff !important;
-  transform: rotate(90deg);
-}
-html[data-mode="light"] .fold-link-card .fold-arrow {
-  color: var(--text) !important;
-}
-
 /* =========================================================
    X-Wallet V13.12 — Description in Lower Open Space (Money Manager Style)
    ========================================================= */
@@ -2878,12 +2258,6 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   flex-direction: column;
   gap: 6px;
   cursor: text;
-}
-.qm-lower-desc-label {
-  font-size: .76rem;
-  color: var(--muted);
-  text-align: left;
-  direction: ltr;
 }
 #quickModal .qm-desc-textarea.frameless-desc.lower-open-desc {
   width: 100% !important;
@@ -2958,48 +2332,7 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   flex: 1;
   min-width: 0;
 }
-.inline-card-seg {
-  width: 118px !important;
-  max-width: 118px !important;
-  height: 30px !important;
-  flex-shrink: 0 !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--line2) !important;
-  border-radius: 9px !important;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0 !important;
-  overflow: hidden;
-}
-.inline-card-seg .seg-btn {
-  font-size: .72rem !important;
-  height: 100% !important;
-}
-
-/* 2. Floating Monthly Summary Toggle Button Above Filter Button */
-.fab-monthly {
-  position: fixed;
-  bottom: 254px;
-  right: 23px;
-  left: auto;
-  z-index: 12;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid var(--orange);
-  background: var(--panel2);
-  color: var(--orange);
-  font-size: 17px;
-  box-shadow: 0 6px 20px #0006;
-  display: grid;
-  place-items: center;
-}
-.fab-monthly.active {
-  background: var(--orange);
-  color: #1f1404;
-}
 @media(min-width:560px){
-  .fab-monthly { right: calc(50% - 240px); left: auto; }
 }
 
 /* =========================================================
@@ -3025,77 +2358,6 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   display: block !important;
-}
-#quickModal .qm-acc-inline-wrap .inline-card-seg {
-  width: 102px !important;
-  min-width: 102px !important;
-  max-width: 102px !important;
-  height: 28px !important;
-  grid-template-columns: 1fr 1fr !important;
-  flex-shrink: 0 !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--line2) !important;
-  border-radius: 8px !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-#quickModal .qm-acc-inline-wrap .inline-card-seg .seg-btn {
-  width: 100% !important;
-  padding: 0 2px !important;
-  font-size: .7rem !important;
-  height: 100% !important;
-  display: grid !important;
-  place-items: center !important;
-}
-.inline-months-btn {
-  width: 48px !important;
-  min-width: 48px !important;
-  max-width: 48px !important;
-  height: 28px !important;
-  border-radius: 8px !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--mint) !important;
-  color: var(--mint) !important;
-  font-size: .74rem !important;
-  font-weight: 700 !important;
-  display: inline-flex;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 3px !important;
-  padding: 0 4px !important;
-  flex-shrink: 0 !important;
-}
-.inline-months-btn small {
-  font-size: .56rem;
-  opacity: 0.85;
-}
-
-/* =========================================================
-   X-Wallet V13.16 Analytics Cycle Button & Forecast Monthly Card
-   ========================================================= */
-.rep-cycle-btn {
-  width: 100%;
-  height: 42px;
-  background: var(--surface);
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  color: var(--text);
-  font-size: .8rem;
-  font-weight: 400;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 0 8px;
-}
-.rep-cycle-btn:active {
-  border-color: var(--mint);
-  color: var(--mint);
-}
-.fc-year-title-box {
-  justify-content: center !important;
-  color: var(--text-sub);
-  font-size: .82rem;
 }
 
 /* =========================================================
@@ -3183,33 +2445,6 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
 .inline-months-wrap {
   position: relative;
   flex-shrink: 0;
-}
-.inline-months-wrap .inline-months-btn {
-  width: 50px !important;
-  min-width: 50px !important;
-  max-width: 50px !important;
-  height: 28px !important;
-  border-radius: 8px !important;
-  background: var(--surface) !important;
-  border: 1px solid var(--mint) !important;
-  color: var(--mint) !important;
-  font-size: .76rem !important;
-  font-weight: 700 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 3px !important;
-  padding: 0 4px !important;
-  cursor: pointer;
-}
-.inline-months-wrap .inline-months-btn.dimmed {
-  border-color: var(--line2) !important;
-  color: var(--muted) !important;
-  opacity: .72;
-}
-.inline-months-wrap .inline-months-btn small {
-  font-size: .56rem;
-  opacity: .85;
 }
 .inline-months-menu {
   position: absolute;
@@ -3358,46 +2593,6 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   color: #06221f;
 }
 
-/* =========================================================
-   X-Wallet V13.23: Splash Screen, Matte Logo, Home FAB, Toggle Switches,
-   Aligned Settings, Compact More Page, Swap Row Border Cut, Months Row Height,
-   Speed Dial Staggered Animation & Icons-Only Mode
-   ========================================================= */
-.app-splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #0e1726;
-  
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  transition: opacity .42s ease, visibility .42s ease;
-}
-.app-splash-screen.hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.splash-logo-img {
-  width: 96px;
-  height: 96px;
-  border-radius: 24px;
-  box-shadow: 0 10px 30px #0006;
-}
-.splash-brand-name {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: #e2e8f0;
-  letter-spacing: .5px;
-}
-.splash-brand-sub {
-  font-size: .82rem;
-  color: var(--mint);
-  font-weight: 500;
-}
-
 /* Home Floating Button (all tabs except السجل) */
 .fab-home {
   position: fixed;
@@ -3462,14 +2657,10 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   background: var(--mint);
 }
 
-/* Compact & Strictly Aligned Settings (#settings) */
-
-#settings .fold,
-#settings .fold-link-card {
+#settings .fold{
   margin-bottom: 7px !important;
 }
-#settings .fold summary,
-#settings .fold-link-card {
+#settings .fold summary{
   padding: 10px 12px !important;
   min-height: 42px !important;
 }
@@ -3533,20 +2724,6 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
 }
 
 /* Theme Grid Modal */
-.theme-open-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-}
-.theme-preview-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--mint);
-  display: inline-block;
-  border: 1px solid #fff5;
-}
 .theme-grid-modal {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -3753,10 +2930,6 @@ header.top,
 .top .brand b {
   font-size: .92rem !important;
 }
-.top-tab-title {
-  padding: 4px 12px !important;
-  font-size: .78rem !important;
-}
 
 /* Compact Rows 2, 3, 4 in Transactions / Monthly Summary & Wallet */
 .sub-tabs {
@@ -3799,16 +2972,6 @@ header.top,
   transition: transform .48s cubic-bezier(.22,1,.36,1), opacity .38s ease !important;
 }
 
-/* =========================================================
-   X-Wallet V13.26: Noticeably Compact Rows 1-3 + Larger Row 4 (Stats)
-   ========================================================= */
-
-.top-tab-title,
-.sheet.fullpage-sheet > header.top .top-tab-title {
-  padding: 3px 10px !important;
-  font-size: .73rem !important;
-}
-
 .sub-tabs,
 .sheet.fullpage-sheet > .sub-tabs {
   padding: 4px 12px 2px !important;
@@ -3841,9 +3004,7 @@ header.top,
   margin-bottom: 0 !important;
   min-height: 30px !important;
 }
-#trans .mm-inline-search-bar,
-#trans .mm-filter-icon-btn.standalone,
-#trans .ym-stepper {
+#trans .mm-inline-search-bar,#trans .ym-stepper{
   height: 30px !important;
   min-height: 30px !important;
   border-radius: 9px !important;
@@ -3912,14 +3073,7 @@ header.top,
   
   
 }
-.mm-header-card .mm-inline-search-bar,
-.mm-header-card .mm-filter-icon-btn.standalone,
-.mm-header-card .ym-stepper,
-.sec-title-card .ym-stepper,
-.mm-header-card .rep-mode-box,
-.mm-header-card .rep-cycle-btn,
-.mm-header-card .mm-tool-btn,
-.mm-header-card .cat-selected-pill-btn {
+.mm-header-card .mm-inline-search-bar,.mm-header-card .ym-stepper,.sec-title-card .ym-stepper,.mm-header-card .mm-tool-btn,.mm-header-card .cat-selected-pill-btn{
   height: 30px !important;
   min-height: 30px !important;
   border-radius: 9px !important;
@@ -3957,12 +3111,6 @@ header.top,
 #settings .compact-dev-card {
   padding: 8px 11px !important;
   margin-bottom: 6px !important;
-}
-#settings .fold-link-card.compact-more-card {
-  
-  
-  
-  border-radius: 13px !important;
 }
 #settingsSubModal .aligned-settings-list .c-row {
   min-height: 40px !important;
@@ -4175,15 +3323,7 @@ header.top,
 .mm-header-card .mm-nav-row {
   min-height: 40px !important;
 }
-.mm-header-card .mm-inline-search-bar,
-.mm-header-card .mm-filter-icon-btn.standalone,
-.mm-header-card .ym-stepper,
-.sec-title-card .ym-stepper,
-.ym-stepper,
-.mm-header-card .rep-mode-box,
-.mm-header-card .rep-cycle-btn,
-.mm-header-card .mm-tool-btn,
-.mm-header-card .cat-selected-pill-btn {
+.mm-header-card .mm-inline-search-bar,.mm-header-card .ym-stepper,.sec-title-card .ym-stepper,.ym-stepper,.mm-header-card .mm-tool-btn,.mm-header-card .cat-selected-pill-btn{
   height: 40px !important;
   min-height: 40px !important;
   border-radius: 11px !important;
@@ -4387,13 +3527,7 @@ body, button, input, select, textarea {
   margin: 0 !important;
   align-items: center !important;
 }
-#trans .mm-header-card .mm-inline-search-bar,
-#trans .mm-header-card .mm-filter-icon-btn.standalone,
-#trans .mm-header-card .ym-stepper,
-#trans .mm-header-card .rep-mode-box,
-#trans .mm-header-card .rep-cycle-btn,
-#trans .mm-header-card .mm-tool-btn,
-#trans .mm-header-card .cat-selected-pill-btn {
+#trans .mm-header-card .mm-inline-search-bar,#trans .mm-header-card .ym-stepper,#trans .mm-header-card .mm-tool-btn,#trans .mm-header-card .cat-selected-pill-btn{
   height: 38px !important;
   min-height: 38px !important;
   max-height: 38px !important;
@@ -4486,10 +3620,7 @@ body, button, input, select, textarea {
   margin: 0 auto !important;
   box-sizing: border-box !important;
 }
-#settings .dev-profile-card.compact-dev-card,
-#settings .fold-link-card.compact-more-card,
-#settingsSubModal .dev-profile-card.pinned-sub-dev-card,
-#settingsSubModal .set-sub-pane {
+#settings .dev-profile-card.compact-dev-card,#settingsSubModal .dev-profile-card.pinned-sub-dev-card,#settingsSubModal .set-sub-pane{
   width: 100% !important;
   max-width: 100% !important;
   margin-left: 0 !important;
@@ -4559,9 +3690,7 @@ body, button, input, select, textarea {
   
   flex-shrink: 0 !important;
 }
-#settings .fold-link-card.compact-more-card,
-#settingsSubModal .set-sub-pane,
-#settingsSubModal .set-sub-pane .c-list {
+#settingsSubModal .set-sub-pane,#settingsSubModal .set-sub-pane .c-list{
   border-radius: 14px !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -4578,20 +3707,6 @@ body, button, input, select, textarea {
 }
 
 /* 2. Aligned 5-pill bar for Installment Duration (3, 6, 9, 12, 18) */
-#opMonthsPills.months-pill-bar {
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 4px !important;
-  width: 152px !important;
-  min-width: 152px !important;
-  max-width: 152px !important;
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-}
-#opMonthsPills .m-pill {
-  height: 30px !important;
-  border-radius: 7px !important;
-  font-size: .74rem !important;
-}
 
 /* 3. Common Row Spacing & Narrower Controls */
 .screen .c-row,
@@ -4915,12 +4030,7 @@ body, button, input, select, textarea {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-[data-header-style="frameless"] #trans .mm-stat-box,
-[data-header-style="frameless"] #trans .mm-inline-search-bar,
-[data-header-style="frameless"] #trans .mm-filter-icon-btn.standalone,
-[data-header-style="frameless"] #trans .ym-stepper,
-[data-header-style="frameless"] #trans .rep-cycle-btn,
-[data-header-style="frameless"] #trans .mm-tool-btn {
+[data-header-style="frameless"] #trans .mm-stat-box,[data-header-style="frameless"] #trans .mm-inline-search-bar,[data-header-style="frameless"] #trans .ym-stepper,[data-header-style="frameless"] #trans .mm-tool-btn{
   background: transparent !important;
   border: 0 !important;
 }
@@ -4987,9 +4097,7 @@ body, button, input, select, textarea {
   border-right: 0 !important;
 }
 
-/* 4. Item Style ("شكل البنود"): Wallet & More sections */
-[data-item-style="frameless"] #wallet details.fold,
-[data-item-style="frameless"] #settings .fold-link-card.compact-more-card {
+[data-item-style="frameless"] #wallet details.fold{
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid var(--line) !important;
@@ -5002,18 +4110,14 @@ body, button, input, select, textarea {
   border: 0 !important;
 }
 
-[data-item-style="soft"] #wallet details.fold,
-[data-item-style="soft"] #settings .fold-link-card.compact-more-card,
-[data-item-style="soft"] #settings .dev-profile-card.compact-dev-card,
-[data-item-style="soft"] #settingsSubModal .dev-profile-card.pinned-sub-dev-card {
+[data-item-style="soft"] #wallet details.fold,[data-item-style="soft"] #settings .dev-profile-card.compact-dev-card,[data-item-style="soft"] #settingsSubModal .dev-profile-card.pinned-sub-dev-card{
   background: var(--panel2) !important;
   border: 0 !important;
   border-radius: 16px !important;
   box-shadow: none !important;
 }
 
-[data-item-style="underline"] #wallet details.fold,
-[data-item-style="underline"] #settings .fold-link-card.compact-more-card {
+[data-item-style="underline"] #wallet details.fold{
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1.5px solid var(--line2) !important;
@@ -5039,12 +4143,6 @@ body, button, input, select, textarea {
 }
 #settings .dev-profile-card.compact-dev-card .dev-card-info b {
   font-size: .92rem !important;
-}
-#settings .fold-link-card.compact-more-card {
-  padding: 6px 11px !important;
-  min-height: 33px !important;
-  margin-bottom: 4px !important;
-  font-size: .79rem !important;
 }
 #settings .ic-txt i {
   width: 26px !important;
@@ -5105,9 +4203,7 @@ body, button, input, select, textarea {
   background: var(--panel2) !important;
   border: 1px solid var(--line) !important;
 }
-[data-header-style="divider"] #trans .mm-inline-search-bar,
-[data-header-style="divider"] #trans .mm-filter-icon-btn.standalone,
-[data-header-style="divider"] #trans .ym-stepper {
+[data-header-style="divider"] #trans .mm-inline-search-bar,[data-header-style="divider"] #trans .ym-stepper{
   background: transparent !important;
   border: 0 !important;
   border-right: 1px solid var(--line2) !important;
@@ -5117,9 +4213,7 @@ body, button, input, select, textarea {
   border-right: 0 !important;
 }
 
-/* 2b. Divider ("خط فاصل") for Item Style */
-[data-item-style="divider"] #wallet details.fold,
-[data-item-style="divider"] #settings .fold-link-card.compact-more-card {
+[data-item-style="divider"] #wallet details.fold{
   background: var(--panel2) !important;
   border: 1px solid var(--line) !important;
   border-radius: 13px !important;
@@ -5217,52 +4311,10 @@ body, button, input, select, textarea {
 /* Prevent interaction until the latest local IndexedDB snapshot has been checked. */
 
 /* V15.0 — mandatory master-password gate for encrypted local database */
-.live-db-gate{
-  position:fixed;inset:0;z-index:100000;background:var(--bg-grad),var(--bg);
-  display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;
-}
-.live-db-gate-card{
-  width:100%;max-width:390px;background:var(--panel);border:1px solid var(--line2);
-  border-radius:22px;padding:24px 20px;box-shadow:0 18px 50px #0009;display:flex;
-  flex-direction:column;align-items:stretch;gap:10px;text-align:right;
-}
-.live-db-gate-logo{width:60px;height:60px;padding:5px;border-radius:17px;border:1px solid var(--mint);background:#0b1220;align-self:center}
-.live-db-gate-logo img{width:100%;height:100%;object-fit:contain}
-.live-db-gate-card h2{margin:2px 0;text-align:center;font-size:1.1rem}
-.live-db-gate-card p{margin:0 0 5px;color:var(--muted);font-size:.78rem;line-height:1.8}
-.live-db-gate-card label{font-size:.75rem;color:var(--muted)}
-.live-db-gate-card input{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;direction:ltr;text-align:left;box-sizing:border-box}
-.live-db-gate-card button{width:100%;min-height:44px;margin-top:5px}
-.live-db-gate-card small{display:block;color:var(--muted);font-size:.68rem;line-height:1.8;text-align:center;margin-top:4px}
-.live-db-gate-error{min-height:18px;color:var(--red);font-size:.72rem;line-height:1.6}
 html.xwallet-boot-loading body{pointer-events:none;cursor:wait}
 html.xwallet-boot-loading .app{visibility:hidden !important}
-
-.live-db-gate,.live-db-gate *{pointer-events:auto;cursor:auto}
-
-/* V15.1.4 — EGP-only wallet and compact account/card headers */
-.mg-section{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;margin:8px 0}
-.mg-section>summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mg-section>summary::-webkit-details-marker{display:none}
-.mg-section>summary:after{content:'＋';color:var(--mint);font-size:1rem}
-.mg-section[open]>summary:after{content:'−'}
-.mg-section-body{padding:4px 10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.mg-section-body .c-row{width:100%}
-
-/* V15.1.4 wallet headers, sorting handles and moved-item labels */
-.wallet-total-log-head{display:flex;flex-direction:row-reverse;align-items:stretch;gap:8px;margin:8px 0 12px}
-.wallet-total-log-head>.fold{flex:1;min-width:0;margin:0}
-.wallet-total-log-head>.fold>summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:12px 14px}
-.wallet-total-value{font-weight:700;font-size:1.02rem;color:var(--mint);direction:ltr;font-variant-numeric:tabular-nums}
-.wallet-add-plus{flex:0 0 54px;border:1px solid var(--mint);border-radius:13px;background:var(--surface);color:var(--mint);font-size:1.7rem;line-height:1;display:grid;place-items:center}
-.wallet-add-panel{margin:0 0 10px}
-.wallet-add-panel>summary{display:none!important}
-.wallet-add-panel[open]{display:block!important}
 .wallet-order-handle{cursor:grab;touch-action:none;min-width:30px;padding:4px 7px;color:var(--mint);border-color:var(--line2)}
 .wallet-order-row{position:relative}
-.wallet-moved-group{border-top:1px dashed var(--line2);margin-top:10px;padding-top:8px}
-.wallet-moved-group>small{display:block;color:var(--muted);padding:0 8px 6px}
-.subcat-move-select{max-width:112px;height:28px;background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:7px;font-size:.63rem;padding:2px}
 
 /* =========================================================
    X-Wallet V15.2.0 Styles:
@@ -5417,43 +4469,6 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
   overflow: hidden;
   margin-bottom: 8px;
 }
-.wallet-section-head {
-  direction: ltr;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-.wallet-section-title-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.wallet-sec-name {
-  font-size: .84rem;
-  font-weight: 700;
-  color: var(--text);
-}
-.wallet-section-head .wallet-total-value {
-  font-size: .82rem;
-  color: var(--mint);
-  direction: ltr;
-}
-.wallet-add-plus.inline-head-plus {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  border: 1px solid var(--mint);
-  background: color-mix(in srgb,var(--mint) 9%,transparent);
-  color: var(--mint);
-  font-size: 1.1rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  flex-shrink: 0;
-}
 .wallet-section-body {
   padding: 4px 10px;
 }
@@ -5538,30 +4553,6 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
 #settingsSubModal .dev-profile-card.pinned-sub-dev-card .dev-card-info small {
   font-size: .62rem !important;
 }
-
-/* 3.1 Wallet Header Buttons (+ & Reorder) & Toggleable Left Drag Handles */
-.wallet-head-btns {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.wallet-reorder-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  border: 1px solid var(--line2);
-  background: var(--surface2);
-  color: var(--muted);
-  font-size: .9rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.wallet-reorder-btn.active {
-  border-color: var(--mint);
-  background: color-mix(in srgb,var(--mint) 12%,transparent);
-  color: var(--mint);
-}
 .wallet-section-card .wallet-left-drag {
   display: none !important;
 }
@@ -5572,20 +4563,6 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
 /* 3.2 Wallet Cards 2-Column Layout (المتاح | المستحق) */
 .wallet-top-summary {
   margin-bottom: 10px !important;
-}
-.wallet-cards-col-head {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1fr 86px 86px;
-  align-items: center;
-  padding: 5px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  font-size: .66rem;
-  color: var(--muted);
-}
-.wallet-cards-col-head .num {
-  text-align: right;
 }
 .wallet-card-two-col .wallet-card-cols {
   display: grid;
@@ -5767,43 +4744,6 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
 }
 
 /* Statement Action Header Row (Left: Name Back | Right: Edit & Delete) */
-.stmt-action-header-row {
-  direction: ltr;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.stmt-name-back-btn {
-  flex: 1;
-  min-width: 0;
-  justify-content: flex-start !important;
-  padding: 0 12px !important;
-  height: 36px !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.stmt-hdr-right-btns {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.stmt-hdr-edit,
-.stmt-hdr-del {
-  height: 36px !important;
-  padding: 0 14px !important;
-  min-width: 66px;
-}
-.stmt-hdr-edit {
-  border-color: var(--blue) !important;
-  color: var(--blue) !important;
-}
-.stmt-hdr-del {
-  border-color: var(--red) !important;
-  color: var(--red) !important;
-}
 
 /* Full-Page Account/Card Add & Edit Modal (57546.jpg style) */
 .acc-fp-topbar {
@@ -5999,13 +4939,7 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-[data-header-style="frameless"] .mm-stat-box,
-[data-header-style="frameless"] .mm-inline-search-bar,
-[data-header-style="frameless"] .mm-filter-icon-btn.standalone,
-[data-header-style="frameless"] .ym-stepper,
-[data-header-style="frameless"] .rep-cycle-btn,
-[data-header-style="frameless"] .mm-tool-btn,
-[data-header-style="frameless"] .wallet-toolbar .wt-btn {
+[data-header-style="frameless"] .mm-stat-box,[data-header-style="frameless"] .mm-inline-search-bar,[data-header-style="frameless"] .ym-stepper,[data-header-style="frameless"] .mm-tool-btn,[data-header-style="frameless"] .wallet-toolbar .wt-btn{
   background: transparent !important;
   border: 0 !important;
 }
@@ -6150,14 +5084,7 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
   min-height: 34px !important;
   max-height: 34px !important;
 }
-#trans .mm-header-card .mm-inline-search-bar,
-#trans .mm-header-card .mm-filter-icon-btn.standalone,
-#trans .mm-header-card .ym-stepper,
-#analytics .mm-header-card .ym-stepper,
-#analytics .mm-header-card .rep-mode-box,
-#analytics .mm-header-card .rep-cycle-btn,
-#analytics .mm-header-card .mm-tool-btn,
-#analytics .mm-header-card .cat-selected-pill-btn {
+#trans .mm-header-card .mm-inline-search-bar,#trans .mm-header-card .ym-stepper,#analytics .mm-header-card .ym-stepper,#analytics .mm-header-card .mm-tool-btn,#analytics .mm-header-card .cat-selected-pill-btn{
   height: 34px !important;
   min-height: 34px !important;
   max-height: 34px !important;
@@ -6343,8 +5270,7 @@ header.top.unified-top-bar {
   align-items: center;
   gap: 6px;
 }
-.trans-search-drawer .mm-inline-search-bar,
-.trans-search-drawer .mm-filter-icon-btn.standalone {
+.trans-search-drawer .mm-inline-search-bar{
   height: 36px !important;
   min-height: 36px !important;
 }
@@ -6628,27 +5554,18 @@ html[data-header-style="underline"] .mm-stats-card {
   box-shadow: none !important;
 }
 
-html[data-item-style="frameless"] .wallet-section-card,
-html[data-item-style="frameless"] .panel,
-html[data-item-style="frameless"] #settings .fold-link-card,
-html[data-item-style="frameless"] .dev-profile-card {
+html[data-item-style="frameless"] .wallet-section-card,html[data-item-style="frameless"] .panel,html[data-item-style="frameless"] .dev-profile-card{
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-html[data-item-style="soft"] .wallet-section-card,
-html[data-item-style="soft"] .panel,
-html[data-item-style="soft"] #settings .fold-link-card,
-html[data-item-style="soft"] .dev-profile-card {
+html[data-item-style="soft"] .wallet-section-card,html[data-item-style="soft"] .panel,html[data-item-style="soft"] .dev-profile-card{
   background: var(--panel2) !important;
   border: 0 !important;
   border-radius: 16px !important;
   box-shadow: 0 4px 16px rgba(0,0,0,0.18) !important;
 }
-html[data-item-style="underline"] .wallet-section-card,
-html[data-item-style="underline"] .panel,
-html[data-item-style="underline"] #settings .fold-link-card,
-html[data-item-style="underline"] .dev-profile-card {
+html[data-item-style="underline"] .wallet-section-card,html[data-item-style="underline"] .panel,html[data-item-style="underline"] .dev-profile-card{
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid var(--line2) !important;
@@ -6752,13 +5669,7 @@ html[data-group-frames="off"] .wallet-section-card {
   z-index: 100000 !important;
 }
 
-/* 2. Group Frames OFF: keep the nice card surface color (var(--panel)) — only remove outer border/radius */
-html[data-group-frames="off"] .day-group,
-html[data-group-frames="off"] .wallet-section-card,
-html[data-group-frames="off"] #repCatBreakdownList,
-html[data-group-frames="off"] #repChartPanel,
-html[data-group-frames="off"] #settings .c-list,
-html[data-group-frames="off"] #settings .fold-link-card {
+html[data-group-frames="off"] .day-group,html[data-group-frames="off"] .wallet-section-card,html[data-group-frames="off"] #repCatBreakdownList,html[data-group-frames="off"] #repChartPanel,html[data-group-frames="off"] #settings .c-list{
   background: var(--panel) !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -6876,37 +5787,11 @@ html[data-field-style] #quickModal .c-row > .picker-trigger > b {
 body, button, input, select, textarea {
   font-weight: 400 !important;
 }
-.tx-cat-col b,
-.tx-acc-col small,
-.tx-acc-col span,
-.tx-amt-col,
-.day-head-right span,
-.day-totals span,
-.wth-title,
-#accountsList .listitem .info b,
-#cardsList .listitem .info b,
-#accountsList .listitem strong,
-#cardsList .listitem strong,
-.wallet-card-two-col .wallet-card-cols span,
-#repCatBreakdownList .listitem .info b,
-#repCatBreakdownList .listitem strong,
-#settings .fold-link-card .ic-txt span,
-.c-row > label,
-.c-row > input,
-.c-row > select,
-.c-row > .picker-trigger b,
-.custom-sel-trigger .cs-val {
+.tx-cat-col b,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-head-right span,.day-totals span,.wth-title,#accountsList .listitem .info b,#cardsList .listitem .info b,#accountsList .listitem strong,#cardsList .listitem strong,.wallet-card-two-col .wallet-card-cols span,#repCatBreakdownList .listitem .info b,#repCatBreakdownList .listitem strong,.c-row > label,.c-row > input,.c-row > select,.c-row > .picker-trigger b,.custom-sel-trigger .cs-val{
   font-weight: 400 !important;
   font-size: .76rem !important;
 }
-.tx-cat-col b,
-#accountsList .listitem .info b,
-#cardsList .listitem .info b,
-#repCatBreakdownList .listitem .info b,
-#settings .fold-link-card .ic-txt span,
-.day-head-right span,
-.wth-title,
-.utb-stepper .step-label {
+.tx-cat-col b,#accountsList .listitem .info b,#cardsList .listitem .info b,#repCatBreakdownList .listitem .info b,.day-head-right span,.wth-title,.utb-stepper .step-label{
   color: var(--muted) !important;
 }
 .mm-stats-card.compact-stats-strip .mm-stat-box small {
@@ -7291,11 +6176,8 @@ html #wallet .mm-stats-card .mm-stat-box b {
   line-height: 1.25 !important;
   font-family: inherit !important;
 }
-.ft-more-entry { display: flex; align-items: center; color: var(--text); text-align: start; font: inherit; cursor: pointer; }
 #financialToolsModal { z-index: 91; }
 #financialToolsModal .sheet { overflow-y: auto !important; padding-bottom: max(30px, env(safe-area-inset-bottom)) !important; }
-.ft-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
-.ft-header h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .ft-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-bottom: 16px; }
 .ft-tabs button { border: 1px solid var(--line2); background: var(--surface); color: var(--muted); border-radius: 11px; min-height: 42px; padding: 6px 3px; font: inherit; font-size: .76rem; cursor: pointer; }
 .ft-tabs button.active { color: var(--mint); border-color: var(--mint); background: var(--panel2); }
@@ -7318,7 +6200,6 @@ html #wallet .mm-stats-card .mm-stat-box b {
 .ft-field input[type="number"], .ft-field input[type="month"], .ft-field input[type="date"] { direction: ltr; text-align: right; }
 .ft-check { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
 .ft-check input { width: 18px; height: 18px; accent-color: var(--mint); }
-.ft-origin { display: block; direction: ltr; text-align: left; white-space: normal; overflow-wrap: anywhere; padding: 10px; border-radius: 8px; background: var(--surface); font-size: .75rem; }
 
 /* Corrected user report: category value, not the type tabs, must align with the other values. */
 html #quickModal #qmCatRow {
@@ -7632,15 +6513,11 @@ html body #commitments #commitmentsList {overflow:visible!important;min-width:0;
 .commitment-entry {appearance:none;display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:13px 12px;background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer;}
 .commitment-entry:last-child {border-bottom:0;}
 .commitment-entry:focus-visible {outline:2px solid var(--mint);outline-offset:-3px;}
-.commitment-title-row {display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
-.commitment-title-row > b {font-size:.8rem;font-weight:500;overflow-wrap:anywhere;min-width:0;}
-.commitment-status {font-size:.66rem;flex-shrink:0;}
 .commitment-description {display:block;color:var(--muted);font-size:.66rem;line-height:1.8;overflow-wrap:anywhere;margin-top:3px;}
 .commitment-amounts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;}
 .commitment-amounts > span {min-width:0;}
 .commitment-amounts small {display:block;font-size:.61rem;color:var(--muted);}
 .commitment-amounts b {display:block;font-size:.72rem;line-height:1.8;font-weight:500;overflow-wrap:anywhere;}
-.commitment-action-label {display:block;margin-top:8px;color:var(--muted);font-size:.62rem;}
 html[data-separators-vertical="show"] body #commitments .commitment-amounts > span + span {border-left:1px solid var(--line2);padding-left:8px;}
 #analytics #fabSpeedWrap {z-index:80;}
 #fabChartBtn.active {color:var(--mint);border-color:var(--mint);}
@@ -7733,8 +6610,6 @@ html body :is(#trans,#analytics) .day-head {
 }
 #appearanceVisualPreview {margin:4px 0 14px;padding:10px;background:var(--surface);border:1px solid var(--mint);border-radius:14px;overflow:hidden;direction:rtl;}
 #appearanceVisualPreview[hidden]{display:none!important;}
-.appearance-preview-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.78rem;}
-.appearance-preview-caption button{width:28px;height:28px;padding:0;border-radius:50%;font-size:1.1rem;}
 #appearanceVisualPreview p{font-size:.68rem;color:var(--muted);margin:3px 0 9px;}
 #appearanceVisualPreview iframe{display:block;width:100%;height:240px;background:var(--bg);border:1px solid var(--line);border-radius:10px;}
 
@@ -7764,10 +6639,6 @@ html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color:var
 .plan-sheet thead tr.plan-names th{top:34px}
 .plan-rowhead{position:sticky;left:0;background:var(--panel2)!important;z-index:3;min-width:44px;width:44px;max-width:52px;padding:8px 3px!important;font-weight:600;font-size:.7rem;color:var(--text-sub);user-select:none;-webkit-user-select:none;cursor:pointer}
 .plan-corner{z-index:4!important}
-.plan-grp{height:34px;font-weight:700;font-size:.76rem}
-.plan-grp.inc{color:#60a5fa}.plan-grp.exp{color:#f87171}
-.plan-grp span{margin-inline-end:8px}
-.plan-plus{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--mint);font-size:1rem;line-height:1;cursor:pointer}
 .plan-h{min-width:64px;padding:8px 6px!important;font-weight:600;color:var(--text-sub);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .plan-h.tot,.plan-h.diff{color:var(--text)}
 .plan-c{min-width:64px}
@@ -7956,7 +6827,6 @@ html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#ann
 html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info b{line-height:1.2!important;margin:0 0 6px!important;font-size:.84rem!important}
 html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info span{margin-top:0!important;line-height:1.2!important;font-size:.7rem!important}
 html{--xw-logo-mark:url("icon-192.png");background:var(--bg)}
-.app-splash-screen{display:none!important}
 html body .plan-scroll{max-height:none}
 html body #planModal .plan-h{padding:5px 6px!important;font-size:.7rem}
 html body #planModal .plan-in{padding:6px 4px;font-size:.74rem}
