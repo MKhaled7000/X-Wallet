@@ -8157,3 +8157,7 @@ html[data-theme="shabaka"] body #accountsNativeReorder,html[data-theme="shabaka"
 
 /* V15.3.44: full-width tile amounts center; card cols center; day header tighter with divider; chips never clip a name */
 html[data-theme="shabaka"] body .qm-bottom-dock .qg-item{overflow:visible!important;height:auto!important;min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;flex-wrap:wrap!important;line-height:1.25!important}
+
+/* WIP 15.3.46 (UNMERGED - waits for his حدث): shabaka top page header sits higher with a divider line under it */
+html[data-theme="shabaka"] body .app{padding-top:2px!important}
+html[data-theme="shabaka"] body #mainUnifiedHeader{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
