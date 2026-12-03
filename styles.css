@@ -8478,3 +8478,11 @@ html body #planModal .plan-corner{background:var(--panel2)!important}
 html body #planModal .plan-t{padding:6px 6px!important}
 html body #quickModal .sheet.fullpage-sheet{padding-top:4px}
 html body #quickModal .qm-row,html body #quickModal .qm-line{min-height:42px}
+.xw-acc-row button[data-accent="#0f7a5f"]{background:#0f7a5f}
+.xw-acc-row button[data-accent="#569aff"]{background:#569aff}
+.xw-acc-row button[data-accent="#a582ff"]{background:#a582ff}
+.xw-acc-row button[data-accent="#fb7185"]{background:#fb7185}
+.xw-acc-row button[data-accent="#14b8a6"]{background:#14b8a6}
+.xw-acc-row button[data-accent="#f5b041"]{background:#f5b041}
+.xw-acc-row button[data-accent="#f06a12"]{background:#f06a12}
+.xw-acc-row button[data-accent="#f0503c"]{background:#f0503c}
