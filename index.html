@@ -5,7 +5,7 @@
 <title>X-Wallet</title>
 <link rel="manifest" href="manifest.webmanifest?v=15.3.36.1"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&family=Mada:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Poppins:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;600;700&family=Tajawal:wght@400;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-<script>try{var _b=JSON.parse(localStorage.getItem("xw_boot_theme")||"null");if(!_b){var _c=JSON.parse(localStorage.getItem("raseed_mobile_v2_v2_cache")||"null");if(_c&&_c.prefs&&_c.prefs.bgMode)_b={bg:_c.prefs.bgMode};}if(_b&&_b.bg){if(_b.bg!=="cream"&&_b.bg!=="navy"&&_b.bg!=="mm"){_b.bg=_b.bg==="light"?"cream":"mm";}document.documentElement.setAttribute("data-bg",_b.bg);if(_b.mint)document.documentElement.style.setProperty("--mint",_b.mint);}}catch(e){}</script>
+<script>try{var _b=JSON.parse(localStorage.getItem("xw_boot_theme")||"null")||{};var _t=_b.theme,_m=_b.mode;if(!_t||!_m){var _c=JSON.parse(localStorage.getItem("raseed_mobile_v2")||"null");var _p=(_c&&_c.prefs)||{};var _map={cream:"calm",light:"calm",navy:"atlas",mm:"mizan",gold:"mizan",indigo:"mizan",metallic:"mizan",black:"mizan",dark:"mizan"};_t=_p.identity||_map[_p.bgMode]||"calm";_m=_p.mode||((_p.bgMode&&_p.bgMode!=="cream"&&_p.bgMode!=="light")?"dark":"light");}document.documentElement.setAttribute("data-theme",_t);document.documentElement.setAttribute("data-mode",_m);if(_b.mint)document.documentElement.style.setProperty("--mint",_b.mint);}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=15.3.36">
 <link rel="stylesheet" href="plan-styles.css?v=15.3.36">
 </head>
@@ -35,12 +35,15 @@
 <!-- Unified Single-Row Top Header (Icon + Clickable Tab Name + Page Controls / Date) -->
 <header class="top unified-top-bar" id="mainUnifiedHeader">
   <div class="utb-left">
-    <div class="logo" onclick="onMainLogoTap()" style="cursor:pointer" title="الخطة"><img src="icon-192.png" alt="X-Wallet"></div>
-    <button type="button" class="utb-tab-btn" id="topActiveTabTitle" onclick="cycleCurrentTopSubTab()" title="اضغط للتبديل">السجل</button>
+    <div class="utb-brand-stack">
+      <span class="utb-brand-name">X-Wallet</span>
+      <button type="button" class="utb-tab-btn" id="topActiveTabTitle" onclick="cycleCurrentTopSubTab()" title="اضغط للتبديل">السجل</button>
+    </div>
   </div>
 
   <!-- Controls for Transactions (#trans) -->
   <div class="utb-right" id="hdrTransControls">
+    <button type="button" class="utb-ico-btn" id="btnQuickNight" onclick="toggleQuickNightMode()" title="الوضع الليلي" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.6 8.6 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></svg></button>
     <button type="button" class="utb-ico-btn" id="btnToggleTransSearchHdr" onclick="toggleTransSearchBarOnly()" title="بحث">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
@@ -374,11 +377,7 @@
   <div class="sheet fullpage-sheet">
     <!-- 1.1 الهيدر متطابق تماماً في الأبعاد والأماكن والخلفية مع صفحة المعاملات اليومية -->
     <header class="top" style="flex-shrink:0">
-      <div class="brand">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
-        <b>X-Wallet</b>
-      </div>
-      <div class="top-tab-title" id="qmHeaderTitle" onclick="closeQuickModal()" style="cursor:pointer" title="الرجوع للسجل">إضافة معاملة</div>
+      <div class="utb-left"><button type="button" class="utb-tab-btn" id="qmHeaderTitle" onclick="closeQuickModal()" title="الرجوع للسجل">إضافة معاملة</button></div>
     </header>
 
     <div class="mm-type-tabs qm-sym-tabs" dir="ltr" style="grid-template-columns:repeat(3,1fr);flex-shrink:0">
@@ -546,11 +545,7 @@
   <div class="sheet fullpage-sheet" style="overflow-y:auto">
     <!-- الصف الأول: هيدر التطبيق -->
     <header class="top" style="margin:2px 0 8px;flex-shrink:0">
-      <div class="brand">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
-        <b>X-Wallet</b>
-      </div>
-      <div class="top-tab-title">تحليل المعاملات</div>
+      <div class="utb-left"><span class="utb-tab-btn">تحليل المعاملات</span></div>
     </header>
 
     <!-- الصف الثاني: مربعي الدخل والمصروفات المدمجين مع الإجمالي (الضغط عليهما يعود لتحليل جميع البنود) -->
@@ -594,7 +589,7 @@
   <div class="sheet fullpage-sheet" style="overflow-y:auto;padding-bottom:80px!important">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" id="stmtModalTitle" onclick="openStatementEntitySwitcher()" title="تبديل الحساب أو البطاقة">الحساب</button>
       </div>
       <div class="utb-right">
@@ -636,7 +631,7 @@
   <div class="sheet fullpage-sheet" style="overflow-y:auto;padding-bottom:84px!important">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" onclick="closeCategoriesManagerModal()">الأقسام</button>
       </div>
       <div class="utb-right">
@@ -677,7 +672,7 @@
   <div class="sheet fullpage-sheet">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" id="settingsSubModalTitle" onclick="closeSettingsSubPage()">الإعدادات</button>
       </div>
       <div class="utb-right">
@@ -706,10 +701,6 @@
             <option value="months">تبديل شهور</option>
           </select>
         </div>
-        <div class="c-row">
-          <label>تثبيت التطبيق</label>
-          <button type="button" class="smallbtn aligned-ctrl-btn" id="installAppBtn" onclick="installPWA()">📲 تثبيت التطبيق</button>
-        </div>
       </div>
       <div class="hint" style="margin:10px 2px 5px;font-size:.74rem;color:var(--mint);font-weight:700">عرض / إخفاء الصفحات</div>
       <div class="c-list aligned-settings-list">
@@ -719,23 +710,29 @@
         <div class="c-row"><label>صفحة الخطة</label><label class="xw-switch"><input type="checkbox" id="prefShowPage_commitments" checked onchange="onPageVisibilityChanged()"><span class="xw-slider"></span></label></div>
       </div>
       <button type="button" class="primary" style="margin-top:8px" onclick="saveGeneralSettings()">حفظ الإعدادات</button></div>
-      <div class="set-sub-pane" id="setPane_appearance" style="display:none"><div class="c-list aligned-settings-list">
-        <div class="c-row"><label>الوضع الليلي</label><label class="xw-sw"><input type="checkbox" id="xwNightToggle" onchange="xwNightChanged(this.checked)"><span></span></label></div>
-        <div class="xw-th-cards" id="xwThemeCards">
-          <button type="button" class="xw-th-card" data-xwth="xcream" onclick="selectTempTheme('xcream')"><i style="background:#f4f0e7"><b style="background:#0f7a5f"></b><u style="background:#fffdf8"></u><u style="background:#fffdf8"></u></i><span>هادئ</span></button>
-          <button type="button" class="xw-th-card" data-xwth="xnavy" onclick="selectTempTheme('xnavy')"><i style="background:#0b1220"><b style="background:#f06a12"></b><u style="background:#16213a"></u><u style="background:#16213a"></u></i><span>أطلس</span></button>
-          <button type="button" class="xw-th-card" data-xwth="xmm" onclick="selectTempTheme('xmm')"><i style="background:#101010"><b style="background:#f0503c"></b><u style="background:#1e1e1e"></u><u style="background:#1e1e1e"></u></i><span>ميزان</span></button>
+      <div class="set-sub-pane" id="setPane_appearance" style="display:none">
+        <div class="c-list aligned-settings-list">
+          <div class="c-row">
+            <label>الوضع الليلي</label>
+            <label class="xw-switch"><input type="checkbox" id="xwNightToggle" onchange="xwNightChanged(this.checked)"><span class="xw-slider"></span></label>
+          </div>
         </div>
+        <div class="xw-th-cards" id="xwThemeCards">
+          <button type="button" class="xw-th-card" data-xwth="calm" onclick="selectIdentity('calm')"><i class="xw-th-mock"><u></u><u></u><u></u></i><span>هادئ</span></button>
+          <button type="button" class="xw-th-card" data-xwth="atlas" onclick="selectIdentity('atlas')"><i class="xw-th-mock"><u></u><u></u><u></u></i><span>أطلس</span></button>
+          <button type="button" class="xw-th-card" data-xwth="mizan" onclick="selectIdentity('mizan')"><i class="xw-th-mock"><u></u><u></u><u></u></i><span>ميزان</span></button>
+        </div>
+        <div class="c-list aligned-settings-list">
         <div class="c-row"><label>لون التمييز</label>
           <div class="xw-acc-row" id="xwAccRow">
-            <button type="button" style="background:#0f7a5f" onclick="selectTempTheme('xcream')"></button>
-            <button type="button" style="background:#f06a12" onclick="selectTempTheme('xnavy')"></button>
-            <button type="button" style="background:#f0503c" onclick="selectTempTheme('xmm')"></button>
-            <button type="button" style="background:#569aff" onclick="selectAccent('blue')"></button>
-            <button type="button" style="background:#a582ff" onclick="selectAccent('purple')"></button>
-            <button type="button" style="background:#fb7185" onclick="selectAccent('rose')"></button>
-            <button type="button" style="background:#14b8a6" onclick="selectAccent('teal')"></button>
-            <button type="button" style="background:#f5b041" onclick="selectAccent('gold')"></button>
+            <button type="button" data-accent="#0f7a5f" onclick="selectAccentKey('green')"></button>
+            <button type="button" data-accent="#569aff" onclick="selectAccentKey('blue')"></button>
+            <button type="button" data-accent="#a582ff" onclick="selectAccentKey('purple')"></button>
+            <button type="button" data-accent="#fb7185" onclick="selectAccentKey('rose')"></button>
+            <button type="button" data-accent="#14b8a6" onclick="selectAccentKey('teal')"></button>
+            <button type="button" data-accent="#f5b041" onclick="selectAccentKey('gold')"></button>
+            <button type="button" data-accent="#f06a12" onclick="selectAccentKey('orange')"></button>
+            <button type="button" data-accent="#f0503c" onclick="selectAccentKey('coral')"></button>
           </div>
         </div>
         <select id="prefBgMode" class="xw-hide"><option value="cream">هادئ</option><option value="navy">أطلس</option><option value="mm">ميزان</option></select>
@@ -946,10 +943,10 @@
 
 <!-- 2.4 About App Modal -->
 <div class="modal fullpage-modal more-subpage" id="aboutAppModal" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="sheet fullpage-sheet"><header class="top unified-top-bar"><div class="utb-left"><div class="logo"><img src="icon-192.png" alt="X-Wallet"></div><button type="button" class="utb-tab-btn" onclick="document.getElementById('aboutAppModal').classList.remove('show')">معلومات التطبيق</button></div><div class="utb-right"><button type="button" class="utb-ico-btn" title="رجوع" onclick="document.getElementById('aboutAppModal').classList.remove('show')">←</button></div></header><div class="dev-profile-card compact-dev-card more-page-identity"  style="cursor:pointer"><div class="dev-card-left"><div class="dev-card-logo"><img src="icon-192.png" alt="X-Wallet"></div><div class="dev-card-info"><b>X-Wallet</b><span>مديرك المالي الذكي</span></div></div><span class="tag" style="border-color:var(--mint);color:var(--mint);padding:4px 10px;font-size:.74rem">V15.3.36</span></div><div style="background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px;font-size:.74rem;line-height:1.7;color:var(--text-sub);text-align:right">
-      <div>• التخزين: محلي على جهازك مع قفل التطبيق برمز PIN أو البصمة</div>
-      <div>• المزامنة: دعم النسخ الاحتياطي المحلي والسحابي (جيت هاب وجوجل درايف)</div>
-      <div>• يعمل بدون إنترنت بالكامل كتطبيق ويب متكامل</div>
+  <div class="sheet fullpage-sheet"><header class="top unified-top-bar"><div class="utb-left"><button type="button" class="utb-tab-btn" onclick="document.getElementById('aboutAppModal').classList.remove('show')">معلومات التطبيق</button></div><div class="utb-right"><button type="button" class="utb-ico-btn" title="رجوع" onclick="document.getElementById('aboutAppModal').classList.remove('show')">←</button></div></header><div class="dev-profile-card compact-dev-card more-page-identity"  style="cursor:pointer"><div class="dev-card-left"><div class="dev-card-logo"><img src="icon-192.png" alt="X-Wallet"></div><div class="dev-card-info"><b>X-Wallet</b><span>مديرك المالي الذكي</span></div></div><span class="tag" style="border-color:var(--mint);color:var(--mint);padding:4px 10px;font-size:.74rem">V15.3.36</span></div><div style="background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px;font-size:.74rem;line-height:1.7;color:var(--text-sub);text-align:right">
+      <div>• التخزين: على جهازك وحده، مع قفل برمز PIN أو البصمة</div>
+      <div>• النسخ الاحتياطي: ملف تصدير واستيراد تحتفظ به، ونسخ تلقائي محلي، ونسخة على جوجل درايف لحسابك</div>
+      <div>• التطبيق يفتح ويشتغل بدون إنترنت؛ النسخ على جوجل درايف يحتاج اتصال</div>
     </div>
     <div class="actions" style="margin-top:10px">
       <button type="button" class="primary" onclick="document.getElementById('aboutAppModal').classList.remove('show')">إغلاق</button>
@@ -962,7 +959,7 @@
   <div class="sheet fullpage-sheet">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" onclick="closeSalaryModal()">حاسبة المرتب</button>
       </div>
       <div class="utb-right">
@@ -1021,7 +1018,7 @@
   <div class="sheet fullpage-sheet">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" onclick="closeAnnualReportModal()">التقرير السنوي</button>
       </div>
       <div class="utb-right">
@@ -1087,7 +1084,7 @@
   <div class="sheet fullpage-sheet">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" onclick="closePlanModal()">الخطة</button>
       </div>
       <div class="utb-right">
@@ -1107,7 +1104,7 @@
   <div class="sheet fullpage-sheet" style="overflow-y:auto;padding-bottom:84px!important">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" onclick="closePlanItems()">بنود الخطة</button>
       </div>
       <div class="utb-right">
@@ -1250,7 +1247,7 @@
   <div class="sheet fullpage-sheet" dir="rtl">
     <header class="top unified-top-bar" style="flex-shrink:0">
       <div class="utb-left">
-        <div class="logo"><img src="icon-192.png" alt="X-Wallet"></div>
+        
         <button type="button" class="utb-tab-btn" id="financialToolsTitle" onclick="backFinancialTools()">أدوات مالية</button>
       </div>
       <div class="utb-right">

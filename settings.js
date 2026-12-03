@@ -66,30 +66,87 @@ const THEMES = {
   bronze:  {mint:'#d97706', mint2:'#92400e', h1:'#b45309', h2:'#78350f', h3:'#451a03'}
 };
 
-const XW_BG_OK = ['cream','navy','mm'];
-function xwMigrateBg(v){
-  if(XW_BG_OK.includes(v)) return v;
-  if(v==='light') return 'cream';
-  return 'mm';
+/* ---- V15.3.37: three identities x light/dark. Identity = structure + palette. ---- */
+const IDENTITIES = {
+  calm:  {accent:'green',  legacy:'cream'},
+  atlas: {accent:'orange', legacy:'navy'},
+  mizan: {accent:'coral',  legacy:'mm'}
+};
+const IDENTITY_KEYS = ['calm','atlas','mizan'];
+const ACCENTS = {
+  green: {mint:'#0f7a5f',mint2:'#0b5c47',h1:'#0f7a5f',h2:'#0b5c47',h3:'#0a4a3a'},
+  blue:  {mint:'#569aff',mint2:'#2d68c4',h1:'#2563eb',h2:'#1e40af',h3:'#1e3a8a'},
+  purple:{mint:'#a582ff',mint2:'#6b46c1',h1:'#6b46c1',h2:'#44337a',h3:'#322659'},
+  rose:  {mint:'#fb7185',mint2:'#be123c',h1:'#e11d48',h2:'#9f1239',h3:'#881337'},
+  teal:  {mint:'#14b8a6',mint2:'#0f766e',h1:'#0d9488',h2:'#115e59',h3:'#134e4a'},
+  gold:  {mint:'#f5b041',mint2:'#b9770e',h1:'#b7791f',h2:'#744210',h3:'#5f370e'},
+  orange:{mint:'#f06a12',mint2:'#c2540a',h1:'#f06a12',h2:'#b8480a',h3:'#7a3008'},
+  coral: {mint:'#f0503c',mint2:'#c93b29',h1:'#f0503c',h2:'#d6402d',h3:'#b0301f'}
+};
+const LEGACY_IDENTITY = {cream:'calm',light:'calm',navy:'atlas',mm:'mizan',gold:'mizan',indigo:'mizan',metallic:'mizan',black:'mizan',dark:'mizan'};
+let _pendingIdentity = null, _pendingMode = null, _pendingAccentAuto = true;
+function xwIdentityOf(){
+  const t = document.documentElement.getAttribute('data-theme');
+  return IDENTITY_KEYS.includes(t) ? t : 'calm';
 }
-let _xwLastLight = 'xcream';
+function xwModeOf(){
+  return document.documentElement.getAttribute('data-mode')==='dark' ? 'dark' : 'light';
+}
 function xwSyncAppearance(){
-  const bg = document.documentElement.getAttribute('data-bg') || 'cream';
-  const th = bg==='navy' ? 'xnavy' : (bg==='mm' ? 'xmm' : 'xcream');
-  document.querySelectorAll('.xw-th-card').forEach(b=>b.classList.toggle('active', b.dataset.xwth===th));
-  const t = document.getElementById('xwNightToggle'); if(t) t.checked = (bg!=='cream');
-  if(bg==='cream') _xwLastLight='xcream'; else if(bg==='navy') _xwLastLight='xnavy';
+  const identity = xwIdentityOf(), mode = xwModeOf();
+  document.querySelectorAll('.xw-th-card').forEach(b=>b.classList.toggle('active', b.dataset.xwth===identity));
+  const t = document.getElementById('xwNightToggle'); if(t) t.checked = (mode==='dark');
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--mint').trim().toLowerCase();
+  document.querySelectorAll('#xwAccRow button').forEach(b=>b.classList.toggle('active', (b.dataset.accent||'').toLowerCase()===accent));
+  const q = document.getElementById('btnQuickNight'); if(q) q.classList.toggle('active', mode==='dark');
 }
-function xwNightChanged(on){
-  if(on){ selectTempTheme(_xwLastLight==='xcream' ? 'xnavy' : _xwLastLight); }
-  else { selectTempTheme('xcream'); }
+function applyThemeSelection(identity, mode, opts){
+  identity = IDENTITY_KEYS.includes(identity) ? identity : 'calm';
+  mode = mode==='dark' ? 'dark' : 'light';
+  const root = document.documentElement;
+  root.setAttribute('data-theme', identity);
+  root.setAttribute('data-mode', mode);
+  root.setAttribute('data-bg', IDENTITIES[identity].legacy);
+  root.style.setProperty('--scheme', mode);
+  try{
+    const mint = getComputedStyle(root).getPropertyValue('--mint').trim();
+    localStorage.setItem('xw_boot_theme', JSON.stringify({theme:identity, mode:mode, mint:mint}));
+  }catch(_){}
+  xwSyncAppearance();
+  if(!(opts && opts.silent)){
+    try{ if(typeof renderActiveScreenOnly==='function') renderActiveScreenOnly(); }catch(_){}
+    try{ if(typeof renderReportsScreen==='function' && document.getElementById('analytics')?.classList.contains('active')) renderReportsScreen(); }catch(_){}
+  }
 }
-function selectAccent(key){
-  const th = THEMES[key]; if(!th) return;
+function xwSetAccent(key){
+  const th = ACCENTS[key] || ACCENTS.green;
   _pendingTheme = key;
   const r = document.documentElement.style;
   r.setProperty('--mint', th.mint); r.setProperty('--mint2', th.mint2);
   r.setProperty('--hero1', th.h1); r.setProperty('--hero2', th.h2); r.setProperty('--hero3', th.h3);
+  xwSyncAppearance();
+}
+function selectIdentity(identity){
+  if(!IDENTITY_KEYS.includes(identity)) return;
+  _pendingIdentity = identity;
+  applyThemeSelection(identity, xwModeOf(), {silent:true});
+  if(_pendingAccentAuto !== false) xwSetAccent(IDENTITIES[identity].accent);
+}
+function selectAccentKey(key){
+  _pendingAccentAuto = false;
+  xwSetAccent(key);
+}
+function xwNightChanged(on){
+  _pendingMode = on ? 'dark' : 'light';
+  applyThemeSelection(xwIdentityOf(), _pendingMode, {silent:true});
+}
+function toggleQuickNightMode(){
+  const nextMode = xwModeOf()==='dark' ? 'light' : 'dark';
+  applyThemeSelection(xwIdentityOf(), nextMode, {silent:true});
+  state.prefs = state.prefs || {};
+  state.prefs.mode = nextMode;
+  try{ persist(); }catch(_){}
+  toast(nextMode==='dark' ? 'الوضع الليلي ✓' : 'الوضع النهاري ✓');
 }
 let _pendingTheme = null;
 let _pendingBgMode = null;
@@ -128,8 +185,9 @@ function previewFontFamily(fontKey){
   });
 }
 function previewBgMode(mode){
-  _pendingBgMode = mode;
-  document.documentElement.setAttribute('data-bg', mode || 'dark');
+  const identity = LEGACY_IDENTITY[mode] || (IDENTITY_KEYS.includes(mode) ? mode : 'calm');
+  _pendingIdentity = identity;
+  applyThemeSelection(identity, xwModeOf(), {silent:true});
 }
 let _pendingFieldStyle = null;
 function previewFieldStyle(st){
@@ -159,18 +217,19 @@ function previewTableSeparators(axis,value){
   document.documentElement.setAttribute('data-separators-'+axis,pendingTableSeparators[axis]);
 }
 function selectTempTheme(thName){
-  _pendingTheme = thName;
-  document.querySelectorAll('.theme-dot').forEach(btn=>btn.classList.toggle('active', btn.dataset.theme===thName));
+  /* Legacy entry point: identity names, legacy skin names and accent keys. */
+  if(IDENTITY_KEYS.includes(thName)) return selectIdentity(thName);
+  if(LEGACY_IDENTITY[thName] && !ACCENTS[thName]) return selectIdentity(LEGACY_IDENTITY[thName]);
+  if(ACCENTS[thName]) return selectAccentKey(thName);
   const th = THEMES[thName] || THEMES.mint;
-  if(th.bg){previewBgMode(th.bg);const sel=document.getElementById('prefBgMode');if(sel)sel.value=th.bg;}
+  document.querySelectorAll('.theme-dot').forEach(btn=>btn.classList.toggle('active', btn.dataset.theme===thName));
+  _pendingTheme = thName;
   document.documentElement.style.setProperty('--mint', th.mint);
   document.documentElement.style.setProperty('--mint2', th.mint2);
   document.documentElement.style.setProperty('--hero1', th.h1);
   document.documentElement.style.setProperty('--hero2', th.h2);
   document.documentElement.style.setProperty('--hero3', th.h3);
   xwSyncAppearance();
-  const control=document.querySelector('#setPane_appearance .theme-open-btn');
-  if(control&&document.getElementById('setPane_appearance')?.style.display!=='none')scheduleAppearancePreview(control);
 }
 function applyPreferences(){
   const p = state.prefs || {};
@@ -183,9 +242,10 @@ function applyPreferences(){
   const fKey = p.fontFamily || 'system';
   document.documentElement.style.setProperty('--app-font', FONT_STACKS[fKey] || FONT_STACKS.system);
   setv('prefFontFamily', fKey);
-  const bg = xwMigrateBg(p.bgMode);
-  document.documentElement.setAttribute('data-bg', bg);
-  setv('prefBgMode', bg);
+  const identity = p.identity || LEGACY_IDENTITY[p.bgMode] || 'calm';
+  const mode = p.mode === 'dark' ? 'dark' : (p.mode === 'light' ? 'light' : ((p.bgMode && p.bgMode !== 'cream' && p.bgMode !== 'light') ? 'dark' : 'light'));
+  applyThemeSelection(identity, mode, {silent:true});
+  setv('prefBgMode', IDENTITIES[identity].legacy);
   const bgG = p.bgGradient || 'gradient';
   document.documentElement.setAttribute('data-bg-gradient', bgG);
   setv('prefBgGradient', bgG);
@@ -300,7 +360,9 @@ function saveGeneralSettings(){
   state.prefs.defaultCurrency = requestedDefaultCurrency;
   state.prefs.monthStartDay = Number(document.getElementById('prefMonthStartDay')?.value || 1);
   state.prefs.swipeMode = document.getElementById('prefSwipeMode')?.value || 'tabs';
-  state.prefs.bgMode = _pendingBgMode || document.getElementById('prefBgMode')?.value || 'dark';
+  state.prefs.identity = _pendingIdentity || xwIdentityOf();
+  state.prefs.mode = _pendingMode || xwModeOf();
+  state.prefs.bgMode = IDENTITIES[state.prefs.identity].legacy;
   state.prefs.fieldStyle = _pendingFieldStyle || document.getElementById('prefFieldStyle')?.value || 'divider';
   state.prefs.headerStyle = _pendingHeaderStyle || document.getElementById('prefHeaderStyle')?.value || 'divider';
   state.prefs.itemStyle = _pendingItemStyle || document.getElementById('prefItemStyle')?.value || 'divider';
@@ -312,7 +374,8 @@ function saveGeneralSettings(){
   }
   if(_pendingTheme) state.prefs.theme = _pendingTheme;
   _pendingTheme = null;
-  _pendingBgMode = null;
+  _pendingIdentity = null;
+  _pendingMode = null;
   _pendingFontFamily = null;
   _pendingFieldStyle = null;
   _pendingHeaderStyle = null;
@@ -321,7 +384,6 @@ function saveGeneralSettings(){
   applyPreferences();
   syncCustomSelectTriggers();
   persist();
-  document.getElementById('appearanceVisualPreview')?.setAttribute('hidden','');
   toast('تم حفظ الإعدادات ✓');
 }
 function toggleDecimalsMode(){
@@ -860,52 +922,6 @@ function applyFullAppLanguage(lang){
   }
 }
 
-/* Isolated, synthetic appearance samples. No wallet data or app scripts enter the frame. */
-let appearancePreviewControl = null;
-let appearancePreviewTimer = null;
-function scheduleAppearancePreview(control){
-  clearTimeout(appearancePreviewTimer);
-  appearancePreviewTimer=setTimeout(()=>showAppearancePreview(control),35);
-}
-function showAppearancePreview(control){
-  if(!control)return;
-  appearancePreviewControl=control;
-  let panel=document.getElementById('appearanceVisualPreview');
-  if(!panel){
-    panel=document.createElement('section');panel.id='appearanceVisualPreview';
-    panel.setAttribute('aria-label','معاينة المظهر');
-    panel.innerHTML='<div class="appearance-preview-caption"><b id="appearancePreviewTitle"></b><button type="button" aria-label="إغلاق المعاينة" onclick="this.closest(\'section\').hidden=true">×</button></div><p>مثال توضيحي ببيانات تجريبية، وليس صورة من بياناتك.</p><iframe title="معاينة الجزء المتأثر" sandbox="allow-same-origin" tabindex="0"></iframe>';
-  }
-  panel.hidden=false;
-  const immediate=['prefBgGradient','prefBgPattern','prefGroupFrames','prefPrivacySwitch','prefDecimalsSwitch'].includes(control.id);
-  panel.querySelector('p').textContent='بيانات تجريبية. '+(immediate?'هذا الاختيار يُحفظ فورًا.':'اضغط حفظ المظهر لتثبيت الاختيار.');
-  syncCustomSelectTriggers();
-  control.closest('.c-row').after(panel);
-  const label=control.closest('.c-row').querySelector('label')?.textContent||'المظهر';
-  const value=control.tagName==='SELECT'?control.selectedOptions[0]?.textContent:(control.type==='checkbox'?(control.checked?'مفعّل':'غير مفعّل'):'');
-  panel.querySelector('b').textContent=label+(value?' · '+value:'');
-  const id=control.id;
-  const kind=id==='prefHeaderStyle'?'header':id==='prefItemStyle'?'items':id==='prefFieldStyle'?'fields':(/^pref(Bg|Font)/.test(id)||control.classList.contains('theme-open-btn'))?'overall':'ledger';
-  const rows=[['مواصلات','تنقلات','35.00'],['مشتريات','بند تجريبي','5.00']].map(([cat,sub,amount])=>'<div class="tx-wrap"><div class="tx-row"><div class="tx-cat-col"><b>'+cat+'</b><small>'+sub+'</small></div><div class="tx-acc-col"><small>حساب تجريبي</small></div><div class="tx-amt-col red">−'+amount+' EGP</div></div></div>').join('');
-  const ledger='<section id="trans" class="page active"><div class="day-group"><div class="day-head">يوم تجريبي · السجل</div>'+rows+'</div></section>';
-  const header='<section id="trans" class="page active"><div class="sub-tabs"><button class="sub-tab-btn active">السجل</button><button class="sub-tab-btn">الملخص</button></div></section>';
-  const items='<section id="wallet" class="page active"><div class="wallet-section-card"><div class="fold-header">الحسابات</div><div id="accountsList"><div class="listitem"><b>حساب تجريبي</b><span>1,250.00 EGP</span></div><div class="listitem"><b>نقدية</b><span>300.00 EGP</span></div></div></div></section>';
-  const fields='<div id="appearanceSampleModal" class="modal show"><div class="sheet"><div class="c-list"><div class="c-row"><label>المبلغ</label><input value="125.00" readonly></div><div class="c-row"><label>ملاحظة</label><input value="مثال تجريبي" readonly></div></div></div></div>';
-  let content=kind==='header'?header:kind==='items'?items:kind==='fields'?fields:kind==='overall'?header+ledger:ledger;
-  if(state.prefs?.privacy)content=content.replace(/(?:−)?[0-9][0-9,.]*\sEGP/g,'•••• EGP');
-  else if(state.prefs?.homeDecimals===false)content=content.replace(/(\d)\.00/g,'$1');
-  const frame=panel.querySelector('iframe');
-  frame.style.height=(kind==='header'?110:kind==='fields'?180:kind==='overall'?270:230)+'px';
-  frame.onload=()=>{
-    const doc=frame.contentDocument;if(!doc)return;
-    for(const attr of document.documentElement.attributes){if(attr.name.startsWith('data-'))doc.documentElement.setAttribute(attr.name,attr.value);}
-    doc.documentElement.style.cssText=document.documentElement.style.cssText;
-    const font=document.getElementById('prefFontSize');if(font)doc.documentElement.style.setProperty('--scale',font.value);
-    if(typeof alignTransactionAmountColumns==='function')alignTransactionAmountColumns(doc.getElementById('trans'));
-  };
-  frame.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="'+new URL('styles.css',location.href).href+'"><style>html,body{margin:0;min-height:100%;}body{padding:12px!important;}body::before{position:absolute!important}body>*{position:relative;z-index:1}.page{display:block!important;padding:0!important;margin:0!important}.sub-tabs{margin:0 0 12px!important}#appearanceSampleModal{position:relative!important;inset:auto!important;display:block!important;background:none!important;padding:0!important}#appearanceSampleModal>.sheet{width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.tx-cat-col{width:82px;min-width:70px}.tx-amt-col{width:100px;min-width:100px}.listitem{display:flex;justify-content:space-between;gap:8px;padding:14px 10px}.fold-header{padding:10px}.c-row input{max-width:55%}.tx-acc-col{min-width:0}*{pointer-events:none!important}</style></head><body>'+content+'</body></html>';
-  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
-}
 ['setPane_appearance','setPane_appearanceShape'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
   if(e.target.matches('select,input[type="checkbox"]'))scheduleAppearancePreview(e.target);
 }));
