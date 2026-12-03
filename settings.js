@@ -191,6 +191,7 @@ function applyPreferences(){
   document.documentElement.style.setProperty('--hero2', th.h2);
   document.documentElement.style.setProperty('--hero3', th.h3);
   document.querySelectorAll('.theme-dot').forEach(btn=>btn.classList.toggle('active', btn.dataset.theme===(p.theme||'mint')));
+  try{localStorage.setItem('xw_boot_theme',JSON.stringify({bg:bg,mint:th.mint}));}catch(_){}
 
   const lang = p.lang || 'ar';
   setv('prefLang', lang);
