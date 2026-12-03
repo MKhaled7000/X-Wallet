@@ -8354,7 +8354,8 @@ html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportM
 }
 html body #mainUnifiedHeader,html body .unified-top-bar{min-height:var(--header-h)}
 html body .utb-brand-stack{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;gap:2px}
-html body .utb-brand-name{font-size:.6rem;letter-spacing:.08em;color:var(--muted);font-weight:600;text-transform:uppercase}
+html body .utb-brand-name{font-size:.6rem;letter-spacing:.08em;color:var(--muted);font-weight:600;text-transform:uppercase;display:none}
+html[data-tab="trans"] body .utb-brand-name,html:not([data-tab]) body .utb-brand-name{display:block}
 html body #mainUnifiedHeader .utb-left{gap:10px!important;align-items:center!important}
 html body .utb-left .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:2px 2px 4px!important;font-size:1.15rem!important;font-weight:700!important;color:var(--text)!important;font-family:'Cairo','Noto Sans Arabic',var(--app-font,system-ui),sans-serif!important}
 html body #mainUnifiedHeader :is(.utb-ico-btn,.ym-stepper){background:var(--panel)!important;border:var(--card-border)!important;border-radius:var(--radius-pill)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}

@@ -395,6 +395,7 @@ function go(id, btn){
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
   const t = document.getElementById(id);
   if(t) t.classList.add('active');
+  document.documentElement.setAttribute('data-tab', id);
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active', x.dataset.page===id));
   if(btn) btn.classList.add('active');
   if(id === 'analytics'){
