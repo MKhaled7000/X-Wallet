@@ -8043,15 +8043,15 @@ html body #wallet .cards-head .wth-mode-lbl.wth-due-toggle{
    دفتر (daftar): flat columned ledger, no cards. blue accent.
    ========================================================================= */
 html[data-theme="shabaka"]{
-  --radius-card:22px;--radius-row:16px;--radius-seg:999px;
-  --gap-row:12px;--gap-section:18px;--pad-card:16px;--pad-row:12px;
-  --header-h:60px;--row-h:54px;--icon-box:36px;--icon-radius:13px;
-  --card-border:1px solid var(--line);--card-shadow:0 10px 26px rgba(0,0,0,.20);
+  --radius-card:12px;--radius-row:16px;--radius-seg:12px;
+  --gap-row:8px;--gap-section:14px;--pad-card:12px;--pad-row:10px;
+  --header-h:56px;--row-h:50px;--icon-box:30px;--icon-radius:11px;
+  --card-border:0;--card-shadow:none;
 }
 html[data-theme="daftar"]{
-  --radius-card:8px;--radius-row:8px;--radius-seg:6px;
-  --gap-row:0px;--gap-section:8px;--pad-card:10px;--pad-row:8px;
-  --header-h:50px;--row-h:42px;--icon-box:26px;--icon-radius:7px;
+  --radius-card:12px;--radius-row:16px;--radius-seg:12px;
+  --gap-row:8px;--gap-section:14px;--pad-card:12px;--pad-row:10px;
+  --header-h:56px;--row-h:50px;--icon-box:30px;--icon-radius:11px;
   --card-border:0;--card-shadow:none;
 }
 html[data-theme="shabaka"][data-mode="light"]{--bg:#eef4f3;--bg-grad:none;--panel:#ffffff;--panel2:#f2f8f6;--surface:#e6efed;--surface2:#dde9e6;--line:#d3e0dd;--line2:#b3c6c1;--muted:#5b6f6a;--text:#12201c;--text-sub:#2c3d38;--nav-bg:#fffffff0;--modal-bg:#12201c99;--scheme:light;--blue:#1d6fd1;--orange:#c2701b;--red:#c2410c;--purple:#7a4bb5}
@@ -8073,91 +8073,34 @@ html[data-theme="daftar"][data-mode="dark"]{--bg:#101013;--bg-grad:none;--panel:
    ========================================================================= */
 
 /* ---------------- شبكة: tiles + banded day cards ---------------- */
-html[data-theme="shabaka"] body #accountsNativeReorder,
-html[data-theme="shabaka"] body #cardsNativeReorder{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:14px!important;border-radius:var(--radius-card)!important;background:var(--panel)!important;border:var(--card-border)!important;min-height:86px!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info b{font-size:.86rem!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row > strong{font-size:1.05rem!important;font-weight:700!important}
-
-html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols span{font-size:.92rem!important;font-weight:700!important}
-html[data-theme="shabaka"] body #wallet .wallet-order-handle{display:none!important}
-html[data-theme="shabaka"] body #wallet .wallet-row-mode-btn{position:absolute!important;top:8px;left:8px}
-html[data-theme="shabaka"] body #wallet .wallet-row-del-btn{top:32px!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{position:relative!important}
-html[data-theme="shabaka"] body #wallet .wallet-section-card{background:transparent!important;border:0!important;box-shadow:none!important}
-html[data-theme="shabaka"] body #wallet .wallet-section-body{padding:4px 2px!important}
 
 /* atlas log: whole day = one card, day header a band inside it, no inner dividers */
-html[data-theme="shabaka"] body :is(#trans,#analytics) .day-group{border-radius:26px!important;overflow:hidden!important;margin-bottom:10px!important}
-html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head{background:var(--surface2)!important;padding:7px 16px!important;border-bottom:1px solid var(--line)!important;font-size:.8rem!important}
-html[data-theme="shabaka"] body :is(#trans,#analytics) .day-head .day-totals{font-size:.78rem!important}
-html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-row{border-bottom:0!important;padding:11px 16px!important}
-html[data-theme="shabaka"] body :is(#trans,#analytics) .tx-wrap{border:0!important;box-shadow:none!important;background:transparent!important}
 
 /* ---------------- دفتر: flat columned ledger, no cards ---------------- */
 /* log: no card chrome at all; day = plain date row; rows = hairline table */
-html[data-theme="daftar"] body :is(#trans,#analytics) .day-group{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-bottom:4px!important;margin-left:0!important;margin-right:0!important;overflow:visible!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .day-head{background:transparent!important;border-bottom:1px solid var(--line2)!important;padding:6px 2px!important;font-size:.72rem!important;font-weight:700!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .day-head .day-totals{font-size:.72rem!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row{border-bottom:1px solid var(--line)!important;padding:7px 2px!important;gap:8px!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row:last-child{border-bottom:1px solid var(--line)!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col b{font-size:.8rem!important;font-weight:600!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col small,
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-acc-col small{font-size:.68rem!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-amt-col{font-variant-numeric:tabular-nums!important;font-size:.82rem!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-wrap{border:0!important;box-shadow:none!important;background:transparent!important}
 
 /* mizan wallet: one flush list, no gaps, no cards */
-html[data-theme="daftar"] body #wallet .wallet-section-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
-html[data-theme="daftar"] body #wallet .wallet-table-head{border-bottom:1px solid var(--line2)!important;padding:8px 2px!important}
-html[data-theme="daftar"] body #wallet .wallet-section-body{padding:0!important}
-html[data-theme="daftar"] body #wallet .listitem.wallet-order-row{border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;margin:0!important;padding:8px 2px!important;min-height:0!important;gap:6px!important}
-html[data-theme="daftar"] body #wallet .wallet-horiz-sep{display:none!important}
-html[data-theme="daftar"] body #accountsNativeReorder,html[data-theme="daftar"] body #cardsNativeReorder{display:flex!important;flex-direction:column!important;gap:0!important}
 
 /* mizan: stats + plan keep content, lose card chrome */
-html[data-theme="daftar"] body .mm-stats-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important}
-html[data-theme="daftar"] body .mm-stat-box{background:transparent!important;border:0!important;border-radius:0!important;border-left:1px solid var(--line)!important;padding:4px 8px!important}
-html[data-theme="daftar"] body .mm-stat-box:last-child{border-left:0!important}
-html[data-theme="daftar"] body #planModal .plan-card,html[data-theme="daftar"] body #planModal .card,html[data-theme="daftar"] body #planModal .listitem{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important}
 
 /* V15.3.39 fixes: shabaka tile balance + lone-tile span; daftar drops zero income */
 /* lone tile in an odd-count grid spans the full row */
-html[data-theme="shabaka"] body #accountsNativeReorder > .listitem:last-child:nth-child(odd),
-html[data-theme="shabaka"] body #cardsNativeReorder > .listitem:last-child:nth-child(odd){grid-column:1 / -1!important}
+
 /* tile internals: one centered axis — name on top, amount(s) under it */
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{justify-content:center!important;text-align:center!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info{width:100%!important;text-align:center!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info b{display:block!important;width:100%!important}
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row > strong{display:block!important;width:100%!important;text-align:center!important}
-html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{text-align:center!important}
+
 /* daftar: no unlabeled zero column in day headers */
-html[data-theme="daftar"] body .day-totals .day-inc.is-zero{display:none!important}
+
 /* shabaka tiles: no vertical separator pseudo-elements inside tiles */
-html[data-theme="shabaka"] body #wallet #accountsList .listitem > strong::before,
-html[data-theme="shabaka"] body #wallet .wallet-card-cols::after,
-html[data-theme="shabaka"] body #wallet .wallet-card-cols::before{display:none!important}
 
 /* V15.3.41 fixes: daftar ledger clears the floating buttons; shabaka tile = one surface; shabaka card tile labels its numbers */
-html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{box-shadow:none!important}
+
 html body #wallet .wc-lbl{display:none}
-html[data-theme="shabaka"] body #wallet .wallet-card-cols .wc-lbl{display:block!important;font-size:.62rem!important;font-weight:600!important;color:var(--muted)!important;line-height:1.3!important}
 
 /* V15.3.42: daftar gutter moves to the amount column margin; text columns keep real budgets and wrap instead of ellipsis */
-html[data-theme="daftar"] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col span,.tx-acc-col small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 
 /* V15.3.43: daftar ledger back to full width (gutter removed); shabaka tiles follow content, never clip text, grid tracks can shrink */
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row{min-height:86px!important;height:auto!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:12px 14px!important}
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info{flex:0 0 auto!important;width:100%!important;min-width:0!important;overflow:visible!important;text-align:center!important}
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info b{display:block!important;width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
-html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row > strong{flex:0 0 auto!important;display:block!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;text-align:center!important;white-space:normal!important;overflow:visible!important}
-html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{width:auto!important;min-width:0!important;max-width:100%!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
-html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols span{display:block!important;width:auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:center!important}
-html[data-theme="shabaka"] body #accountsNativeReorder,html[data-theme="shabaka"] body #cardsNativeReorder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 
 /* V15.3.44: full-width tile amounts center; card cols center; day header tighter with divider; chips never clip a name */
-html[data-theme="shabaka"] body .qm-bottom-dock .qg-item{overflow:visible!important;height:auto!important;min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;flex-wrap:wrap!important;line-height:1.25!important}
 
 /* WIP 15.3.46 (UNMERGED - waits for his حدث): shabaka top page header sits higher with a divider line under it */
-html[data-theme="shabaka"] body .app{padding-top:2px!important}
-html[data-theme="shabaka"] body #mainUnifiedHeader{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+
