@@ -8650,3 +8650,9 @@ html[data-theme="daftar"] body #wallet :is(.wallet-table-head,.listitem.wallet-o
 html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{box-shadow:none!important}
 html body #wallet .wc-lbl{display:none}
 html[data-theme="shabaka"] body #wallet .wallet-card-cols .wc-lbl{display:block!important;font-size:.62rem!important;font-weight:600!important;color:var(--muted)!important;line-height:1.3!important}
+
+/* V15.3.42: daftar gutter moves to the amount column margin; text columns keep real budgets and wrap instead of ellipsis */
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row{padding-right:2px!important;gap:6px!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-amt-col{margin-right:64px!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col{flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important}
+html[data-theme="daftar"] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col span,.tx-acc-col small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
