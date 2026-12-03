@@ -8626,3 +8626,20 @@ html[data-theme="daftar"] body .mm-stats-card{background:transparent!important;b
 html[data-theme="daftar"] body .mm-stat-box{background:transparent!important;border:0!important;border-radius:0!important;border-left:1px solid var(--line)!important;padding:4px 8px!important}
 html[data-theme="daftar"] body .mm-stat-box:last-child{border-left:0!important}
 html[data-theme="daftar"] body #planModal .plan-card,html[data-theme="daftar"] body #planModal .card,html[data-theme="daftar"] body #planModal .listitem{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important}
+
+/* V15.3.39 fixes: shabaka tile balance + lone-tile span; daftar drops zero income */
+/* lone tile in an odd-count grid spans the full row */
+html[data-theme="shabaka"] body #accountsNativeReorder > .listitem:last-child:nth-child(odd),
+html[data-theme="shabaka"] body #cardsNativeReorder > .listitem:last-child:nth-child(odd){grid-column:1 / -1!important}
+/* tile internals: one centered axis — name on top, amount(s) under it */
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{justify-content:center!important;text-align:center!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info{width:100%!important;text-align:center!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row .info b{display:block!important;width:100%!important}
+html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row > strong{display:block!important;width:100%!important;text-align:center!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{width:100%!important;align-items:center!important;text-align:center!important}
+/* daftar: no unlabeled zero column in day headers */
+html[data-theme="daftar"] body .day-totals .day-inc.is-zero{display:none!important}
+/* shabaka tiles: no vertical separator pseudo-elements inside tiles */
+html[data-theme="shabaka"] body #wallet #accountsList .listitem > strong::before,
+html[data-theme="shabaka"] body #wallet .wallet-card-cols::after,
+html[data-theme="shabaka"] body #wallet .wallet-card-cols::before{display:none!important}
