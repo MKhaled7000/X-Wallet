@@ -3675,8 +3675,8 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
 .xw-switch {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: var(--switch-w, 48px);
+  height: var(--switch-h, 28px);
   flex-shrink: 0;
 }
 .xw-switch input {
@@ -3696,8 +3696,8 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
 .xw-slider:before {
   position: absolute;
   content: "";
-  height: 18px;
-  width: 18px;
+  height: var(--switch-knob, 22px);
+  width: var(--switch-knob, 22px);
   left: 2px;
   bottom: 2px;
   background: var(--muted);
@@ -3709,7 +3709,7 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   border-color: var(--mint);
 }
 .xw-switch input:checked + .xw-slider:before {
-  transform: translateX(20px);
+  transform: translateX(var(--switch-travel, 22px));
   background: var(--mint);
 }
 
@@ -3938,11 +3938,11 @@ html[data-mode="light"] .fold-link-card .fold-arrow {
   text-align: right !important;
 }
 #settings .aligned-settings-list .c-row > label.xw-switch {
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 24px !important;
-  flex: 0 0 44px !important;
+  width: var(--switch-w) !important;
+  min-width: var(--switch-w) !important;
+  max-width: var(--switch-w) !important;
+  height: var(--switch-h) !important;
+  flex: 0 0 var(--switch-w) !important;
   margin: 0 !important;
 }
 
@@ -4304,11 +4304,11 @@ header.top,
   text-overflow: ellipsis !important;
 }
 #settingsSubModal .aligned-settings-list .c-row > label.xw-switch {
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 24px !important;
-  flex: 0 0 44px !important;
+  width: var(--switch-w) !important;
+  min-width: var(--switch-w) !important;
+  max-width: var(--switch-w) !important;
+  height: var(--switch-h) !important;
+  flex: 0 0 var(--switch-w) !important;
   margin: 0 !important;
 }
 #settingsSubModal .aligned-settings-list .c-row > select,
@@ -8389,16 +8389,10 @@ html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+6){bac
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+7){background:var(--pa7)!important}
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+8){background:var(--pa8)!important}
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+9){background:var(--pa9)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n){background:var(--pa0)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+1){background:var(--pa1)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+2){background:var(--pa2)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+3){background:var(--pa3)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+4){background:var(--pa4)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+5){background:var(--pa5)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+6){background:var(--pa6)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+7){background:var(--pa7)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+8){background:var(--pa8)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(10n+9){background:var(--pa9)!important}
+html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+1){background:var(--pa0)!important}
+html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+2){background:var(--pa1)!important}
+html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+3){background:var(--pa2)!important}
+html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n){background:var(--pa3)!important}
 html body #wallet :is(#accountsList,#cardsList){display:flex;flex-direction:column;gap:var(--gap-row);background:transparent;border-radius:0}
 html body #wallet :is(#accountsList,#cardsList) .listitem{margin:0!important;border:var(--row-border);border-radius:var(--radius-row);background:var(--panel);box-shadow:var(--card-shadow);border-bottom:0;min-height:var(--row-h)!important;padding:0 var(--pad-row)!important}
 html[data-theme="calm"] body #wallet #accountsList .listitem:nth-child(10n){background:var(--pa0)!important}
@@ -8487,3 +8481,29 @@ html body #quickModal .qm-row,html body #quickModal .qm-line{min-height:42px}
 .xw-acc-row button[data-accent="#f5b041"]{background:#f5b041}
 .xw-acc-row button[data-accent="#f06a12"]{background:#f06a12}
 .xw-acc-row button[data-accent="#f0503c"]{background:#f0503c}
+/* SVG icons in list rows: identical on every device */
+.more-menu-icon svg{width:18px;height:18px;display:block}
+.wth-ico svg{width:16px;height:16px;display:block}
+#wallet .wth-left{gap:8px;align-items:center}
+#wallet .cards-head .wth-cards-cols{grid-template-columns:82px 82px!important;gap:18px!important;width:182px!important;padding:0!important;box-sizing:content-box!important}
+#wallet .cards-head .wth-col-box small{white-space:nowrap;font-size:.6rem;line-height:1.4}
+#wallet .cards-head .wth-col-box b{margin-top:3px}
+
+/* no empty selector bar above the plan table */
+html body #planSelBar:empty{display:none!important;padding:0!important;border:0!important;height:0!important}
+/* Wallet section headers share the exact inner box of their rows (10px inset),
+   and the header divider separates the amounts, not the labels above them. */
+html body #wallet .wallet-table-head{padding-inline:10px!important}
+html body #wallet .cards-head .wth-cards-cols{width:182px!important;min-width:182px!important;max-width:182px!important;grid-template-columns:82px 82px!important;gap:18px!important;padding:0!important;align-items:flex-start!important}
+html body #wallet .cards-head .wth-cards-cols::after{top:19px!important;bottom:3px!important}
+html body #wallet .cards-head .wth-col-box{width:82px!important;min-width:82px!important;max-width:82px!important}
+html body #wallet .cards-head .wth-col-box small{white-space:nowrap!important;line-height:1.15!important}
+html body #wallet .cards-head .wth-col-box b{margin-top:2px!important}
+html body #wallet .accounts-head .wth-col-box{width:82px!important;min-width:82px!important;max-width:82px!important}
+/* The available/total toggle reads as a plain mint label with a dotted rule under it */
+html body #wallet .cards-head .wth-due-toggle{
+  display:block!important;width:fit-content!important;margin-inline-start:auto!important;
+  line-height:1.15!important;padding:0!important;border:0!important;
+  text-decoration:underline dotted!important;text-decoration-thickness:1px!important;
+  text-underline-offset:2px!important;text-decoration-skip-ink:none!important;
+}
