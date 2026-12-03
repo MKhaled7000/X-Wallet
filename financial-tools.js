@@ -29,6 +29,7 @@ function renderFinancialTools(){
   if(home){
     body.innerHTML='<div class="ft-home-list">'+[
       ['🗓','الخطة','دخل ومصاريف الشهور الجاية',"launchFinancialToolWindow('plan')"],
+      ['📅','الالتزامات','الدفعات والالتزامات المستحقة',"go('commitments')"],
       ['🎯','الأهداف','تابع أهداف الادخار',"openFinancialTools('goals')"],
       ['📋','الميزانيات','حدود الإنفاق الشهرية',"openFinancialTools('budgets')"],
       ['🔁','القواعد المتكررة','إدارة الدخل والمصروف المتكرر',"openFinancialTools('recurringRules')"],
