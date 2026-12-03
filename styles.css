@@ -8645,14 +8645,18 @@ html[data-theme="shabaka"] body #wallet .wallet-card-cols::after,
 html[data-theme="shabaka"] body #wallet .wallet-card-cols::before{display:none!important}
 
 /* V15.3.41 fixes: daftar ledger clears the floating buttons; shabaka tile = one surface; shabaka card tile labels its numbers */
-html[data-theme="daftar"] body :is(#trans,#analytics) :is(.tx-row,.day-head){padding-right:64px!important}
-html[data-theme="daftar"] body #wallet :is(.wallet-table-head,.listitem.wallet-order-row){padding-right:64px!important}
 html[data-theme="shabaka"] body #wallet .listitem.wallet-order-row{box-shadow:none!important}
 html body #wallet .wc-lbl{display:none}
 html[data-theme="shabaka"] body #wallet .wallet-card-cols .wc-lbl{display:block!important;font-size:.62rem!important;font-weight:600!important;color:var(--muted)!important;line-height:1.3!important}
 
 /* V15.3.42: daftar gutter moves to the amount column margin; text columns keep real budgets and wrap instead of ellipsis */
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-row{padding-right:2px!important;gap:6px!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-amt-col{margin-right:64px!important}
-html[data-theme="daftar"] body :is(#trans,#analytics) .tx-cat-col{flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important}
 html[data-theme="daftar"] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col span,.tx-acc-col small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+
+/* V15.3.43: daftar ledger back to full width (gutter removed); shabaka tiles follow content, never clip text, grid tracks can shrink */
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row{min-height:86px!important;height:auto!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:12px 14px!important}
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info{flex:0 0 auto!important;width:100%!important;min-width:0!important;overflow:visible!important;text-align:center!important}
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row .info b{display:block!important;width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html[data-theme="shabaka"] body #wallet :is(#accountsList,#cardsList) .listitem.wallet-order-row > strong{flex:0 0 auto!important;display:block!important;width:100%!important;text-align:center!important;white-space:normal!important;overflow:visible!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols{width:auto!important;min-width:0!important;max-width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
+html[data-theme="shabaka"] body #wallet .listitem .wallet-card-cols span{display:block!important;width:auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:center!important}
+html[data-theme="shabaka"] body #accountsNativeReorder,html[data-theme="shabaka"] body #cardsNativeReorder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
