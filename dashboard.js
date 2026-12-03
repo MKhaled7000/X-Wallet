@@ -211,7 +211,7 @@ function runFabShortcut(id){
   if(id === 'chart'){toggleAnaChartFromHeader();updateFabVisibility();}
   else if(id === 'search') document.querySelector('.screen.active')?.id==='analytics'?toggleAnaSearchBar():toggleSearchFromFab();
   else if(id === 'filter') toggleFilterFromFab();
-  else if(id === 'commitments'){ go('commitments', document.querySelector('.nav[data-page="commitments"]')); }
+  else if(id === 'commitments'){ openPlanModal(); }
   else if(id === 'monthly') toggleMonthlySummaryView();
   else if(id === 'yearly'){ openAnnualReportModal(); }
   else if(id === 'salary'){ openSalaryModal(); }
@@ -482,7 +482,7 @@ function applyPageVisibilityPrefs(){
   const hidden = (state.prefs && state.prefs.hiddenPages) || {};
   ['trans', 'analytics', 'wallet', 'commitments'].forEach(pid => {
     const isHidden = !!hidden[pid];
-    const nav = document.querySelector(`.nav[data-page="${pid}"]`);
+    const nav = document.querySelector(`.nav[data-page="${pid==='commitments'?'plan':pid}"]`);
     if(nav) nav.style.display = isHidden ? 'none' : '';
     const cb = document.getElementById('prefShowPage_' + pid);
     if(cb) cb.checked = !isHidden;
@@ -617,7 +617,7 @@ function onPageVisibilityChanged(){
 function onMainLogoTap(){
   const curId = document.querySelector('.screen.active')?.id || 'trans';
   if(curId === 'trans'){
-    go('commitments', document.querySelector('.nav[data-page="commitments"]'));
+    openPlanModal();
   } else if(curId === 'commitments'){
     go('trans', document.querySelector('.nav[data-page="trans"]'));
   }
