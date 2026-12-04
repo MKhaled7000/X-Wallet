@@ -591,7 +591,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
     const monNum = dStr.slice(5,7);
     const yrNum = dStr.slice(0,4);
     const dayName = !isNaN(dtObj) ? (isEn ? dayNamesEn[dtObj.getDay()] : dayNamesAr[dtObj.getDay()]) : '';
-    const formattedDayHeader = `${dayNum}-${monNum}-${yrNum} &nbsp;|&nbsp; ${dayName}`;
+    const formattedDayHeader = isEn ? `${dayName} - ${dayNum}-${monNum}-${yrNum}` : `${dayNum}-${monNum}-${yrNum} &nbsp;|&nbsp; ${dayName}`;
 
     let dayInc = 0, dayExp = 0;
     for(const it of items){

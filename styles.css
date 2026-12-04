@@ -7172,7 +7172,7 @@ html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-cat-col small,.tx-acc
 html[data-theme="mizan"][data-mode="dark"] body #trans #remaining.mint{color:#fff!important}
 /* Mizan strip sizes and row pitch (55dp) */
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:12px!important}
-html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:13.6px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:12px!important}
 html[data-theme="mizan"] body #trans .day-totals span{font-size:13.6px!important}
 html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:52px!important;box-sizing:border-box!important;align-items:center!important}
 /* 15.3.72 Mizan dark: clearer strip and headings (Money Manager) */
@@ -7283,3 +7283,6 @@ html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme
 html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#repStatsNet,#stmtNetHero){color:#fff!important}
+/* 15.3.95 Mizan: strip figures 12px, day header date softer, transfer rows align with other rows */
+html[data-theme="mizan"][data-mode="dark"] body #trans .day-head-right span{color:#bcbdbf!important}
+html[data-theme="mizan"] body #trans .tx-row-xfer .tx-cat-col{min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;width:78px!important}
