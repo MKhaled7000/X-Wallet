@@ -112,6 +112,7 @@ function applyThemeSelection(identity, mode, opts){
   root.setAttribute('data-mode', mode);
   root.setAttribute('data-bg', IDENTITIES[identity].legacy);
   root.style.setProperty('--scheme', mode);
+  try{const _mc=document.querySelector('meta[name="theme-color"]');if(_mc)_mc.setAttribute('content',getComputedStyle(root).getPropertyValue('--bg').trim()||'#101010');}catch(_){}
   try{
     const mint = getComputedStyle(root).getPropertyValue('--mint').trim();
     localStorage.setItem('xw_boot_theme', JSON.stringify({theme:identity, mode:mode, mint:mint}));
