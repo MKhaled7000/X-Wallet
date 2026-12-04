@@ -111,12 +111,18 @@ function closePlanModal(){
   document.getElementById('planModal')?.classList.remove('show');
 }
 
+/* Mizan: totals without decimals so 8 columns fit the screen */
+function planFmtTot(v){return document.documentElement.dataset.theme==='mizan'?(Number(v)||0).toLocaleString('en-US',{maximumFractionDigits:2}):fmtNum(v);}
+
+/* Mizan: same thousands separator in typed cells and computed columns */
+function planFmtIn(v){v=Number(v)||0;if(!v)return '';return document.documentElement.dataset.theme==='mizan'?v.toLocaleString('en-US',{maximumFractionDigits:2}):String(v);}
+
 function renderPlanModal(){
   const wrap=document.getElementById('planTableWrap');if(!wrap)return;
   const g=planGrid();
   const inc=planCols('inc'),exp=planCols('exp');
   const old=wrap.querySelector('.plan-scroll');const oL=old?old.scrollLeft:0,oT=old?old.scrollTop:0;
-  const cell=(r,c)=>`<td class="plan-c" data-tc="${r.id}|${c.id}"><input class="plan-in" type="text" inputmode="decimal" dir="ltr" data-r="${r.id}" data-c="${c.id}" readonly value="${planCellVal(r,c)||''}" placeholder="0" onfocus="planCellFocus(this)" onblur="planCellBlur(this)" oninput="onPlanCellInput(this)"></td>`;
+  const cell=(r,c)=>`<td class="plan-c" data-tc="${r.id}|${c.id}"><input class="plan-in" type="text" inputmode="decimal" dir="ltr" data-r="${r.id}" data-c="${c.id}" readonly value="${planFmtIn(planCellVal(r,c))}" placeholder="0" onfocus="planCellFocus(this)" onblur="planCellBlur(this)" oninput="onPlanCellInput(this)"></td>`;
   const two=planHasSubs();
   const rs=two?' rowspan="2" data-rs="1"':'';
   /* الصف الأول: البنود الرئيسية. البند اللي له فروع يمتد فوقها، والتاني بيمتد صفين */
@@ -143,10 +149,10 @@ function renderPlanModal(){
     const t=planRowTotals(r);
     html+=`<tr data-row="${r.id}"><th class="plan-rowhead" data-row="${r.id}">${esc(planRowName(r))}</th>`
       +inc.map(c=>cell(r,c)).join('')
-      +`<td class="plan-t inc" data-ti="${r.id}">${maskable(fmtNum(t.inc))}</td>`
+      +`<td class="plan-t inc" data-ti="${r.id}">${maskable(planFmtTot(t.inc))}</td>`
       +exp.map(c=>cell(r,c)).join('')
-      +`<td class="plan-t exp" data-te="${r.id}">${maskable(fmtNum(t.exp))}</td>`
-      +`<td class="plan-t diff ${t.diff>=0?'pos':'neg'}" data-td="${r.id}">${maskable(fmtNum(t.diff))}</td></tr>`;
+      +`<td class="plan-t exp" data-te="${r.id}">${maskable(planFmtTot(t.exp))}</td>`
+      +`<td class="plan-t diff ${t.diff>=0?'pos':'neg'}" data-td="${r.id}">${maskable(planFmtTot(t.diff))}</td></tr>`;
   }
   html+='</tbody></table></div><button type="button" class="plan-addrow" onclick="planAddRow()">+ صف</button>';
   wrap.innerHTML=html;
@@ -169,9 +175,9 @@ function planRefreshTotals(row){
   const t=planRowTotals(row);
   const q=a=>document.querySelector(`[data-${a}="${row.id}"]`);
   const ti=q('ti'),te=q('te'),td=q('td');
-  if(ti)ti.textContent=maskable(fmtNum(t.inc));
-  if(te)te.textContent=maskable(fmtNum(t.exp));
-  if(td){td.textContent=maskable(fmtNum(t.diff));td.classList.toggle('pos',t.diff>=0);td.classList.toggle('neg',t.diff<0);}
+  if(ti)ti.textContent=maskable(planFmtTot(t.inc));
+  if(te)te.textContent=maskable(planFmtTot(t.exp));
+  if(td){td.textContent=maskable(planFmtTot(t.diff));td.classList.toggle('pos',t.diff>=0);td.classList.toggle('neg',t.diff<0);}
 }
 let _planSaveT=null;
 function planSaveSoon(){clearTimeout(_planSaveT);_planSaveT=setTimeout(()=>{persist();},600);}
@@ -235,12 +241,12 @@ function planCellFocus(inp){
   if(_planSel){_planSel=null;planPaintSel();}
   inp.select();
 }
-function planCellBlur(inp){inp.readOnly=true;}
+function planCellBlur(inp){inp.readOnly=true;if(document.documentElement.dataset.theme==='mizan'){const g=planGrid();const row=g.rows.find(r=>r.id===inp.dataset.r);inp.value=planFmtIn(row&&row.v?row.v[inp.dataset.c]:0);}}
 /* V15.3.25: لمسة = تحديد، لمستين ورا بعض = تعديل */
 function planEditCell(inp){
   if(!inp)return;
   _planSel=null;planPaintSel();
-  inp.readOnly=false;inp.focus();try{inp.select();}catch(_){}
+  inp.readOnly=false;if(document.documentElement.dataset.theme==='mizan'){const g=planGrid();const row=g.rows.find(r=>r.id===inp.dataset.r);const x=row&&row.v?Number(row.v[inp.dataset.c]):0;inp.value=x?String(x):'';}inp.focus();try{inp.select();}catch(_){}
 }
 function planEditSel(){
   if(!_planSel)return;

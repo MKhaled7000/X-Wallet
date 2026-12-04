@@ -7270,3 +7270,5 @@ html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]):has(#hdrW
 html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls:not([style*="none"]){flex:1 1 auto!important;width:100%!important;display:flex!important;align-items:center;gap:8px;direction:ltr!important}
 html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls .ym-stepper.utb-stepper{display:flex!important;flex:0 0 184px!important;width:184px!important;min-width:184px!important;max-width:184px!important;order:-1!important;margin:0 auto 0 0!important}
 @media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}
+/* Mizan Plan: month column wide enough for "أغسطس" (table keeps its natural widths and scrolls sideways) */
+html[data-theme="mizan"] body #planModal .plan-rowhead{min-width:58px;width:58px;max-width:58px}
