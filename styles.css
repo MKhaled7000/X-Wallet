@@ -7200,3 +7200,6 @@ html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff
 html[data-theme="mizan"][data-mode="dark"] body #trans #expenseHero{color:#ff6f62!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#btnQuickNight,#btnToggleTransSearchHdr){color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans .day-head-right span{color:#fff!important}
+/* 15.3.73 Mizan: strip columns at 1/6, 1/2, 5/6 of width (Money Manager) and label-number baseline gap 4.1vw */
+html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stats{margin-inline:-28px!important;width:100vw!important;flex:0 0 100vw!important;max-width:none!important}
+html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{margin-bottom:calc(4.1vw - 15.4px)!important}
