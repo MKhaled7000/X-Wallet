@@ -130,7 +130,8 @@ function syncQmDateDisplay(){
   const wd=document.getElementById('qmDateWd');
   if(wd){
     const dt=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(5,7)-1,+raw.slice(8,10)):null;
-    wd.textContent=dt?'('+['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()]+')':'';
+    const _enWd = (state.prefs && state.prefs.lang) === 'en';
+    wd.textContent=dt?'('+(_enWd?dayNamesEn[dt.getDay()]:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()])+')':'';
   }
   updateQuickTransferPreview();
 }
@@ -370,20 +371,72 @@ function openQuickAddModal(defaultType){
   setTimeout(autoResizeQmDesc, 35);
 }
 
+function showLinkedPaymentInfo(t, importedOnly){
+  const isEn = (state.prefs && state.prefs.lang) === 'en';
+  const amtTxt = (typeof fmt === 'function') ? fmt(Math.abs(Number(t.amount)||0)) : String(t.amount||0);
+  const curTxt = String(t.currency || 'EGP').toUpperCase();
+  const accName = (typeof resolveAccountDisplayLabel === 'function') ? resolveAccountDisplayLabel(t, isEn) : '';
+  let targetName = '';
+  if(t.linkedCardOpId){
+    const op = (state.cardOps||[]).find(o=>String(o.id)===String(t.linkedCardOpId));
+    const card = op ? (state.cards||[]).find(c=>String(c.id)===String(op.cardId)) : null;
+    targetName = (card && card.name) || String(t.title||'').trim();
+  } else if(t.linkedCommitmentPaymentId){
+    const pay = (state.commitmentPayments||[]).find(x=>String(x.id)===String(t.linkedCommitmentPaymentId));
+    const com = pay ? (state.commitments||[]).find(c=>String(c.id)===String(pay.commitmentId)) : null;
+    targetName = (com && com.title) || String(t.title||'').trim();
+  } else {
+    targetName = String(t.title||'').trim();
+  }
+  const row = (lbl, val) => `<div class="c-row"><label>${esc(lbl)}</label><b dir="ltr" style="font-weight:400">${esc(val)}</b></div>`;
+  const body = `
+    <div class="c-list">
+      ${row(isEn?'Amount':'المبلغ', amtTxt + ' ' + curTxt)}
+      ${accName ? row(isEn?'From account':'من حساب', accName) : ''}
+      ${targetName ? row(isEn?'Card / commitment':'البطاقة / الالتزام', targetName) : ''}
+      ${t.date ? row(isEn?'Date':'التاريخ', String(t.date) + (t.time?' '+String(t.time):'')) : ''}
+    </div>
+    <p class="hint" style="font-size:.76rem;margin:10px 2px 12px">
+      ${importedOnly
+        ? (isEn
+            ? 'This card payment came from the Money Manager import. It is not tied to any schedule, so it is shown as a transfer from the account to the card.'
+            : 'دي حركة سداد جاية من استيراد Money Manager. مفيش جدول مربوط بيها، فهي بتتعرض كتحويل من الحساب إلى البطاقة.')
+        : (isEn
+            ? 'This is an installment payment tied to the card or commitment schedule. The amount and date are locked here so the balance stays in sync with the schedule.'
+            : 'دي حركة سداد مرتبطة بجدول الأقساط. المبلغ والتاريخ مقفولين من هنا عشان رصيد البطاقة أو الالتزام يفضل مظبوط مع الجدول.')}
+    </p>
+    <div class="actions" style="margin-top:2px">
+      ${importedOnly ? '' : `<button type="button" style="background:var(--red);color:#fff;border:0" onclick="askDeleteLinkedPayment('${esc(t.id)}')">${isEn?'Cancel and delete this payment':'إلغاء السداد وحذفه'}</button>`}
+      <button type="button" class="secondary" onclick="closeAppDialog()">${isEn?'Close':'إغلاق'}</button>
+    </div>`;
+  showAppCustomForm(isEn?'Installment payment':'حركة سداد مرتبطة بجدول', body, null, true);
+}
+
+function askDeleteLinkedPayment(txId){
+  const isEn = (state.prefs && state.prefs.lang) === 'en';
+  closeAppDialog();
+  setTimeout(()=>{
+    showAppConfirm(
+      isEn?'Cancel this payment?':'إلغاء السداد وحذفه؟',
+      isEn
+        ? 'The payment entry will be cancelled and deleted, and the card or commitment balance will be restored automatically.'
+        : 'حركة السداد هتتلغي وتتحذف، ورصيد البطاقة أو الالتزام هيرجع تلقائياً.',
+      () => { cancelAndDeleteLinkedPaymentTx(txId); },
+      true
+    );
+  }, 80);
+}
+
 function openEditQuickTx(id){
   const t = state.transactions.find(x=>String(x.id)===String(id));
   if(!t) return;
-  if(t.linkedCardOpId||t.linkedCommitmentPaymentId||t.linkedCardPaymentRecordId||t.source==='card-payment'||t.source==='commitment-payment'){
-    const amtTxt = (typeof fmt === 'function') ? fmt(Math.abs(Number(t.amount)||0)) : String(t.amount||0);
-    const curTxt = String(t.currency || 'EGP').toUpperCase();
-    showAppConfirm(
-      'حركة سداد مرتبطة بجدول',
-      `لا يمكن تعديل مبلغ السداد مباشرة (${amtTxt} ${curTxt}) حتى لا يختلف عن رصيد البطاقة أو الالتزام.\n\nهل تريد إلغاء وحذف حركة السداد الآن (وسيتم إرجاع الرصيد تلقائياً)؟`,
-      () => {
-        cancelAndDeleteLinkedPaymentTx(t.id);
-      },
-      true
-    );
+  const _hasPayRecord = !!t.linkedCardPaymentRecordId && (state.cardPayments||[]).some(p=>String(p.id)===String(t.linkedCardPaymentRecordId));
+  if(t.linkedCardOpId||t.linkedCommitmentPaymentId||_hasPayRecord||t.source==='commitment-payment'){
+    showLinkedPaymentInfo(t);
+    return;
+  }
+  if(String(t.type||'')==='credit_payment' || String(t.source||'')==='card-payment'){
+    showLinkedPaymentInfo(t, true);
     return;
   }
   const isCardTx = isCardPurchaseTx(t);
@@ -510,7 +563,11 @@ function setQuickTxType(t){
   document.getElementById('qmToAccRow').style.display = isTrn ? 'flex' : 'none';
   document.getElementById('qmSwapAccRow').style.display = isTrn ? 'flex' : 'none';
   document.getElementById('qmCatRow').style.display = isTrn ? 'none' : 'grid';
-  document.getElementById('qmAccLabelTitle').textContent = isTrn ? 'من حساب' : 'الحساب';
+  const _mzForm = document.documentElement.dataset.theme === 'mizan';
+  const _enForm = (state.prefs && state.prefs.lang) === 'en';
+  document.getElementById('qmAccLabelTitle').textContent = isTrn ? (_mzForm ? (_enForm?'From':'من') : 'من حساب') : 'الحساب';
+  const _toLbl = document.querySelector('#qmToAccRow label');
+  if(_toLbl) _toLbl.textContent = _mzForm ? (_enForm?'To':'إلى') : 'إلى حساب';
 
   const feeInp = document.getElementById('qmFee');
   if(feeInp) feeInp.style.display = isTrn ? 'block' : 'none';

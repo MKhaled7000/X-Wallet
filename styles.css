@@ -7208,3 +7208,13 @@ html[data-theme="mizan"] body #qmDateTrigger>#qmDateWd{display:inline!important;
 html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline{position:relative;display:inline-block!important;width:auto!important;min-width:0!important;margin-inline-start:6px}
 html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline>#qmTimeDisplayM{display:inline;font-size:clamp(10.5px,2.95vw,12.2px);font-weight:400;color:var(--text)!important}
 html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline>#qmTimeM{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}
+
+/* Mizan: transfers (incl. card payments) show a plain white amount; card purchases use the same red as any expense */
+html[data-theme="mizan"] body #trans .tx-amt-col.xw-amt-plain{color:var(--text)!important}
+html[data-theme="mizan"] body #trans .tx-row-xfer .tx-cat-col{width:52px!important;min-width:52px!important;max-width:52px!important;flex:0 0 52px!important}
+html[data-theme="mizan"] body #trans .tx-acc-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* Mizan form: identical row heights across Expense and Transfer, To-Account aligned with every other value, recur icon pushed to the right */
+html[data-theme="mizan"] body #quickModal .qm-form-scroll :is(#qmAccRow,#qmToAccRow){padding-top:7px!important;padding-bottom:7px!important;min-height:47px!important;height:47px!important}
+html[data-theme="mizan"] body #quickModal #qmToAccRow .picker-trigger{width:auto!important;max-width:none!important;flex:1 1 auto!important;min-width:0!important}
+html[data-theme="mizan"] body #quickModal #qmDateRow #qmRecurWrap{margin-left:auto!important}

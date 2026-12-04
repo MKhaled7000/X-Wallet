@@ -602,7 +602,10 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
 
     const rowsHtml = items.map(it=>{
       const accName = resolveAccountDisplayLabel(it, isEn);
-      let amtClass = it.type==='income' ? 'blue' : (it.type==='transfer' ? 'mint' : (isCardPurchaseTx(it) ? 'orange' : 'red'));
+      const _isMz = document.documentElement.dataset.theme === 'mizan';
+      const isCardPayRow = String(it.source||'') === 'card-payment' || String(it.type||'') === 'credit_payment';
+      let amtClass = it.type==='income' ? 'blue' : (it.type==='transfer' ? 'mint' : ((isCardPurchaseTx(it) && !_isMz) ? 'orange' : 'red'));
+      if(_isMz && (it.type==='transfer' || isCardPayRow)) amtClass += ' xw-amt-plain';
       let amtPrefix = it.type==='income' ? '+' : (it.type==='transfer' ? '⇄ ' : '−');
 
       let rawTitle = String(it.title || it.note || '').trim();
@@ -648,17 +651,25 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const itemCurrency=String(it.currency||state.accounts.find(a=>String(a.id)===String(it.accountId))?.currency||'EGP').toUpperCase();
 
       // 2.2 Direct tap on row opens openEditAnyItem directly!
+      let catLabel = it.category || 'أخرى';
+      let accHtml = `${memoLine ? `<span>${esc(memoLine)}</span>` : ''}<small>${esc(accName)}</small>`;
+      if(isCardPayRow){
+        catLabel = isEn ? 'Transfer' : 'تحويل';
+        const _op = (state.cardOps||[]).find(o=>String(o.id)===String(it.linkedCardOpId));
+        const _card = _op ? (state.cards||[]).find(c=>String(c.id)===String(_op.cardId)) : null;
+        const _toName = (_card && _card.name) || String(it.title||'').trim() || (isEn?'Card':'بطاقة');
+        accHtml = `<span class="tx-acc-line" dir="ltr">${esc(accName)} → ${esc(_toName)}</span>`;
+      }
       return `
         <div class="tx-wrap" onclick="openEditAnyItem('${esc(it.id)}','${itemKind}')">
-          <div class="tx-row">
+          <div class="tx-row${isCardPayRow?' tx-row-xfer':''}">
             <div class="tx-cat-col">
-              <b>${esc(it.category||'أخرى')}</b>
+              <b>${esc(catLabel)}</b>
               ${it.subCategory ? `<small>${esc(it.subCategory)}</small>` : ''}
             </div>
             <div class="tx-acc-col">
               ${instBadge ? `<span class="tx-inst-badge" dir="ltr">${esc(instBadge)}</span>` : ''}
-              ${memoLine ? `<span>${esc(memoLine)}</span>` : ''}
-              <small>${esc(accName)}</small>
+              ${accHtml}
             </div>
             <div class="tx-amt-col ${amtClass}">${maskable(amtPrefix + fmt(Math.abs(Number(it.amount)||0)))}${(document.documentElement.dataset.theme==='mizan'&&itemCurrency==='EGP')?'':' '+esc(itemCurrency)}</div>
           </div>
