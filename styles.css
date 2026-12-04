@@ -7043,3 +7043,20 @@ html body .mm-stats-card .mm-stat-box b{line-height:1.3!important}
 /* V15.3.56: page-title frame hugs the title (small natural padding) */
 html body #mainUnifiedHeader #topActiveTabTitle{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:0 11px!important}
 html body #mainUnifiedHeader #topActiveTabTitle{font-size:1rem!important}
+
+/* V15.3.57: single glass + button (tap = new transaction, long-press = shortcuts) */
+html body .fab,html body .fab-speed-toggle,html body .fab-home,html body .fab-filter,html body .fab-search{
+  background:color-mix(in srgb,var(--panel) 52%,transparent)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:0 4px 14px rgba(0,0,0,.14)!important}
+html body .fab-speed-wrap.open .fab-speed-toggle{background:var(--mint)!important;color:#06221f!important}
+html body .fab-speed-wrap.on-fab .fab-speed-toggle{display:none!important}
+html body .fab-speed-wrap.on-fab{bottom:140px}
+html body .fab{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}
+html body .fab.fab-pressing{transform:scale(.9)}
+html body .fab-speed-item{background:color-mix(in srgb,var(--panel) 70%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes fabNudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+html body .fab.fab-nudge{animation:fabNudge .55s ease 1}
+.fab-hint{position:fixed;right:18px;bottom:140px;z-index:14;background:var(--panel2);border:1px solid var(--mint);color:var(--text);border-radius:12px;padding:7px 11px;font-size:.74rem;box-shadow:0 6px 16px rgba(0,0,0,.18);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;max-width:200px;line-height:1.5}
+.fab-hint.show{opacity:1;transform:none}
+@media(min-width:560px){.fab-hint{right:calc(50% - 245px)}}
