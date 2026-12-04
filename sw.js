@@ -4,8 +4,8 @@ const UPDATE_MARKER = new URL('__xwallet_sw_update_marker__', self.registration.
 const ASSETS = [
   './',
   './index.html',
-  './fonts/NotoSansArabic-300-arabic.woff2',
-  './fonts/NotoSansArabic-300-latin.woff2',
+  './fonts/IBMPlexSansArabic-300-arabic.woff2',
+  './fonts/IBMPlexSansArabic-300-latin.woff2',
   './styles.css?v=15.3.70',
   './plan-styles.css?v=15.3.70',
   './core.js?v=15.3.70',
