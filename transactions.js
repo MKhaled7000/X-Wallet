@@ -640,9 +640,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
           <div class="tx-row">
             <div class="tx-cat-col">
               <b>${esc(it.category||'أخرى')}</b>
-            </div>
-            <div class="tx-sub-col">
-              ${it.subCategory ? `<b>${esc(it.subCategory)}</b>` : ''}
+              ${it.subCategory ? `<small>${esc(it.subCategory)}</small>` : ''}
             </div>
             <div class="tx-acc-col">
               ${instBadge ? `<span class="tx-inst-badge" dir="ltr">${esc(instBadge)}</span>` : ''}
