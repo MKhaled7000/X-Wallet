@@ -7135,3 +7135,28 @@ html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.u
 @media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}
 html[data-theme="mizan"] body #mainUnifiedHeader:has(#hdrTransControls:not([style*="none"])) #hdrTransControls{direction:ltr!important}
 html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{order:5!important;margin-left:auto!important}
+
+/* PREVIEW (mizan only): light-gray band between days */
+html[data-theme="mizan"][data-mode="light"] body #trans{--xw-band:#efecea}
+html[data-theme="mizan"][data-mode="dark"] body #trans{--xw-band:#26262a}
+html[data-theme="mizan"] body #trans .day-group{border-bottom:0!important;overflow:visible!important}
+html[data-theme="mizan"] body #trans .day-group::after{content:"";display:block;height:10px;margin:0 -18px;background:var(--xw-band)}
+html[data-theme="mizan"] body #trans .day-group:last-child::after{display:none}
+
+/* PREVIEW (mizan only): Money Manager dark palette, calmer light text, 6px band */
+html[data-theme="mizan"][data-mode="dark"]{--bg:#27282d;--panel:#27282d;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#7a7b7f;--text:#f4f5f7;--text-sub:#a4a5aa;--nav-bg:#1f2022f5;--blue:#83addf;--red:#de8d8c}
+html[data-theme="mizan"][data-mode="dark"] body #trans{--xw-band:#1f2022}
+html[data-theme="mizan"][data-mode="light"]{--text:#3d3633;--text-sub:#5c524e;--muted:#8a807b}
+html[data-theme="mizan"] body #trans .day-group::after{height:6px!important}
+
+/* Mizan: row text positions close to Money Manager (cat 4% from edge, account ~25%, amount 4% from other edge) */
+html[data-theme="mizan"] body #trans .day-group{margin-inline:-18px!important;padding-inline:16px!important}
+html[data-theme="mizan"] body #trans .day-group::after{margin:0 -16px!important}
+html[data-theme="mizan"] body #trans .day-group :is(.day-head,.tx-row){padding-inline:0!important}
+html[data-theme="mizan"] body #trans .tx-row{gap:0!important}
+html[data-theme="mizan"] body #trans .tx-cat-col{width:82px!important;min-width:82px!important;max-width:82px!important;flex:0 0 82px!important;padding-inline:0!important}
+html[data-theme="mizan"] body #trans .tx-acc-col{padding-inline:0!important}
+html[data-theme="mizan"] body #trans .tx-amt-col{padding-inline:0!important}
+html[data-theme="mizan"] body #trans .tx-cat-col{width:78px!important;min-width:78px!important;max-width:78px!important;flex:0 0 78px!important}
+html[data-theme="mizan"] body #trans .tx-acc-col{padding-left:4px!important}
+html[data-theme="mizan"] body #trans .tx-cat-col small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
