@@ -7164,3 +7164,4 @@ html[data-theme="mizan"] body #trans .tx-cat-col small{display:block;overflow:hi
 /* PREVIEW: Mizan strip sizes measured from Money Manager (label ~12px, numbers ~13.6px) */
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:12px!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:13.6px!important}
+html[data-theme="mizan"] body #trans .day-totals span{font-size:13.6px!important}
