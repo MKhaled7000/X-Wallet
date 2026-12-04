@@ -647,7 +647,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
               ${memoLine ? `<span>${esc(memoLine)}</span>` : ''}
               <small>${esc(accName)}</small>
             </div>
-            <div class="tx-amt-col ${amtClass}">${maskable(amtPrefix + fmt(Math.abs(Number(it.amount)||0)))} ${esc(itemCurrency)}</div>
+            <div class="tx-amt-col ${amtClass}">${maskable(amtPrefix + fmt(Math.abs(Number(it.amount)||0)))}${(document.documentElement.dataset.theme==='mizan'&&itemCurrency==='EGP')?'':' '+esc(itemCurrency)}</div>
           </div>
         </div>
       `;
@@ -660,8 +660,8 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
             <span dir="ltr" style="font-size:.8rem;color:var(--text)">${formattedDayHeader}</span>
           </div>
           <div class="day-totals">
-            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))} EGP</span>
-            <span class="red">${maskable(fmt(dayExp))} EGP</span>
+            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))}${document.documentElement.dataset.theme==='mizan'?'':' EGP'}</span>
+            <span class="red">${maskable(fmt(dayExp))}${document.documentElement.dataset.theme==='mizan'?'':' EGP'}</span>
           </div>
         </div>
         ${rowsHtml}

@@ -7121,3 +7121,17 @@ html body .ym-stepper .step-label,html body .ym-stepper.utb-stepper .step-label,
 
 /* month frame wider on small screens */
 @media (max-width:380px){html body #mainUnifiedHeader .ym-stepper.utb-stepper{width:128px!important;min-width:128px!important;max-width:128px!important}}
+
+/* PREVIEW (mizan only): simplified record */
+html[data-theme="mizan"] body #mainUnifiedHeader:has(#hdrTransControls:not([style*="none"])) .utb-left{display:none!important}
+html[data-theme="mizan"] body #mainUnifiedHeader:has(#hdrTransControls:not([style*="none"])) #hdrTransControls{flex:1 1 auto!important;width:100%!important;display:flex!important;align-items:center;gap:8px}
+html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;order:-1}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-bottom:0!important;border-bottom:1px solid var(--line)!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group .day-head,html[data-theme="mizan"] body :is(#trans,#analytics) .day-group .tx-row{background:transparent!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group .day-head{border-bottom:0!important}
+html[data-theme="mizan"][data-separators-vertical] body :is(#trans,#analytics) :is(.tx-cat-col,.tx-acc-col,.tx-amt-col){border-left:0!important;border-right:0!important;border-inline:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) :is(.tx-cat-col,.tx-acc-col,.tx-amt-col){border-left:0!important;border-right:0!important;border-inline:0!important}
+html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{flex:0 0 184px!important;width:184px!important;min-width:184px!important;max-width:184px!important}
+@media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}
+html[data-theme="mizan"] body #mainUnifiedHeader:has(#hdrTransControls:not([style*="none"])) #hdrTransControls{direction:ltr!important}
+html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{order:5!important;margin-left:auto!important}
