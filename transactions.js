@@ -496,6 +496,19 @@ function selectMonthFromMonthlyTab(yr, mn){
   renderAll();
 }
 
+/* newest first by full date and time. Records without a time go to the end of their day (no time is invented). */
+function txTimeKey(it){
+  const t = String((it && it.time) || '');
+  if(!/^\d{2}:\d{2}/.test(t)) return '';
+  return t.length >= 8 ? t.slice(0,8) : t.slice(0,5) + ':00';
+}
+function compareTxNewestFirst(a, b){
+  const dc = String(b.date||'').localeCompare(String(a.date||''));
+  if(dc !== 0) return dc;
+  const tc = txTimeKey(b).localeCompare(txTimeKey(a));
+  if(tc !== 0) return tc;
+  return (b._order || 0) - (a._order || 0);
+}
 function getItemTimestampOrder(it, idx){
   if(it.createdAt) return Number(it.createdAt)||0;
   const m = String(it.id||'').match(/(\d{10,15})/);
@@ -829,11 +842,7 @@ function renderTransactionsScreen(){
       if(!exactNumMatch && !hay.includes(q)) return false;
     }
     return true;
-  }).sort((a,b)=>{
-    const dc = String(b.date||'').localeCompare(String(a.date||''));
-    if(dc !== 0) return dc;
-    return (b._order || 0) - (a._order || 0);
-  });
+  }).sort(compareTxNewestFirst);
 
   // Update summary boxes dynamically when search/filter is active
   if(q || accFilter || hasAdv){

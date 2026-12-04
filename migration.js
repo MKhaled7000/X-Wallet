@@ -2,6 +2,19 @@
 
 /* ---- Original app.js lines 2200-2566 ---- */
 let mmPending = null;
+/* Money Manager time of day (HH:MM:SS, local). Reads the wdate string first, then the ZDATE epoch when it falls on the same day. Empty when neither carries a time. */
+function mmbakTimeOf(wdate,zdate,ds){
+  const p2=n=>String(n).padStart(2,'0');
+  const m=String(wdate||'').match(/^\d{4}-\d{2}-\d{2}[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  const fromW=m?`${m[1]}:${m[2]}:${m[3]||'00'}`:'';
+  if(fromW&&fromW!=='00:00:00')return fromW;
+  const raw=Number(zdate);
+  if(Number.isFinite(raw)&&raw>100000000000){
+    const d=new Date(raw);
+    if(localDateISO(d)===ds){const e=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;if(e!=='00:00:00')return e;}
+  }
+  return fromW;
+}
 function mmDefaultType(name, currency, isCardGroup){
   if(isCardGroup) return 'card';
   if(/credit|valu|value|contact|sympl|souhoola|بطاق|فيزا|ماستر/i.test(String(name||''))) return 'card';
@@ -412,6 +425,7 @@ async function commitMmbakDirect(){
         const raw=Number(date);ds=Number.isFinite(raw)&&raw>100000000000?localDateISO(new Date(raw)):String(date).slice(0,10);
       }
       if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)||ds<from||ds>dateTo)continue;
+      const mmTm=mmbakTimeOf(wdate,date,ds);
       const t=String(kind)==='1'?'expense':String(kind)==='0'?'income':(String(kind)==='3'||String(kind)==='4')?'transfer':(String(kind)==='7'||String(kind)==='8')?'adjust':null;
       if(!t)continue;
       const transferKey=t==='transfer'?String(txUidTrans||uid):'';
@@ -446,21 +460,23 @@ async function commitMmbakDirect(){
       const id='mm-'+(fingerprint?fingerprint.slice(0,12)+'-':'')+sourceUid;
       if(seen.has(id)){
         duplicateCount++;
+        /* only fills a missing time; nothing else on the existing record is touched */
+        if(mmTm){const ex=existingTxById.get(id)||state.ledger.find(x=>String(x.id)===id);if(ex&&!ex.time)ex.time=mmTm;}
         // Re-import never overwrites user edits to an already imported transaction.
         continue;
       }
       seen.add(id);
       if(isFromCard && t==='expense'){
         const cObj = cardMap.get(asset);
-        txs.push({id,type:'card_purchase',title:usableMemo||('شراء بالبطاقة - '+mainCat),description:descParts.join('\n'),category:mainCat,subCategory:subCat,amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,accountId:null,accountLabel:cObj.name,source:'card-purchase:mm-'+String(uid),importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
+        txs.push({id,type:'card_purchase',title:usableMemo||('شراء بالبطاقة - '+mainCat),description:descParts.join('\n'),category:mainCat,subCategory:subCat,amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,time:mmTm,accountId:null,accountLabel:cObj.name,source:'card-purchase:mm-'+String(uid),importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
       } else if(t==='transfer' && isToCard && map.has(asset)){
         const cObj = cardMap.get(to);
-        txs.push({id,type:'credit_payment',title:usableMemo||('سداد بطاقة ('+cObj.name+')'),description:descParts.join('\n'),category:'سداد بطاقة',subCategory:'',amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,accountId:map.get(asset),accountLabel:cObj.name,source:'card-payment',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
+        txs.push({id,type:'credit_payment',title:usableMemo||('سداد بطاقة ('+cObj.name+')'),description:descParts.join('\n'),category:'سداد بطاقة',subCategory:'',amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,time:mmTm,accountId:map.get(asset),accountLabel:cObj.name,source:'card-payment',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
       } else if(!isFromCard && t==='adjust'){
         const signedDelta = String(kind)==='7' ? n : -n;
-        state.ledger.push({id,type:'adjust',from:map.get(asset),delta:signedDelta,amount:n,date:ds,note:usableMemo||'تسوية رصيد',description:descParts.join('\n'),currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined});
+        state.ledger.push({id,type:'adjust',from:map.get(asset),delta:signedDelta,amount:n,date:ds,time:mmTm,note:usableMemo||'تسوية رصيد',description:descParts.join('\n'),currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined});
       } else if(!isFromCard){
-        txs.push({id,type:t,title:usableMemo,description:descParts.join('\n'),category:mainCat,subCategory:subCat,amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,accountId:map.get(asset),toAccountId:t==='transfer'?map.get(to):null,importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
+        txs.push({id,type:t,title:usableMemo,description:descParts.join('\n'),category:mainCat,subCategory:subCat,amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,time:mmTm,accountId:map.get(asset),toAccountId:t==='transfer'?map.get(to):null,importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
       }
     }
     const targetBalancesByAccId = new Map();
@@ -468,7 +484,7 @@ async function commitMmbakDirect(){
     state.accounts.push(...newAccounts);
     if(newCards.length){ state.cards = state.cards || []; state.cards.push(...newCards); }
     state.transactions.push(...txs.filter(x=>x.type!=='transfer'));
-    state.ledger.push(...txs.filter(x=>x.type==='transfer').map(x=>({id:x.id,type:'transfer',from:x.accountId,to:x.toAccountId,amount:x.amount,fee:0,date:x.date,note:x.title,description:x.description||'',currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined})));
+    state.ledger.push(...txs.filter(x=>x.type==='transfer').map(x=>({id:x.id,type:'transfer',from:x.accountId,to:x.toAccountId,amount:x.amount,fee:0,date:x.date,time:x.time||'',note:x.title,description:x.description||'',currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined})));
     // Exact mathematical calibration so accountBalance(a) matches Money Manager to the exact piaster!
     for(const a of newAccounts){
       const targetBal = targetBalancesByAccId.get(String(a.id)) || 0;

@@ -404,11 +404,7 @@ function renderFullStatementModalContent(){
       return true;
     });
   }
-  combined.sort((a,b)=>{
-    const dc = String(b.date||'').localeCompare(String(a.date||''));
-    if(dc !== 0) return dc;
-    return (b._order||0) - (a._order||0);
-  });
+  combined.sort(compareTxNewestFirst);
 
   // Calculate Income, Expenses, and Net for the statement period (4.1)
   let stmtInc = 0, stmtExp = 0;

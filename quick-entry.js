@@ -133,10 +133,19 @@ function syncQmDateDisplay(){
 function openQmNativeDatePicker(){
   const inp = document.getElementById('qmDate');
   if(!inp) return;
-  try{
-    if(typeof inp.showPicker === 'function') inp.showPicker();
-    else inp.focus();
-  }catch(_){ inp.focus(); }
+  /* qmDate is a hidden input: the browser date picker can never open on it, so use the app calendar */
+  openAppDatePickerForInput(inp);
+}
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function syncQmTimeDisplay(){
+  const inp=document.getElementById('qmTime');
+  const disp=document.getElementById('qmTimeDisplay');
+  if(disp) disp.textContent=(inp&&/^\d{2}:\d{2}/.test(inp.value))?inp.value.slice(0,5):'--:--';
+}
+function setQmTime(v){
+  const inp=document.getElementById('qmTime');
+  if(inp) inp.value=/^\d{2}:\d{2}/.test(String(v||''))?String(v).slice(0,5):'';
+  syncQmTimeDisplay();
 }
 
 document.getElementById('qmDesc')?.addEventListener('input', autoResizeQmDesc);
@@ -333,6 +342,7 @@ function openQuickAddModal(defaultType){
   qmState.calcExpr = '';
   setv('qmDate', today());
   syncQmDateDisplay();
+  setQmTime(nowHM());
   setv('qmAmount', '');
   setv('qmFee', '');
   setv('qmNote', '');
@@ -391,6 +401,7 @@ function openEditQuickTx(id){
   qmState.calcExpr = String(t.amount || '');
   setv('qmDate', t.date || today());
   syncQmDateDisplay();
+  setQmTime(t.time || '');
   setv('qmAmount', t.amount || '');
   setv('qmFee', '');
   setv('qmNote', String(t.title||'').replace(/^شراء بالبطاقة\s*-\s*/,''));
@@ -410,6 +421,7 @@ function findLinkedTransferFeeTransaction(ledger){
   return (state.transactions||[]).find(t=>String(t.id)===String(ledger.feeTransactionId||'')||String(t.linkedTransferLedgerId||'')===String(ledger.id))||null;
 }
 function saveLinkedTransferFeeTransaction(ledger,amount,date,accountId,currency,note,createdAt=Date.now()){
+  const _feeTime=ledger&&ledger.time||'';
   if(!ledger)return null;
   const value=Math.max(0,Number(amount)||0);
   let tx=findLinkedTransferFeeTransaction(ledger);
@@ -425,7 +437,7 @@ function saveLinkedTransferFeeTransaction(ledger,amount,date,accountId,currency,
   if(!tx)tx={id:uid('tx-fee')};
   Object.assign(tx,{
     type:'expense',category:'رسوم',subCategory:'رسوم تحويل',
-    title:note?('رسوم تحويل - '+note):'رسوم تحويل',description:'',amount:value,date,
+    title:note?('رسوم تحويل - '+note):'رسوم تحويل',description:'',amount:value,date,time:_feeTime,
     accountId,source:'transfer-fee',linkedTransferLedgerId:String(ledger.id),
     ...quickCurrencySnapshot(value,currency,date),createdAt:isNew?createdAt:(tx.createdAt||createdAt)
   });
@@ -452,6 +464,7 @@ function openEditLedgerModal(l){
   qmState.calcExpr = String(l.amount || '');
   setv('qmDate', l.date || today());
   syncQmDateDisplay();
+  setQmTime(l.time || '');
   setv('qmAmount', l.amount || '');
   const existingFee=findLinkedTransferFeeTransaction(l);
   setv('qmFee', existingFee&&!existingFee.deletedAt?existingFee.amount:(l.fee||''));
@@ -749,6 +762,7 @@ function saveQuickModal(){
   const amount = num('qmAmount');
   const fee = num('qmFee');
   const date = val('qmDate') || today();
+  const qmTimeVal = (/^\d{2}:\d{2}/.test(val('qmTime')||'') ? val('qmTime').slice(0,5) : '');
   const note = val('qmNote').trim();
   const description = val('qmDesc').trim();
   const nowTs = Date.now();
@@ -786,6 +800,7 @@ function saveQuickModal(){
         l.note = note;
         l.description = description;
         l.date = date;
+        l.time = qmTimeVal;
       }
       saveLinkedTransferFeeTransaction(l,cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
       persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تعديل التحويل ✓');
@@ -810,6 +825,7 @@ function saveQuickModal(){
       note: note,
       description,
       date,
+      time: qmTimeVal,
       createdAt: nowTs
     };
     state.ledger.push(newLedger);
@@ -839,6 +855,7 @@ function saveQuickModal(){
         t.title = 'شراء بالبطاقة - ' + title;
         t.amount = amount;
         t.date = date;
+        t.time = qmTimeVal;
         Object.assign(t,currencySnapshot);
         if(op){
           op.title = title;
@@ -865,6 +882,7 @@ function saveQuickModal(){
         t.title = note;
         t.amount = amount;
         t.date = date;
+        t.time = qmTimeVal;
         t.accountId = qmState.accountId || null;
         Object.assign(t,currencySnapshot);
       }
@@ -905,6 +923,7 @@ function saveQuickModal(){
           subCategory: qmState.subCategory || '',
           amount: instAmt,
           date: scDate,
+          time: qmTimeVal,
           ...currencySnapshot,
           accountId: null,
           accountLabel: card.name,
@@ -915,7 +934,7 @@ function saveQuickModal(){
         });
       });
     } else {
-      const cardTx = {id:'card-purchase-'+op.id, type:'card_purchase', title:'شراء بالبطاقة - '+title, description, category:qmState.category||'مشتريات بطاقة', subCategory:qmState.subCategory||'', amount, date, ...currencySnapshot, accountId:null, accountLabel:card.name, source:'card-purchase:'+op.id, recurringMonthly:!!qmState.recurringMonthly, repeatIndex:(qmState.recurringMonthly && _rTotC > 1)?1:undefined, repeatTotal:(qmState.recurringMonthly && _rTotC > 1)?_rTotC:undefined, createdAt:nowTs};
+      const cardTx = {id:'card-purchase-'+op.id, type:'card_purchase', title:'شراء بالبطاقة - '+title, description, category:qmState.category||'مشتريات بطاقة', subCategory:qmState.subCategory||'', amount, date, time:qmTimeVal, ...currencySnapshot, accountId:null, accountLabel:card.name, source:'card-purchase:'+op.id, recurringMonthly:!!qmState.recurringMonthly, repeatIndex:(qmState.recurringMonthly && _rTotC > 1)?1:undefined, repeatTotal:(qmState.recurringMonthly && _rTotC > 1)?_rTotC:undefined, createdAt:nowTs};
       state.transactions.push(cardTx);
       if(qmState.recurringMonthly) upsertRecurringMonthlyCommitment(cardTx);
     }
@@ -939,6 +958,7 @@ function saveQuickModal(){
       description,
       amount,
       date: txDate,
+      time: qmTimeVal,
       ...currencySnapshot,
       accountId: qmState.accountId || null,
       recurringMonthly: !!qmState.recurringMonthly,

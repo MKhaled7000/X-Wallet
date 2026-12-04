@@ -1,6 +1,7 @@
 /* English translations for UI text. Arabic runs found in strings, labels, toasts and dialogs map to English here.
    Used by xwTr() in settings.js when the app language is English. */
 const XW_EN_RUNS = {
+"الوقت":"Time",
 "لا يوجد سعر صرف تاريخي صالح للعملة": "No valid historical exchange rate for currency",
 "بتاريخ": "on",
 "تعذر توحيد العملة": "Could not unify currency",

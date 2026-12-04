@@ -382,11 +382,7 @@ function renderCategoryDrillDownContent(){
   const allMainCatTxs = list
     .filter(t => (String(t.category||'أخرى').trim() || 'أخرى') === catName)
     .map((x, idx)=>({...x, _kind:'tx', _order: getItemTimestampOrder(x, idx)}))
-    .sort((a,b)=>{
-      const dc = String(b.date||'').localeCompare(String(a.date||''));
-      if(dc !== 0) return dc;
-      return (b._order||0) - (a._order||0);
-    });
+    .sort(compareTxNewestFirst);
   const totalCatAmt = round2(allMainCatTxs.reduce((s,t)=>s+analyticsBaseAmount(t), 0));
 
   // 1) Subcategory Breakdown Table (Clickable rows to filter Chart & Daily Report! 3.2)
