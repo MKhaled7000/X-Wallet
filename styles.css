@@ -7007,3 +7007,6 @@ html[data-theme="sadeem"][data-mode="dark"]{--bg:#0e101f;--bg-grad:none;--panel:
 /* V15.3.51: hide the visible scrollbar inside fullpage sheets (keeps scrolling) */
 #quickModal .qm-scroll-area,#quickModal .qm-form-scroll,.modal.fullpage-modal .sheet.fullpage-sheet{scrollbar-width:none;-ms-overflow-style:none}
 #quickModal .qm-scroll-area::-webkit-scrollbar,#quickModal .qm-form-scroll::-webkit-scrollbar,.modal.fullpage-modal .sheet.fullpage-sheet::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+
+/* V15.3.52: wallet account/card rows keep the same row gap as every other list (the reorder wrapper swallowed it) */
+html body #wallet :is(#accountsNativeReorder,#cardsNativeReorder){display:flex;flex-direction:column;gap:var(--gap-row)}
