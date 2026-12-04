@@ -7117,7 +7117,7 @@ html body .mm-stats-card .mm-stat-box small,html body .mm-stats-card .mm-stat-bo
 html body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box :is(small,b),
 html body #trans .mm-stat-box small,html body #trans .mm-stat-box b,html body .mm-stats-card.compact-stats-strip .mm-stat-box :is(small,b){
   font-family:'Cairo','Noto Sans Arabic',var(--app-font,system-ui),sans-serif!important;font-size:.8rem!important;font-weight:400!important}
-html body .ym-stepper .step-label,html body .ym-stepper.utb-stepper .step-label,html body #mainUnifiedHeader .utb-stepper .step-label,html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html body #statementFullModal .utb-stepper .step-label{font-size:14.4px!important}
+html body .ym-stepper .step-label,html body .ym-stepper.utb-stepper .step-label,html body #mainUnifiedHeader .utb-stepper .step-label,html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html body #statementFullModal .utb-stepper .step-label{font-size:13px!important}
 
 /* month frame wider on small screens */
 @media (max-width:380px){html body #mainUnifiedHeader .ym-stepper.utb-stepper{width:128px!important;min-width:128px!important;max-width:128px!important}}
