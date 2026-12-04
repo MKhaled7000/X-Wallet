@@ -72,9 +72,10 @@ const IDENTITIES = {
   atlas:   {accent:'orange', legacy:'navy'},
   mizan:   {accent:'coral',  legacy:'mm'},
   shabaka: {accent:'teal',   legacy:'shabaka'},
-  daftar:  {accent:'blue',   legacy:'daftar'}
+  daftar:  {accent:'blue',   legacy:'daftar'},
+  sadeem:  {accent:'violet', legacy:'navy'}
 };
-const IDENTITY_KEYS = ['calm','atlas','mizan','shabaka','daftar'];
+const IDENTITY_KEYS = ['calm','atlas','mizan','shabaka','daftar','sadeem'];
 const ACCENTS = {
   green: {mint:'#0f7a5f',mint2:'#0b5c47',h1:'#0f7a5f',h2:'#0b5c47',h3:'#0a4a3a'},
   blue:  {mint:'#569aff',mint2:'#2d68c4',h1:'#2563eb',h2:'#1e40af',h3:'#1e3a8a'},
@@ -83,7 +84,8 @@ const ACCENTS = {
   teal:  {mint:'#14b8a6',mint2:'#0f766e',h1:'#0d9488',h2:'#115e59',h3:'#134e4a'},
   gold:  {mint:'#f5b041',mint2:'#b9770e',h1:'#b7791f',h2:'#744210',h3:'#5f370e'},
   orange:{mint:'#f06a12',mint2:'#c2540a',h1:'#f06a12',h2:'#b8480a',h3:'#7a3008'},
-  coral: {mint:'#f0503c',mint2:'#c93b29',h1:'#f0503c',h2:'#d6402d',h3:'#b0301f'}
+  coral: {mint:'#f0503c',mint2:'#c93b29',h1:'#f0503c',h2:'#d6402d',h3:'#b0301f'},
+  violet:{mint:'#6d4aff',mint2:'#5e3de2',h1:'#5e3de2',h2:'#4a2fc4',h3:'#3b239e'}
 };
 const LEGACY_IDENTITY = {cream:'calm',light:'calm',navy:'atlas',mm:'mizan',gold:'mizan',indigo:'mizan',metallic:'mizan',black:'mizan',dark:'mizan'};
 let _pendingIdentity = null, _pendingMode = null, _pendingAccentAuto = true;
