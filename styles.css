@@ -7141,7 +7141,7 @@ html[data-theme="mizan"] body #trans .day-group::after{content:"";display:block;
 html[data-theme="mizan"] body #trans .day-group:last-child::after{display:none}
 
 /* PREVIEW (mizan only): Money Manager dark palette, calmer light text, 6px band */
-html[data-theme="mizan"][data-mode="dark"]{--bg:#27282d;--panel:#27282d;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#7a7b7f;--text:#f4f5f7;--text-sub:#a4a5aa;--nav-bg:#1f2022f5;--blue:#83addf;--red:#ff6155}
+html[data-theme="mizan"][data-mode="dark"]{--bg:#27282d;--panel:#27282d;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#7a7b7f;--text:#f4f5f7;--text-sub:#a4a5aa;--nav-bg:#1f2022f5;--blue:#5aa2ff;--red:#ff6155}
 html[data-theme="mizan"][data-mode="dark"] body #trans{--xw-band:#1f2022}
 html[data-theme="mizan"][data-mode="light"]{--text:#3d3633;--text-sub:#5c524e;--muted:#8a807b}
 
@@ -7179,7 +7179,7 @@ html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:55px!importan
 /* 15.3.72 Mizan dark: clearer strip and headings (Money Manager) */
 html[data-theme="mizan"][data-mode="dark"] body #trans .mm-stat-box small{color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff!important}
-html[data-theme="mizan"][data-mode="dark"] body #trans #expenseHero{color:#ff6f62!important}
+html[data-theme="mizan"][data-mode="dark"] body #trans #expenseHero{color:#ff6155!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#btnQuickNight,#btnToggleTransSearchHdr){color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans .day-head-right span{color:#fff!important}
 /* 15.3.73 Mizan: strip columns at 1/6, 1/2, 5/6 of width (Money Manager) and label-number baseline gap 4.1vw */
@@ -7192,6 +7192,19 @@ html[data-theme="mizan"] body .nav svg :is([fill]:not([fill="none"])){fill:curre
 /* Mizan: header = month stepper left, night / search / filter right; Daily | Net tab strip */
 #btnHdrFilter,#xwTransTabs{display:none}
 html[data-theme="mizan"] body #btnHdrFilter{display:inline-flex}
-html[data-theme="mizan"] body #xwTransTabs{display:flex;box-sizing:border-box;height:40px;margin:0 -18px;border-bottom:.64px solid #333439;background:var(--surface)}
+html[data-theme="mizan"] body #xwTransTabs{display:none!important}
 html[data-theme="mizan"] body #xwTransTabs button{flex:1 1 50%;height:100%;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:400;cursor:pointer;box-sizing:border-box}
 html[data-theme="mizan"] body #xwTransTabs button.active{color:var(--text);border-bottom-color:var(--mint)}
+
+/* Mizan add form: one Date row reads "04-12-2026 (الجمعة) 15:38"; the separate time row is hidden */
+.qm-mz-only{display:none}
+html[data-theme="mizan"] body #qmTimeRow{display:none!important}
+html[data-theme="mizan"] body #qmDateTrigger{display:block!important;height:32px!important;line-height:32px;padding:0 6px!important;white-space:nowrap;overflow:hidden!important;text-align:right}
+html[data-theme="mizan"] body #qmDateRow .qm-date-inline-wrap{gap:4px!important}
+html[data-theme="mizan"] body #qmDateRow .qm-recur-btn{min-width:30px!important;padding:0 6px!important}
+html[data-theme="mizan"] body #qmDateTrigger .qm-mz-only{display:inline!important}
+html[data-theme="mizan"] body #qmDateTrigger>#qmDateDisplay{display:inline!important;width:auto!important;min-width:0!important;font-size:clamp(10.5px,2.95vw,12.2px)}
+html[data-theme="mizan"] body #qmDateTrigger>#qmDateWd{display:inline!important;width:auto!important;min-width:0!important;font-size:clamp(9.5px,2.6vw,11.2px);font-weight:400;color:var(--text-sub)!important}
+html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline{position:relative;display:inline-block!important;width:auto!important;min-width:0!important;margin-inline-start:6px}
+html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline>#qmTimeDisplayM{display:inline;font-size:clamp(10.5px,2.95vw,12.2px);font-weight:400;color:var(--text)!important}
+html[data-theme="mizan"] body #qmDateTrigger>#qmTimeInline>#qmTimeM{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}

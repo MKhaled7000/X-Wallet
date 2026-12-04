@@ -127,6 +127,11 @@ function syncQmDateDisplay(){
   const raw = val('qmDate') || today();
   const disp = document.getElementById('qmDateDisplay');
   if(disp) disp.textContent = formatDateDMY(raw);
+  const wd=document.getElementById('qmDateWd');
+  if(wd){
+    const dt=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(5,7)-1,+raw.slice(8,10)):null;
+    wd.textContent=dt?'('+['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()]+')':'';
+  }
   updateQuickTransferPreview();
 }
 
@@ -140,7 +145,15 @@ function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+
 function syncQmTimeDisplay(){
   const inp=document.getElementById('qmTime');
   const disp=document.getElementById('qmTimeDisplay');
-  if(disp) disp.textContent=(inp&&/^\d{2}:\d{2}/.test(inp.value))?inp.value.slice(0,5):'--:--';
+  const txt=(inp&&/^\d{2}:\d{2}/.test(inp.value))?inp.value.slice(0,5):'--:--';
+  if(disp) disp.textContent=txt;
+  const m=document.getElementById('qmTimeDisplayM'); if(m) m.textContent=txt;
+  const mi=document.getElementById('qmTimeM'); if(mi && inp && mi.value!==inp.value) mi.value=inp.value;
+}
+function onQmTimeInlineChange(){
+  const mi=document.getElementById('qmTimeM'), inp=document.getElementById('qmTime');
+  if(mi && inp) inp.value=mi.value;
+  syncQmTimeDisplay();
 }
 function setQmTime(v){
   const inp=document.getElementById('qmTime');
@@ -342,7 +355,7 @@ function openQuickAddModal(defaultType){
   qmState.calcExpr = '';
   setv('qmDate', today());
   syncQmDateDisplay();
-  setQmTime(nowHM());
+  setQmTime(nowHM());syncQmDateDisplay();
   setv('qmAmount', '');
   setv('qmFee', '');
   setv('qmNote', '');
