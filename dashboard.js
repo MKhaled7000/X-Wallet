@@ -240,20 +240,18 @@ function toggleMonthlySummaryView(){
 
 function updateFabVisibility(){
   const fab = document.querySelector('.fab');
-  const fabHome = document.getElementById('fabHomeBtn');
   const fabS = document.getElementById('fabSearchBtn');
   const fabF = document.getElementById('fabFilterBtn');
   const speedWrap = document.getElementById('fabSpeedWrap');
   const activePage = document.querySelector('.screen.active')?.id || 'trans';
   const isTransDaily = (activePage === 'trans' && (activeTransSubTab === 'daily' || activeTransSubTab === 'monthly'));
   const isTransCommitments = activePage === 'trans' && activeTransSubTab === 'commitments';
-  const showHome = !(activePage === 'trans' && activeTransSubTab === 'daily');
-  if(fabHome) fabHome.style.display = showHome ? 'grid' : 'none';
   const grouped = isFabSpeedDialEnabled();
 
   document.getElementById('btnToggleMonthlyTop')?.classList.toggle('active', activeTransSubTab === 'monthly');
 
   if(fab) fab.style.display = isTransDaily ? 'grid' : 'none';
+  if(!isTransDaily) document.querySelectorAll('.fab-hint').forEach(h=>h.remove());
   const isAnalysis=activePage==='analytics';
   const analysisShortcuts=getFabShortcutsList().some(id=>['chart','search'].includes(id));
   const showSpeed=grouped&&(isTransDaily||(isAnalysis&&analysisShortcuts));
