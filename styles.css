@@ -7060,3 +7060,16 @@ html body .fab.fab-nudge{animation:fabNudge .55s ease 1}
 .fab-hint{position:fixed;right:18px;bottom:140px;z-index:14;background:var(--panel2);border:1px solid var(--mint);color:var(--text);border-radius:12px;padding:7px 11px;font-size:.74rem;box-shadow:0 6px 16px rgba(0,0,0,.18);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;max-width:200px;line-height:1.5}
 .fab-hint.show{opacity:1;transform:none}
 @media(min-width:560px){.fab-hint{right:calc(50% - 245px)}}
+
+/* V15.3.58: fixed-size title frame on every page, centered + glyph */
+html body .utb-left .utb-tab-btn,html body #mainUnifiedHeader #topActiveTabTitle,html body .utb-brand-stack .utb-tab-btn{
+  background:var(--panel)!important;border:var(--card-border)!important;border-radius:var(--radius-pill)!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.12)!important;font-weight:400!important;font-size:.9rem!important;line-height:1!important;
+  width:124px!important;min-width:124px!important;max-width:124px!important;height:34px!important;padding:0 4px!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+  white-space:nowrap!important;overflow:hidden!important;box-sizing:border-box!important;flex:none!important}
+/* exact-centered + (drawn, not a font glyph) */
+html body .fab{font-size:0!important;position:fixed}
+html body .fab::before,html body .fab::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
+html body .fab::before{width:20px;height:2.6px}
+html body .fab::after{width:2.6px;height:20px}
