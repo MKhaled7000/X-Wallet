@@ -6978,3 +6978,23 @@ html body #wallet .wc-lbl{display:none}
 /* V15.3.47: one shared design - app header sits higher with a divider line under it, in every identity */
 html body .app{padding-top:2px!important}
 html body #mainUnifiedHeader{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+
+/* V15.3.50a: fullpage sheets share the raised app header + divider (same geometry as #mainUnifiedHeader) */
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet{padding-top:2px!important}
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet{padding-top:2px!important}
+html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+
+/* V15.3.50b: سديم - colour-only identity on the shared structure. Dark palette sampled from his screenshot. */
+html[data-theme="sadeem"]{
+  --radius-card:12px;--radius-row:16px;--radius-seg:12px;
+  --gap-row:8px;--gap-section:14px;--pad-card:12px;--pad-row:10px;
+  --header-h:56px;--row-h:50px;--icon-box:30px;--icon-radius:11px;
+  --card-border:0;--card-shadow:none;
+}
+html[data-theme="sadeem"][data-mode="light"]{--bg:#f1f0fa;--bg-grad:none;--panel:#ffffff;--panel2:#f8f7fd;--surface:#ebe9f7;--surface2:#e0dcf3;--line:#e1ddf1;--line2:#c2bce0;--muted:#605d7d;--text:#191731;--text-sub:#37335c;--nav-bg:#fffffff0;--modal-bg:#19173199;--scheme:light;--blue:#4f5fe6;--orange:#b4530a;--red:#b91c1c;--purple:#6d3fb5}
+html[data-theme="sadeem"][data-mode="dark"]{--bg:#0e101f;--bg-grad:none;--panel:#1b1d34;--panel2:#20223c;--surface:#0e101f;--surface2:#171b36;--line:#262a45;--line2:#363b5e;--muted:#7d7e9a;--text:#e9ecfb;--text-sub:#c3c7e4;--nav-bg:#0e101ff5;--modal-bg:#000000cc;--scheme:dark;--blue:#4f5fe6;--orange:#f59a3c;--red:#f0503c;--purple:#8b5cf6}
+.xw-th-card[data-xwth="sadeem"] .xw-th-mock{background:#0e101f;gap:0;padding:0;overflow:hidden}
+.xw-th-card[data-xwth="sadeem"] .xw-th-mock u{flex:1;border-radius:0;background:#1b1d34;border:0;border-bottom:1px solid #262a45}
+.xw-th-card[data-xwth="sadeem"] .xw-th-mock u:first-child{background:#6d4aff}
+.xw-th-card[data-xwth="sadeem"] .xw-th-mock u:last-child{border-bottom:0}
