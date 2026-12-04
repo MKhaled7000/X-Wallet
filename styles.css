@@ -6752,10 +6752,15 @@ html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+6){bac
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+7){background:var(--pa7)!important}
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+8){background:var(--pa8)!important}
 html[data-theme="calm"] body #repCatBreakdownList .listitem:nth-child(10n+9){background:var(--pa9)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+1){background:var(--pa0)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+2){background:var(--pa1)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n+3){background:var(--pa2)!important}
-html[data-theme="calm"] body .more-menu-rows .more-menu-row:nth-child(4n){background:var(--pa3)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(1) .more-menu-row:nth-child(1){background:var(--pa0)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(1) .more-menu-row:nth-child(2){background:var(--pa1)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(2) .more-menu-row:nth-child(1){background:var(--pa2)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(2) .more-menu-row:nth-child(2){background:var(--pa3)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(2) .more-menu-row:nth-child(3){background:var(--pa4)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(3) .more-menu-row:nth-child(1){background:var(--pa5)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(3) .more-menu-row:nth-child(2){background:var(--pa6)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(4) .more-menu-row:nth-child(1){background:var(--pa7)!important}
+html[data-theme="calm"] body .more-menu-group:nth-of-type(5) .more-menu-row:nth-child(1){background:var(--pa8)!important}
 html body #wallet :is(#accountsList,#cardsList){display:flex;flex-direction:column;gap:var(--gap-row);background:transparent;border-radius:0}
 html body #wallet :is(#accountsList,#cardsList) .listitem{margin:0!important;border:var(--row-border);border-radius:var(--radius-row);background:var(--panel);box-shadow:var(--card-shadow);border-bottom:0;min-height:var(--row-h)!important;padding:0 var(--pad-row)!important}
 html[data-theme="calm"] body #wallet #accountsList .listitem:nth-child(10n){background:var(--pa0)!important}
