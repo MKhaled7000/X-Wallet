@@ -7099,3 +7099,14 @@ html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsM
 html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
 /* V15.3.59: day cards align with the header divider (18px sides) like every other card list */
 html body :is(#trans,#analytics) .day-group{margin-left:0!important;margin-right:0!important}
+
+/* V15.3.60: header + summary strip sit higher on every page (same amount everywhere) */
+html body .app{padding-top:0!important}
+html body #mainUnifiedHeader{margin:0 0 6px!important;padding:1px 2px 7px!important}
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet,html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:0!important}
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 6px!important;padding:1px 2px 7px!important}
+
+/* V15.3.60: header + summary strip stay pinned while the list scrolls */
+html body #mainUnifiedHeader{position:sticky!important;top:0!important;z-index:30!important;background:var(--bg)!important;box-shadow:0 6px 0 var(--bg)!important}
+html body :is(#trans,#analytics,#wallet) .mm-stats-card{position:sticky!important;top:50px!important;z-index:25!important;isolation:isolate}
+html body :is(#trans,#analytics,#wallet) .mm-stats-card::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;top:-6px;bottom:-8px;background:var(--bg);pointer-events:none}
