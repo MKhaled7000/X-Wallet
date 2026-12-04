@@ -255,7 +255,7 @@ function updateFabVisibility(){
   if(!isTransDaily) document.querySelectorAll('.fab-hint').forEach(h=>h.remove());
   const isAnalysis=activePage==='analytics';
   const analysisShortcuts=getFabShortcutsList().some(id=>['chart','search'].includes(id));
-  const showSpeed=grouped&&(isTransDaily||(isAnalysis&&analysisShortcuts));
+  const showSpeed=grouped&&isTransDaily;
   if(speedWrap){
     speedWrap.style.display=showSpeed?'flex':'none';
     speedWrap.classList.toggle('on-fab',isTransDaily);
@@ -265,7 +265,7 @@ function updateFabVisibility(){
   const chartButton=document.getElementById('fabChartBtn');
   if(chartButton){
     const chartOn=typeof activeCatDrillState!=='undefined'&&activeCatDrillState?catDrillChartOpen:mainRepChartOpen;
-    chartButton.style.display=isAnalysis&&!grouped&&getFabShortcutsList().includes('chart')?'grid':'none';
+    chartButton.style.display='none';
     chartButton.classList.toggle('active',chartOn);chartButton.setAttribute('aria-pressed',String(chartOn));
   }
   const hasQ = _transSearchActive || !!(document.getElementById('actSearch')?.value || '').trim();

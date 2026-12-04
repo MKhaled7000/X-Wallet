@@ -7228,18 +7228,18 @@ html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.active{border:1
 
 /* Mizan: device default font for Arabic (no webfont), list sizes tuned toward Money Manager */
 html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
-html[data-theme="mizan"] body #trans :is(.tx-amt-col,.day-totals span){font-size:10.6px!important;font-weight:400!important}
+html[data-theme="mizan"] body #trans :is(.tx-amt-col,.day-totals span){font-size:12px!important;font-weight:400!important}
 html[data-theme="mizan"] body #trans .tx-cat-col small{font-size:9.4px!important;font-weight:300!important}
 
 /* Mizan 15.3.86 batch (prepared): lighter row weight, tighter category/sub step, month label on system font, outline thin + button */
-html[data-theme="mizan"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:14px!important;font-weight:300!important}
+html[data-theme="mizan"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:300!important}
 html[data-theme="mizan"] body .fab{width:46px!important;height:46px!important;border:1px solid var(--mint)!important;background:rgba(44,47,58,.78)!important;-webkit-backdrop-filter:blur(16px) saturate(1.3)!important;backdrop-filter:blur(16px) saturate(1.3)!important;box-shadow:none!important;font-size:0!important;position:fixed}
 html[data-theme="mizan"] body .fab::before,html[data-theme="mizan"] body .fab::after{content:"";position:absolute;left:50%;top:50%;background:var(--mint);border-radius:1px;transform:translate(-50%,-50%)}
 html[data-theme="mizan"] body .fab::before{width:13px;height:1.5px}
 html[data-theme="mizan"] body .fab::after{width:1.5px;height:13px}
 html body .fab-hint{display:none!important}
 html[data-theme="mizan"] body :is(.ym-stepper .step-label,.mm-stats-card .mm-stat-box small,.mm-stats-card .mm-stat-box b,#trans .mm-stat-box small,#trans .mm-stat-box b){font-family:var(--app-font)!important}
-html[data-theme="mizan"] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html[data-theme="mizan"] body #statementFullModal .utb-stepper .step-label,html[data-theme="mizan"] body .ym-stepper .step-label{font-family:var(--app-font)!important;font-size:14px!important;font-weight:300!important}
+html[data-theme="mizan"] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html[data-theme="mizan"] body #statementFullModal .utb-stepper .step-label,html[data-theme="mizan"] body .ym-stepper .step-label{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:300!important}
 /* Mizan Plan table: taller rows (vertical padding only, columns unchanged) */
 html[data-theme="mizan"] body #planModal .plan-in{padding-top:11px!important;padding-bottom:11px!important}
 html[data-theme="mizan"] body #planModal .plan-rowhead{padding-top:11px!important;padding-bottom:11px!important}
@@ -7278,3 +7278,8 @@ html[data-theme="mizan"] body #planModal .plan-rowhead{min-width:58px;width:58px
 html[data-theme="mizan"] body #wallet .wallet-table-head{background:color-mix(in srgb,var(--panel) 90%,#000)!important}
 html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{align-self:center!important;height:auto!important;margin-top:0!important;margin-bottom:0!important}
 html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{height:12px!important;min-height:0!important;max-height:12px!important;line-height:12px!important}
+
+/* 15.3.94 Mizan dark: month label, strip labels and net white on every screen */
+html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){color:#fff!important}
+html[data-theme="mizan"][data-mode="dark"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{color:#fff!important}
+html[data-theme="mizan"][data-mode="dark"] body :is(#repStatsNet,#stmtNetHero){color:#fff!important}
