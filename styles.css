@@ -7165,3 +7165,14 @@ html[data-theme="mizan"] body #trans .tx-cat-col small{display:block;overflow:hi
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:12px!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:13.6px!important}
 html[data-theme="mizan"] body #trans .day-totals span{font-size:13.6px!important}
+/* 15.3.69 Mizan: match Money Manager dark (separators, row rhythm, day totals position, expense red) */
+html[data-theme="mizan"][data-mode="dark"]{--red:#ff6155}
+html[data-theme="mizan"] body #trans .mm-stats-card::after{content:"";position:absolute;left:-18px;right:-18px;bottom:-1px;height:.73px;background:#36373c;pointer-events:none}
+html[data-theme="mizan"] body #trans .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;margin-inline:-16px!important;padding:0 16px!important;align-items:center!important;border-bottom:.73px solid #333439!important}
+html[data-theme="mizan"] body #trans .day-totals{gap:0!important;margin-right:-.3vw!important}
+html[data-theme="mizan"] body #trans .day-totals .red{width:29.2vw!important;text-align:right!important}
+html[data-theme="mizan"] body #trans .day-group .tx-row{padding-top:4.65px!important;padding-bottom:4.65px!important}
+html[data-theme="mizan"] body #trans .tx-cat-col b{line-height:14px!important}
+html[data-theme="mizan"] body #trans .tx-cat-col small{line-height:13px!important}
+html[data-theme="mizan"] body #trans .tx-acc-col :is(small,span){line-height:18.5px!important}
+html[data-theme="mizan"] body #trans .day-group::after{box-sizing:border-box!important;height:6.4px!important;border-block:.73px solid #333439!important}
