@@ -197,10 +197,10 @@ function renderReportsScreen(){
   const sInc = document.getElementById('repStatsInc');
   const sExp = document.getElementById('repStatsExp');
   const sNet = document.getElementById('repStatsNet');
-  if(sInc) sInc.textContent = maskable(fmtNum(totIncPeriod));
-  if(sExp) sExp.textContent = maskable(fmtNum(totExpPeriod));
+  if(sInc) sInc.textContent = maskable(fmtSum(totIncPeriod));
+  if(sExp) sExp.textContent = maskable(fmtSum(totExpPeriod));
   if(sNet){
-    sNet.textContent = maskable(fmtNum(totNetPeriod));
+    sNet.textContent = maskable(fmtSum(totNetPeriod));
     sNet.className = totNetPeriod >= 0 ? 'mint' : 'red';
   }
 

@@ -122,6 +122,7 @@ const XW_EN_RUNS = {
 "تعذر احتساب الإجمالي بالجنيه؛ راجع أسعار": "Could not calculate the total in pounds; check the rates for",
 "،": ",",
 "المتبقي": "Remaining",
+"الباقي": "Left",
 "مسدد": "Paid",
 "المسدد": "Paid",
 "السداد والإجراءات": "Payment and actions",

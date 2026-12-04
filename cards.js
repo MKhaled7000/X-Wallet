@@ -176,7 +176,7 @@ function renderAccountsAndCards(){
 
   const accountsTotalEl = document.getElementById('accountsTotal');
   if(accountsTotalEl){
-    accountsTotalEl.textContent = maskable(fmtNum(accountsNet));
+    accountsTotalEl.textContent = maskable(fmtSum(accountsNet));
     accountsTotalEl.className = 'wth-right-total ' + (accountsNet >= 0 ? 'blue' : 'red');
   }
   const cardAvailEl = document.getElementById('cardAvailTotal');

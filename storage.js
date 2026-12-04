@@ -100,6 +100,7 @@ const fmtInt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
 const fmtNum=n=>(state.prefs?.homeDecimals ? fmt(n) : fmtInt(n));
 const egp=n=>fmt(n)+' EGP';
 const egpSmart=n=>fmtNum(n)+' EGP';
+const fmtSum=n=>(document.documentElement.getAttribute('data-theme')==='mizan' ? fmt(n) : fmtNum(n));
 const maskable=str=>state.prefs?.privacy ? '••••' : str;
 const monthKey=d=>String(d||'').slice(0,7);
 const selected=()=>String(activeYear)+'-'+String(activeMonth).padStart(2,'0');

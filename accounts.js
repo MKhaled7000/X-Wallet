@@ -430,10 +430,10 @@ function renderFullStatementModalContent(){
   stmtExp = round2(stmtExp);
   const stmtNet = round2(stmtInc - stmtExp);
 
-  document.getElementById('stmtIncomeHero').textContent = maskable(fmtNum(stmtInc));
-  document.getElementById('stmtExpenseHero').textContent = maskable(fmtNum(stmtExp));
+  document.getElementById('stmtIncomeHero').textContent = maskable(fmtSum(stmtInc));
+  document.getElementById('stmtExpenseHero').textContent = maskable(fmtSum(stmtExp));
   const netEl = document.getElementById('stmtNetHero');
-  netEl.textContent = maskable(fmtNum(stmtNet));
+  netEl.textContent = maskable(fmtSum(stmtNet));
   netEl.className = stmtNet >= 0 ? 'mint' : 'red';
 
   document.getElementById('stmtTransactionsFeed').innerHTML = buildDailyGroupedFeedHtml(

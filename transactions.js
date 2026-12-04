@@ -747,10 +747,10 @@ function renderTransactionsScreen(){
       monthRows.push({ mn, ym, mLabel, inc: mt.inc, exp: mt.exp, net: mt.net });
     }
     const yrNet = round2(yrInc - yrExp);
-    document.getElementById('incomeHero').textContent = maskable(fmtNum(yrInc));
-    document.getElementById('expenseHero').textContent = maskable(fmtNum(yrExp));
+    document.getElementById('incomeHero').textContent = maskable(fmtSum(yrInc));
+    document.getElementById('expenseHero').textContent = maskable(fmtSum(yrExp));
     const remEl = document.getElementById('remaining');
-    remEl.textContent = maskable(fmtNum(yrNet));
+    remEl.textContent = maskable(fmtSum(yrNet));
     remEl.className = yrNet >= 0 ? 'mint' : 'red';
 
     const headHtml = `
@@ -862,16 +862,16 @@ function renderTransactionsScreen(){
     const fInc = round2(combined.filter(x=>x.type==='income').reduce((s,x)=>s+(typeof transactionBaseAmount==='function'?transactionBaseAmount(x):(Number(x.amount)||0)),0));
     const fExp = round2(combined.filter(x=>isActualExpenseTx(x)).reduce((s,x)=>s+(typeof transactionBaseAmount==='function'?transactionBaseAmount(x):(Number(x.amount)||0)),0));
     const fNet = round2(fInc - fExp);
-    document.getElementById('incomeHero').textContent = maskable(fmtNum(fInc));
-    document.getElementById('expenseHero').textContent = maskable(fmtNum(fExp));
+    document.getElementById('incomeHero').textContent = maskable(fmtSum(fInc));
+    document.getElementById('expenseHero').textContent = maskable(fmtSum(fExp));
     const remEl = document.getElementById('remaining');
-    remEl.textContent = maskable(fmtNum(fNet));
+    remEl.textContent = maskable(fmtSum(fNet));
     remEl.className = fNet >= 0 ? 'mint' : 'red';
   } else {
-    document.getElementById('incomeHero').textContent = maskable(fmtNum(t.inc));
-    document.getElementById('expenseHero').textContent = maskable(fmtNum(t.exp));
+    document.getElementById('incomeHero').textContent = maskable(fmtSum(t.inc));
+    document.getElementById('expenseHero').textContent = maskable(fmtSum(t.exp));
     const remEl = document.getElementById('remaining');
-    remEl.textContent = maskable(fmtNum(t.net));
+    remEl.textContent = maskable(fmtSum(t.net));
     remEl.className = t.net >= 0 ? 'mint' : 'red';
   }
 
