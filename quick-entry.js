@@ -409,7 +409,8 @@ function showLinkedPaymentInfo(t, importedOnly){
       ${importedOnly ? '' : `<button type="button" style="background:var(--red);color:#fff;border:0" onclick="askDeleteLinkedPayment('${esc(t.id)}')">${isEn?'Cancel and delete this payment':'إلغاء السداد وحذفه'}</button>`}
       <button type="button" class="secondary" onclick="closeAppDialog()">${isEn?'Close':'إغلاق'}</button>
     </div>`;
-  showAppCustomForm(isEn?'Installment payment':'حركة سداد مرتبطة بجدول', body, null, true);
+  const _title = importedOnly ? (isEn?'Card payment':'حركة سداد بطاقة') : (isEn?'Installment payment':'حركة سداد مرتبطة بجدول');
+  showAppCustomForm(_title, body, null, true);
 }
 
 function askDeleteLinkedPayment(txId){
