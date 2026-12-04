@@ -7227,8 +7227,9 @@ html[data-theme="mizan"] body #quickModal .mm-type-tabs > button{border:1px soli
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.active{border:1px solid var(--mint)!important;background:color-mix(in srgb,var(--mint) 13%,transparent)!important;color:var(--mint)!important}
 
 /* Mizan: device default font for Arabic (no webfont), list sizes tuned toward Money Manager */
-html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-totals span){font-size:11px!important}
-html[data-theme="mizan"] body #trans .tx-cat-col small{font-size:9.8px!important}
+html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
+html[data-theme="mizan"] body #trans :is(.tx-amt-col,.day-totals span){font-size:10.6px!important;font-weight:400!important}
+html[data-theme="mizan"] body #trans .tx-cat-col small{font-size:9.4px!important;font-weight:300!important}
 
 /* Mizan 15.3.86 batch (prepared): lighter row weight, tighter category/sub step, month label on system font, outline thin + button */
 html[data-theme="mizan"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:14px!important;font-weight:500!important}
@@ -7272,3 +7273,8 @@ html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalle
 @media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}
 /* Mizan Plan: month column wide enough for "أغسطس" (table keeps its natural widths and scrolls sideways) */
 html[data-theme="mizan"] body #planModal .plan-rowhead{min-width:58px;width:58px;max-width:58px}
+
+/* Mizan Wallet: header strips slightly darker than the rows (10% toward black), labels on one line with the title */
+html[data-theme="mizan"] body #wallet .wallet-table-head{background:color-mix(in srgb,var(--panel) 90%,#000)!important}
+html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{align-self:center!important;height:auto!important;margin-top:0!important;margin-bottom:0!important}
+html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{height:12px!important;min-height:0!important;max-height:12px!important;line-height:12px!important}
