@@ -7556,3 +7556,35 @@ html[data-theme] body #qmDateRow #qmDateWd{font-size:10.6px!important;font-weigh
 html[data-theme] body #wallet :is(.xw-wcols > *){font-size:12px!important;font-weight:400!important}
 html[data-theme] body #qmScrollArea :is(input,select,textarea){font-size:12px!important;font-weight:400!important}
 html[data-theme] body #qmScrollArea #qmUpperScroll :is(#qmTime,#qmAmount,#qmNote),html[data-theme] body #qmScrollArea #qmDesc,html[data-theme] body #qmDesc#qmDesc{font-size:12px!important;font-weight:400!important}
+
+/* V15.3.99: خط قائمة المزيد 12.5 (مقياس ميزان) */
+html[data-theme] body .more-menu-name{font-size:12.5px!important;font-weight:400!important;line-height:1.4!important}
+
+/* V15.3.99: عمود اسم الحساب في المعاملات يزحف يمين (عمود القسم 78 -> 98) */
+html[data-theme] body #trans .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important}
+
+
+/* V15.3.99: المحفظة بعمودين (المصروفات/الباقي) في كل الثيمات + إجمالي القسم تحت كل عمود */
+html[data-theme] body #wallet .xw-wcols{display:grid;grid-template-columns:82px 82px;margin-left:auto;flex-shrink:0;text-align:right}
+html[data-theme] body #wallet .xw-wcols>*{display:block;width:82px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] body #wallet .wallet-table-head{height:46px!important;min-height:46px!important;box-sizing:border-box!important;align-items:center!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols){display:grid!important;grid-template-columns:82px 82px!important;width:164px!important;min-width:164px!important;max-width:164px!important;height:auto!important;min-height:0!important;max-height:none!important;align-self:center!important;margin-left:auto!important;justify-items:end!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{display:flex!important;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;width:82px!important;min-width:82px!important;max-width:82px!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box small{font-size:10.6px!important;font-weight:400!important;line-height:1.15!important;white-space:nowrap!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box b{font-size:12px!important;font-weight:400!important;line-height:1.2!important;margin:0!important;white-space:nowrap!important}
+html[data-theme="mizan"] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols){grid-template-columns:88px 88px!important;width:176px!important;min-width:176px!important;max-width:176px!important}
+html[data-theme="mizan"] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{width:88px!important;min-width:88px!important;max-width:88px!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols){gap:0!important;column-gap:0!important}
+/* ميزان: عمودين 88 زي الأصل، والهيدر يتطابق مع حشو الصفوف */
+html[data-theme="mizan"] body #wallet .xw-wcols{grid-template-columns:88px 88px}
+html[data-theme="mizan"] body #wallet .xw-wcols>*{width:88px}
+html[data-theme="mizan"] body #wallet .wallet-table-head{padding-right:9px!important}
+html[data-theme="atlas"] body #wallet .wallet-table-head{padding-right:14px!important}
+/* الفاصل الرأسي القديم في الهيدر ما لوش لازمة بعد العمودين */
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols)::after{display:none!important;content:none!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box::after{display:none!important;content:none!important}
+html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{border:0!important;box-shadow:none!important}
+
+/* V15.3.99: اسم القسم 11 والفرع 10 في المعاملات */
+html[data-theme] body #trans .tx-cat-col b{font-size:11px!important;line-height:15px!important}
+html[data-theme] body #trans .tx-cat-col small{font-size:10px!important;line-height:14px!important}
