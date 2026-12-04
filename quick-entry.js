@@ -674,7 +674,7 @@ function updateQuickTransferPreview(){const el=document.getElementById('qmTransf
 function renderQuickPickers(){
   let accItems = state.accounts.map(a=>({id:a.id, name:a.name, isCard:false}));
   if(qmState.type === 'expense'){
-    state.cards.forEach(c=>accItems.push({id:c.id, name:'💳 ' + c.name, isCard:true}));
+    state.cards.forEach(c=>accItems.push({id:c.id, name:c.name, isCard:true}));
   }
   const selAcc = accItems.find(x=>x.id===qmState.accountId) || accItems[0];
   if(selAcc){

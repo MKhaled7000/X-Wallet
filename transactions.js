@@ -276,7 +276,7 @@ function openTransFilterPrompt(kind){
   if(kind === 'account'){
     const opts = [];
     state.accounts.forEach(a=>opts.push({id:a.id, name:a.name}));
-    state.cards.forEach(c=>opts.push({id:'card:'+c.id, name:'💳 '+c.name}));
+    state.cards.forEach(c=>opts.push({id:'card:'+c.id, name:c.name}));
     const listHtml = `<div class="cs-opt-list">` + opts.map(o=>`
       <button type="button" class="cs-opt-btn ${transAdvFilter.accountId===o.id?'selected':''}" onclick="selectTransFilterAccount('${escJs(o.id)}','${escJs(o.name)}')">
         <span>${esc(o.name)}</span><span>${transAdvFilter.accountId===o.id?'●':'○'}</span>

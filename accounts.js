@@ -683,7 +683,7 @@ function openStatementEntitySwitcher(){
   }).join('');
   const cardBtns = (state.cards || []).filter(c=>!c.hidden).map(c => {
     const sel = (curKind === 'card' && String(c.id) === curId);
-    return `<button type="button" class="cs-opt-btn ${sel?'selected':''}" onclick="closeAppDialog();openCardStatement('${escJs(c.id)}')"><span>💳 ${esc(c.name)}</span><span>${sel?'●':'○'}</span></button>`;
+    return `<button type="button" class="cs-opt-btn ${sel?'selected':''}" onclick="closeAppDialog();openCardStatement('${escJs(c.id)}')"><span>${esc(c.name)}</span><span>${sel?'●':'○'}</span></button>`;
   }).join('');
   const html = `<div class="cs-opt-list">${accBtns}${cardBtns}</div>`;
   showAppCustomForm('اختر الحساب أو البطاقة', html, null, true);
