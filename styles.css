@@ -7193,7 +7193,7 @@ html[data-theme="mizan"] body #trans .day-head-right span{font-size:10.7px!impor
 html[data-theme="mizan"] body #trans .day-totals span{font-size:12px!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:12px!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:10.6px!important}
-html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:65px!important;box-sizing:border-box!important;align-items:center!important}
+html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:54px!important;box-sizing:border-box!important;align-items:center!important}
 /* 15.3.72 Mizan dark: clearer strip and headings (Money Manager) */
 html[data-theme="mizan"][data-mode="dark"] body #trans .mm-stat-box small{color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff!important}
