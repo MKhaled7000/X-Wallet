@@ -7110,3 +7110,10 @@ html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sh
 html body #mainUnifiedHeader{position:sticky!important;top:0!important;z-index:30!important;background:var(--bg)!important;box-shadow:0 6px 0 var(--bg)!important}
 html body :is(#trans,#analytics,#wallet) .mm-stats-card{position:sticky!important;top:50px!important;z-index:25!important;isolation:isolate}
 html body :is(#trans,#analytics,#wallet) .mm-stats-card::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;top:-6px;bottom:-8px;background:var(--bg);pointer-events:none}
+
+/* V15.3.60: one font (the page-title font) + one size (.8rem) for the month label and the summary strip, regular weight */
+html body .ym-stepper .step-label,html body .ym-stepper.utb-stepper .step-label,html body #mainUnifiedHeader .utb-stepper .step-label,html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html body #statementFullModal .utb-stepper .step-label,
+html body .mm-stats-card .mm-stat-box small,html body .mm-stats-card .mm-stat-box b,
+html body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box :is(small,b),
+html body #trans .mm-stat-box small,html body #trans .mm-stat-box b,html body .mm-stats-card.compact-stats-strip .mm-stat-box :is(small,b){
+  font-family:'Cairo','Noto Sans Arabic',var(--app-font,system-ui),sans-serif!important;font-size:.8rem!important;font-weight:400!important}
