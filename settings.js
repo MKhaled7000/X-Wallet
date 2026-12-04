@@ -243,7 +243,7 @@ function applyPreferences(){
     document.documentElement.setAttribute('data-separators-'+axis,value);
     setv(axis==='horizontal'?'prefHorizontalSeparators':'prefVerticalSeparators',value);
   }
-  document.documentElement.style.setProperty('--scale', p.fontSize || '1');
+  document.documentElement.style.setProperty('--scale', '1'); /* font size locked: no user option */
   const fKey = p.fontFamily || 'system';
   document.documentElement.style.setProperty('--app-font', FONT_STACKS[fKey] || FONT_STACKS.system);
   setv('prefFontFamily', fKey);
@@ -290,7 +290,6 @@ function applyPreferences(){
   document.documentElement.lang = lang;
   document.documentElement.dir = 'ltr';
   if(typeof applyFullAppLanguage === 'function') applyFullAppLanguage(lang);
-  setv('prefFontSize', p.fontSize || '1');
   setv('prefAutoDriveFreq', p.autoDriveFreq || 'off');
   if(typeof updateLocalAutoFreqBtnText === 'function') updateLocalAutoFreqBtnText();
   setv('secPinInput', (p.secPinHash || p.secPin) ? '••••' : '');
@@ -360,7 +359,7 @@ function saveGeneralSettings(){
   state.prefs = state.prefs || {};
   state.prefs.lang = document.getElementById('prefLang')?.value || 'ar';
   state.prefs.fontFamily = _pendingFontFamily || document.getElementById('prefFontFamily')?.value || 'system';
-  state.prefs.fontSize = document.getElementById('prefFontSize')?.value || '1';
+  state.prefs.fontSize = '1';
   state.prefs.defaultAccount = document.getElementById('prefDefaultAcc')?.value || '';
   state.prefs.defaultCurrency = requestedDefaultCurrency;
   state.prefs.monthStartDay = Number(document.getElementById('prefMonthStartDay')?.value || 1);
