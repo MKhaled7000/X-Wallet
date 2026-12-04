@@ -7010,3 +7010,17 @@ html[data-theme="sadeem"][data-mode="dark"]{--bg:#0e101f;--bg-grad:none;--panel:
 
 /* V15.3.52: wallet account/card rows keep the same row gap as every other list (the reorder wrapper swallowed it) */
 html body #wallet :is(#accountsNativeReorder,#cardsNativeReorder){display:flex;flex-direction:column;gap:var(--gap-row)}
+
+/* V15.3.54: airier stats strip (الدخل/المصروفات/الصافي) - regular-weight numbers, more vertical room */
+.mm-stats-card.compact-stats-strip,#trans .mm-stats-card,#analytics .mm-stats-card,#wallet .mm-stats-card,#commitments .mm-stats-card,#statementFullModal .mm-stats-card{height:auto!important;min-height:58px!important;max-height:none!important;padding:8px 10px!important}
+html body .mm-stats-card .mm-stat-box,html body #trans .mm-stat-box,html body #analytics .mm-stat-box,html body #wallet .mm-stat-box,html body #commitments .mm-stat-box{padding:5px 4px!important}
+html body .mm-stat-box small,html body #trans .mm-stat-box small{margin-bottom:4px!important}
+html body .mm-stat-box b,html body #trans .mm-stat-box b{font-weight:400!important;margin-top:0!important}
+html body .ym-stepper .step-label,html body .ym-stepper.utb-stepper .step-label,html body #mainUnifiedHeader .utb-stepper .step-label,html body #statementFullModal .utb-stepper .step-label{font-weight:400!important}
+html body #trans .mm-stats-card .mm-stat-box b,html body #analytics .mm-stats-card .mm-stat-box b,html body #wallet .mm-stats-card .mm-stat-box b,html body #commitments .mm-stats-card .mm-stat-box b,html body #statementFullModal .mm-stats-card .mm-stat-box b,html body #statementFullModal .mm-stats-card b,html body #commitments .mm-stats-card b{font-weight:400!important;margin-top:0!important}
+/* V15.3.54: page titles regular weight (his answer to the bold-headings question) */
+html body .utb-left .utb-tab-btn,html body #mainUnifiedHeader .utb-tab-btn,html body #topActiveTabTitle{font-weight:400!important}
+/* V15.3.54: page title inside a frame matching the header circles (same bg, pill radius, shadow) */
+html body #mainUnifiedHeader #topActiveTabTitle{background:var(--panel)!important;border:var(--card-border)!important;border-radius:var(--radius-pill)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;height:34px!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+html body .mm-stats-card .mm-stat-box small,html body #trans .mm-stats-card .mm-stat-box small,html body #analytics .mm-stats-card .mm-stat-box small,html body #wallet .mm-stats-card .mm-stat-box small,html body #commitments .mm-stats-card .mm-stat-box small,html body #statementFullModal .mm-stats-card .mm-stat-box small,html body .mm-stats-card.compact-stats-strip .mm-stat-box small{margin-bottom:6px!important;line-height:1.3!important}
+html body .mm-stats-card .mm-stat-box b{line-height:1.3!important}
