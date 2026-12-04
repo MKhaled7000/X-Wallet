@@ -678,6 +678,8 @@ function renderTransactionsScreen(){
 
   document.getElementById('transTabDaily')?.classList.toggle('active', activeTransSubTab === 'daily');
   document.getElementById('transTabMonthly')?.classList.toggle('active', activeTransSubTab === 'monthly');
+  document.getElementById('xwTabDaily')?.classList.toggle('active', activeTransSubTab !== 'monthly');
+  document.getElementById('xwTabNet')?.classList.toggle('active', activeTransSubTab === 'monthly');
 
   const af = document.getElementById('actAccountFilter');
   if(af){

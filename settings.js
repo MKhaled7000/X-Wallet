@@ -275,7 +275,7 @@ function applyPreferences(){
   setv('prefRecordStyle', rsty);
   if(typeof applyPageVisibilityPrefs === 'function') applyPageVisibilityPrefs();
 
-  const th = THEMES[p.theme] || THEMES.mint;
+  const th = ACCENTS[p.theme] || THEMES[p.theme] || THEMES.mint; /* accent keys saved by the Appearance picker live in ACCENTS; THEMES has same-named keys with different hex (coral was #ff7a59 = light orange) */
   document.documentElement.style.setProperty('--mint', th.mint);
   document.documentElement.style.setProperty('--mint2', th.mint2);
   document.documentElement.style.setProperty('--hero1', th.h1);
@@ -871,40 +871,65 @@ const XW_AR_TO_EN = {
 };
 
 let _xwI18nObserver = null;
+const XW_AR_RUN_RE = /[\u0600-\u06FF](?:[\u0600-\u06FF\u200c\u200f\s،؛؟.!:\-/«»()%]*[\u0600-\u06FF])?/g;
+const XW_AR_TEST = /[\u0600-\u06FF]/;
+/* Arabic -> English for one string: whole-string match first, then every Arabic run inside it. */
+function xwTr(s){
+  if(typeof s !== 'string' || !XW_AR_TEST.test(s)) return s;
+  const t = s.trim();
+  if(XW_AR_TO_EN[t]) return s.replace(t, XW_AR_TO_EN[t]);
+  const out = s.replace(XW_AR_RUN_RE, r => {
+    const k = r.trim();
+    return (typeof XW_EN_RUNS !== 'undefined' && XW_EN_RUNS[k]) || XW_AR_TO_EN[k] || r;
+  });
+  return out === s ? s : out.replace(/؟/g, '?').replace(/،/g, ',').replace(/؛/g, ';');
+}
+function xwTrIfEn(s){ return (state?.prefs?.lang === 'en') ? xwTr(s) : s; }
+const _xwTextOrig = new WeakMap();
+const _xwAttrOrig = new WeakMap();
+const XW_TR_ATTRS = ['title','aria-label','placeholder','alt'];
 function translateDomTreeToLang(root, lang){
   if(!root) return;
+  const toEn = lang === 'en';
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
   let node;
   while((node = walker.nextNode())){
     const p = node.parentElement;
-    if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
-    const raw = node.nodeValue;
-    const trimmed = raw.trim();
-    if(!trimmed) continue;
-    if(lang === 'en'){
-      if(!p.dataset.xwOrigAr && XW_AR_TO_EN[trimmed]){
-        p.dataset.xwOrigAr = trimmed;
-      }
-      const key = p.dataset.xwOrigAr || trimmed;
-      if(XW_AR_TO_EN[key] && trimmed !== XW_AR_TO_EN[key]){
-        node.nodeValue = raw.replace(trimmed, XW_AR_TO_EN[key]);
-      }
-    } else {
-      if(p.dataset.xwOrigAr && trimmed !== p.dataset.xwOrigAr){
-        node.nodeValue = raw.replace(trimmed, p.dataset.xwOrigAr);
-      }
+    if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA') continue;
+    const rec = _xwTextOrig.get(node);
+    const cur = node.nodeValue;
+    if(toEn){
+      if(rec && cur === rec.en) continue;
+      if(!XW_AR_TEST.test(cur)) continue;
+      const en = xwTr(cur);
+      if(en !== cur){ _xwTextOrig.set(node, {ar:cur, en}); node.nodeValue = en; }
+    } else if(rec){
+      if(cur === rec.en) node.nodeValue = rec.ar;
+      _xwTextOrig.delete(node);
     }
   }
-  root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
-    const ph = (el.getAttribute('placeholder') || '').trim();
-    if(lang === 'en'){
-      if(!el.dataset.xwOrigPh && XW_AR_TO_EN[ph]) el.dataset.xwOrigPh = ph;
-      const k = el.dataset.xwOrigPh || ph;
-      if(XW_AR_TO_EN[k]) el.setAttribute('placeholder', XW_AR_TO_EN[k]);
-    } else if(el.dataset.xwOrigPh){
-      el.setAttribute('placeholder', el.dataset.xwOrigPh);
-    }
+  const scope = root.querySelectorAll ? root.querySelectorAll('[title],[aria-label],[placeholder],[alt]') : [];
+  scope.forEach(el => {
+    let rec = _xwAttrOrig.get(el);
+    XW_TR_ATTRS.forEach(at => {
+      const cur = el.getAttribute(at);
+      if(cur == null) return;
+      const r = rec && rec[at];
+      if(toEn){
+        if(r && cur === r.en) return;
+        if(!XW_AR_TEST.test(cur)) return;
+        const en = xwTr(cur);
+        if(en !== cur){ if(!rec){ rec = {}; _xwAttrOrig.set(el, rec); } rec[at] = {ar:cur, en}; el.setAttribute(at, en); }
+      } else if(r){
+        if(cur === r.en) el.setAttribute(at, r.ar);
+        delete rec[at];
+      }
+    });
   });
+  if(root === document.body){
+    if(toEn){ if(XW_AR_TEST.test(document.title)){ window._xwTitleAr = document.title; document.title = xwTr(document.title); } }
+    else if(window._xwTitleAr){ document.title = window._xwTitleAr; window._xwTitleAr = null; }
+  }
 }
 
 function applyFullAppLanguage(lang){
@@ -922,9 +947,14 @@ function applyFullAppLanguage(lang){
         translateDomTreeToLang(document.body, 'en');
       });
     });
-    _xwI18nObserver.observe(document.body, { childList: true, subtree: true });
+    _xwI18nObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: XW_TR_ATTRS });
   }
 }
+/* native dialogs follow the app language */
+['alert','confirm','prompt'].forEach(n=>{
+  const orig = window[n]; if(typeof orig !== 'function') return;
+  window[n] = function(msg, ...rest){ return orig.call(window, xwTrIfEn(String(msg ?? '')), ...rest.map(x=>typeof x==='string'?xwTrIfEn(x):x)); };
+});
 
 ['setPane_appearance','setPane_appearanceShape'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
   if(e.target.matches('select,input[type="checkbox"]'))scheduleAppearancePreview(e.target);
