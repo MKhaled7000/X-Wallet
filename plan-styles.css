@@ -65,3 +65,9 @@ html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#ann
 .plan-in:not([readonly]){caret-color:auto}
 /* V15.3.26: مسافة أكبر بين إجمالي والكلمة اللي تحتها */
 .plan-sheet th.tot{line-height:1.6!important}
+
+/* V15.3.98: صفوف شهور الخطة بارتفاع ثابت 37 في الوضعين (عادي/مطوي) — الخطة بس */
+#planTableWrap table.plan-sheet tbody tr[data-row]>th,
+#planTableWrap table.plan-sheet tbody tr[data-row]>td{height:37px!important;min-height:37px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important}
+#planTableWrap table.plan-sheet tbody tr[data-row]>td.plan-c{padding:0!important}
+#planTableWrap table.plan-sheet tbody tr[data-row] input.plan-in{height:36px!important;box-sizing:border-box!important;padding:0 4px!important;line-height:normal!important;vertical-align:middle!important}
