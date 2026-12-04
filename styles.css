@@ -7073,3 +7073,29 @@ html body .fab{font-size:0!important;position:fixed}
 html body .fab::before,html body .fab::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
 html body .fab::before{width:20px;height:2.6px}
 html body .fab::after{width:2.6px;height:20px}
+
+/* V15.3.59: sub-pages share one header position, cats rows use the color cycle, cats tabs/toolbar single-frame like the other pages */
+html body .modal.more-subpage .sheet.fullpage-sheet{padding-top:2px!important}
+html body .modal.more-subpage .sheet.fullpage-sheet > header.unified-top-bar{margin-top:0!important}
+html body #catsManagerModal .cats-top-frame{border:0!important;background:transparent!important;padding:0!important;margin:0 0 8px!important}
+html body #catsManagerModal .cats-top-frame .sub-tabs,html body #catsManagerModal .cats-top-frame .cats-toolbar{margin:0 0 8px!important}
+html body #catsManagerModal .cats-top-frame .cats-toolbar{margin-bottom:0!important}
+
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+1){background:var(--pa1)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+2){background:var(--pa2)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+3){background:var(--pa3)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+4){background:var(--pa4)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+5){background:var(--pa5)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+6){background:var(--pa6)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+7){background:var(--pa7)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+8){background:var(--pa8)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+9){background:var(--pa9)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+10){background:var(--pa0)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+11){background:var(--pa10)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+12){background:var(--pa11)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n+13){background:var(--pa12)!important}
+html[data-theme="calm"] body #settingsCatsTreeContainer > .cat-mgr-row:nth-child(14n){background:var(--pa13)!important}
+html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:2px!important}
+html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+/* V15.3.59: day cards align with the header divider (18px sides) like every other card list */
+html body :is(#trans,#analytics) .day-group{margin-left:0!important;margin-right:0!important}
