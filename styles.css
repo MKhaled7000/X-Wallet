@@ -7141,7 +7141,7 @@ html[data-theme="mizan"] body #trans .day-group::after{content:"";display:block;
 html[data-theme="mizan"] body #trans .day-group:last-child::after{display:none}
 
 /* PREVIEW (mizan only): Money Manager dark palette, calmer light text, 6px band */
-html[data-theme="mizan"][data-mode="dark"]{--bg:#27282d;--panel:#27282d;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#7a7b7f;--text:#f4f5f7;--text-sub:#a4a5aa;--nav-bg:#1f2022f5;--blue:#5aa2ff;--red:#ff6155}
+html[data-theme="mizan"][data-mode="dark"]{--bg:#262830;--panel:#262830;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#7a7b7f;--text:#f4f5f7;--text-sub:#a4a5aa;--nav-bg:#1f2022f5;--blue:#5aa2ff;--red:#ff6155}
 html[data-theme="mizan"][data-mode="dark"] body #trans{--xw-band:#1f2022}
 html[data-theme="mizan"][data-mode="light"]{--text:#3d3633;--text-sub:#5c524e;--muted:#8a807b}
 
@@ -7174,7 +7174,7 @@ html[data-theme="mizan"][data-mode="dark"] body #trans #remaining.mint{color:#ff
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:12px!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:13.6px!important}
 html[data-theme="mizan"] body #trans .day-totals span{font-size:13.6px!important}
-html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:55px!important;box-sizing:border-box!important;align-items:center!important}
+html[data-theme="mizan"] body #trans .day-group .tx-row{min-height:52px!important;box-sizing:border-box!important;align-items:center!important}
 /* 15.3.72 Mizan dark: clearer strip and headings (Money Manager) */
 html[data-theme="mizan"][data-mode="dark"] body #trans .mm-stat-box small{color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff!important}
@@ -7227,5 +7227,46 @@ html[data-theme="mizan"] body #quickModal .mm-type-tabs > button{border:1px soli
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.active{border:1px solid var(--mint)!important;background:color-mix(in srgb,var(--mint) 13%,transparent)!important;color:var(--mint)!important}
 
 /* Mizan: device default font for Arabic (no webfont), list sizes tuned toward Money Manager */
-html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-totals span){font-size:11.4px!important}
-html[data-theme="mizan"] body #trans .tx-cat-col small{font-size:10px!important}
+html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-totals span){font-size:11px!important}
+html[data-theme="mizan"] body #trans .tx-cat-col small{font-size:9.8px!important}
+
+/* Mizan 15.3.86 batch (prepared): lighter row weight, tighter category/sub step, month label on system font, outline thin + button */
+html[data-theme="mizan"] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:14px!important;font-weight:500!important}
+html[data-theme="mizan"] body .fab{width:46px!important;height:46px!important;border:1px solid var(--mint)!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;font-size:0!important;position:fixed}
+html[data-theme="mizan"] body .fab::before,html[data-theme="mizan"] body .fab::after{content:"";position:absolute;left:50%;top:50%;background:var(--mint);border-radius:1px;transform:translate(-50%,-50%)}
+html[data-theme="mizan"] body .fab::before{width:16px;height:1.5px}
+html[data-theme="mizan"] body .fab::after{width:1.5px;height:16px}
+html body .fab-hint{display:none!important}
+html[data-theme="mizan"] body :is(.ym-stepper .step-label,.mm-stats-card .mm-stat-box small,.mm-stats-card .mm-stat-box b,#trans .mm-stat-box small,#trans .mm-stat-box b){font-family:var(--app-font)!important}
+html[data-theme="mizan"] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,html[data-theme="mizan"] body #statementFullModal .utb-stepper .step-label,html[data-theme="mizan"] body .ym-stepper .step-label{font-family:var(--app-font)!important;font-size:14px!important;font-weight:500!important}
+/* Mizan Plan table: taller rows (vertical padding only, columns unchanged) */
+html[data-theme="mizan"] body #planModal .plan-in{padding-top:11px!important;padding-bottom:11px!important}
+html[data-theme="mizan"] body #planModal .plan-rowhead{padding-top:11px!important;padding-bottom:11px!important}
+html[data-theme="mizan"] body #planModal .plan-t{padding-top:11px!important;padding-bottom:11px!important}
+
+/* Mizan Wallet: month bar + two columns (spent this month | left) */
+#hdrWalletControls #walletStepper{display:none}
+html[data-theme="mizan"] body #wallet .xw-wcols{display:grid;grid-template-columns:88px 88px;margin-left:auto;flex-shrink:0;text-align:right}
+html[data-theme="mizan"] body #wallet .xw-wcols > *{display:block;width:88px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8rem}
+html[data-theme="mizan"] body #wallet .xw-wcols small{font-size:.66rem;color:var(--muted)}
+html[data-theme="mizan"] body #wallet .accounts-head .xw-wcols,html[data-theme="mizan"] body #wallet .cards-head .xw-wcols{width:176px}
+html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols{display:block!important;width:176px!important;min-width:176px!important;max-width:176px!important;padding:0!important;margin-left:auto!important;margin-right:0!important}
+html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols::after,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox::before{display:none!important;content:none!important}
+html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{width:176px!important;min-width:176px!important;max-width:176px!important;margin-right:0!important;margin-left:auto!important;padding:0!important;border:0!important}
+html[data-theme="mizan"] body #wallet .xw-wcols small{display:block!important;width:88px!important;text-align:right!important;font-size:.66rem!important;white-space:nowrap}
+/* Mizan More: each group is a card like Wallet's Accounts/Cards, rows separated by thin lines */
+html[data-theme="mizan"] body #settings .more-menu-stack{gap:10px!important}
+html[data-theme="mizan"] body #settings .more-menu-group{background:linear-gradient(150deg,var(--panel2),var(--panel))!important;border:1px solid var(--line)!important;border-radius:16px!important;overflow:hidden;padding:2px 10px}
+html[data-theme="mizan"] body #settings .more-menu-rows{gap:0!important}
+html[data-theme="mizan"] body #settings .more-menu-row{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme="mizan"] body #settings .more-menu-row + .more-menu-row{border-top:1px solid var(--line)!important}
+html[data-theme="mizan"] body #settings .more-menu-row{box-sizing:border-box!important;height:48px!important;min-height:48px!important;max-height:48px!important;padding-top:0!important;padding-bottom:0!important}
+
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]):has(#hdrAnaControls:not([style*="none"])) .utb-left{display:none!important}
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrAnaControls:not([style*="none"]){flex:1 1 auto!important;width:100%!important;display:flex!important;align-items:center;gap:8px;direction:ltr!important}
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrAnaControls .ym-stepper.utb-stepper{display:flex!important;flex:0 0 184px!important;width:184px!important;min-width:184px!important;max-width:184px!important;order:-1!important;margin:0 auto 0 0!important}
+@media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrAnaControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]):has(#hdrWalletControls:not([style*="none"])) .utb-left{display:none!important}
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls:not([style*="none"]){flex:1 1 auto!important;width:100%!important;display:flex!important;align-items:center;gap:8px;direction:ltr!important}
+html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls .ym-stepper.utb-stepper{display:flex!important;flex:0 0 184px!important;width:184px!important;min-width:184px!important;max-width:184px!important;order:-1!important;margin:0 auto 0 0!important}
+@media (max-width:380px){html[data-theme="mizan"] body #mainUnifiedHeader:not([data-drill="1"]) #hdrWalletControls .ym-stepper.utb-stepper{flex-basis:168px!important;width:168px!important;min-width:168px!important;max-width:168px!important}}

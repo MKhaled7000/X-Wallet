@@ -39,8 +39,18 @@ function resolveMmbakCard(asset, name, outstandingEgp, existingCards, newCards, 
     name,
     currency: 'EGP',
     payDay: Number(asset?.[5]) || 3,
-    limit: Math.max(round2(Math.abs(Number(outstandingEgp) || 0)), Number(asset?.[6]) || 0),
-    balance: round2(Math.abs(Number(outstandingEgp) || 0)),
+    /* Money Manager models a credit card as a positive balance equal to what is still AVAILABLE (it starts at the limit,
+       purchases lower it, payments raise it). So the owed amount is limit - balance, never the balance itself.
+       The limit comes only from Money Manager's own limit field (ASSETS.ZDATA1 text). When the file has none it stays 0 and the
+       card is flagged limitUnknown instead of pretending the limit equals what is owed. A negative balance is read as owed directly. */
+    limit: Math.max(0, round2(Number(asset?.[6]) || 0)),
+    limitUnknown: !((Number(asset?.[6]) || 0) > 0),
+    balance: (()=>{
+      const bal = Number(outstandingEgp) || 0, lim = Number(asset?.[6]) || 0;
+      if(bal < 0) return round2(-bal);
+      if(lim > 0) return round2(Math.max(0, lim - bal));
+      return 0;
+    })(),
     terms: {},
     importSource: 'mmbak',
     importSourceId: sourceId,
@@ -198,7 +208,7 @@ function readMmbak(ev){
         const grpCol = aCols.find(c=>/^(GROUP_UID|ACC_GROUP_UID|GROUP_ID)$/i.test(c));
         const isCardCol = aCols.find(c=>/^(IS_CARD|CARD_FLAG|A_UTYPE)$/i.test(c));
         const payDayCol = aCols.find(c=>/^(CARD_DAY_PAY|PAY_DAY)$/i.test(c));
-        const limCol = aCols.find(c=>/^(LIMIT_MONEY|CARD_LIMIT)$/i.test(c));
+        const limCol = aCols.find(c=>/^(LIMIT_MONEY|CARD_LIMIT)$/i.test(c)) || aCols.find(c=>/limit/i.test(c));
         const zdataCol = aCols.find(c=>/^ZDATA$/i.test(c));
         const zdata1Col = aCols.find(c=>/^ZDATA1$/i.test(c));
         const delAssetCol = aCols.find(c=>/^(IS_DEL|A_IS_DEL|DELETED)$/i.test(c));
@@ -333,7 +343,7 @@ function readMmbak(ev){
       const fxNote = fxSummary.length ? `<div class="hint" style="color:var(--blue)">أسعار الصرف المسجلة: <b>${esc(fxSummary.join(' | '))}</b></div>` : '';
       const accListHtml = assets.map((a,i)=>{
           const cInfo = detectCurrencyCodeAndRate(a[2], currencyMap);
-          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':''}><div><b style="font-size:.78rem">${esc(a[1]||'حساب')}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · رصيد: ${esc(String(a[3]??0))}</small>${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4]) : 'skip')}</div></div>`;
+          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':''}><div><b style="font-size:.78rem">${esc(a[1]||'حساب')}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · رصيد: ${esc(String(a[3]??0))}</small>${a[4]?`<small style="display:block;color:var(--muted);font-size:.66rem">بطاقة ائتمان · الحد من الملف: ${(Number(a[6])||0)>0?esc(String(a[6])):'غير موجود في الملف'} · المديونية: ${esc(String(Math.abs(Number(a[3])||0)))}</small>`:''}${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4]) : 'skip')}</div></div>`;
         }).join('');
 
       out.innerHTML = `<p class="hint">تم العثور على <b>${assets.length}</b> حساب وبطاقة، <b>${tx.length}</b> حركة، <b>${totalCats}</b> قسم رئيسي، و<b>${totalSubs}</b> قسم فرعي</p>` +

@@ -242,7 +242,7 @@ function renderReportsScreen(){
   let offsetAcc = 0;
   const repTypeStr0 = isInc ? 'income' : 'expense';
   window.__xwDonutSlices = entries.map(([cat, amt], idx)=>({
-    cat, amt, pct: Math.max(1, Math.round((amt / grandTotal) * 100)),
+    cat, amt, pct: Math.round((amt / grandTotal) * 100),
     color: xwChartColor(idx), repType: repTypeStr0
   }));
   window.__xwDonutActiveIdx = -1;
@@ -265,15 +265,14 @@ function renderReportsScreen(){
   `;
 
   const repTypeStr = isInc ? 'income' : 'expense';
-  chipsWrap.innerHTML = entries.slice(0, 6).map(([cat, amt], idx)=>{
-    const color = xwChartColor(idx);
-    const pct = Math.round((amt / grandTotal) * 100);
-    return `<span class="tag" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')"><i style="width:8px;height:8px;border-radius:50%;background:${color};display:inline-block"></i>${esc(cat)} ${pct}%</span>`;
-  }).join('');
+  /* 15.3.86: the percentage legend strip is removed; the category list below carries the percentages */
+  chipsWrap.innerHTML = '';
+  chipsWrap.style.display = 'none';
 
   listEl.innerHTML = entries.map(([cat, amt], idx)=>{
     const color = xwChartColor(idx);
-    const pct = Math.max(1, Math.round((amt / grandTotal) * 100));
+    const _pr = Math.round((amt / grandTotal) * 100);
+    const pct = _pr < 1 ? '<1' : _pr;
     return `
       <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')" title="اضغط لتحليل تفاصيل البند">
         <span style="background:${color};color:#08121e;font-weight:400;font-size:.72rem;padding:3px 8px;border-radius:8px;min-width:44px;text-align:center">${pct}%</span>
@@ -490,7 +489,7 @@ function onDonutSliceTap(idx){
   const pctEl = document.getElementById('repDonutCenterPct');
   if(lbl){ lbl.textContent = sl.cat; lbl.style.color = sl.color; }
   if(valEl) valEl.textContent = maskable(fmtInt(sl.amt));
-  if(pctEl){ pctEl.textContent = sl.pct + '%'; pctEl.style.display = 'inline'; }
+  if(pctEl){ pctEl.textContent = (sl.pct < 1 ? '<1' : sl.pct) + '%'; pctEl.style.display = 'inline'; }
 }
 function onDonutCenterTap(){
   const idx = window.__xwDonutActiveIdx;

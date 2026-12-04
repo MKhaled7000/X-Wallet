@@ -84,6 +84,7 @@ function updateTopTabTitle(pageId){
   const curId = pageId || document.querySelector('.screen.active')?.id || 'trans';
   const lang = state.prefs?.lang || 'ar';
   syncUnifiedHeaderForPage(curId);
+  const _uh=document.getElementById('mainUnifiedHeader');if(_uh)_uh.dataset.drill=(curId==='analytics'&&typeof activeCatDrillState!=='undefined'&&activeCatDrillState&&activeCatDrillState.catName)?'1':'';
   if(curId === 'trans'){
     if(activeTransSubTab === 'monthly') el.textContent = lang==='en' ? 'Summary' : 'الملخص';
     else el.textContent = lang==='en' ? 'Records' : 'السجل';
@@ -261,7 +262,6 @@ function updateFabVisibility(){
     if(!showSpeed)speedWrap.classList.remove('open');
     else if(!speedWrap.classList.contains('open'))renderFabSpeedMenuItems();
   }
-  if(isTransDaily&&grouped&&typeof xwFabHintOnce==='function')setTimeout(xwFabHintOnce,1200);
   const chartButton=document.getElementById('fabChartBtn');
   if(chartButton){
     const chartOn=typeof activeCatDrillState!=='undefined'&&activeCatDrillState?catDrillChartOpen:mainRepChartOpen;
@@ -502,7 +502,7 @@ function onPageVisibilityChanged(){
 }
 
 (function initSwipeNavigation(){
-  const ALL_MAIN_PAGES = ['trans', 'analytics', 'wallet', 'commitments', 'settings'];
+  const ALL_MAIN_PAGES = ['trans', 'analytics', 'wallet', 'settings'];
   const getVisibleMainPages = () => {
     const hidden = (state.prefs && state.prefs.hiddenPages) || {};
     return ALL_MAIN_PAGES.filter(p => p === 'settings' || !hidden[p]);
@@ -656,6 +656,7 @@ function onMainLogoTap(){
     }, true);
   }
   function hintOnce(){
+    return; /* 15.3.86: the shortcuts hint bubble is removed on every screen */
     try{ if(localStorage.getItem('xw_fab_hint_v1')) return; }catch(_){ return; }
     const fab = document.querySelector('.fab');
     if(!fab || fab.style.display === 'none' || !isFabSpeedDialEnabled()) return;

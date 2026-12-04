@@ -90,6 +90,54 @@ function cardNextMonthDue(card,wallet=state){
   });
   return round2(sum);
 }
+
+/* ---- Mizan Wallet: month scope (spent this month | left at month end) ---- */
+window.__xwWalletYM = window.__xwWalletYM || '';
+function xwWalletYM(){ if(!window.__xwWalletYM) window.__xwWalletYM = (typeof today==='function'?today():new Date().toISOString().slice(0,10)).slice(0,7); return window.__xwWalletYM; }
+function walletShiftMonth(d){
+  const [y,m]=xwWalletYM().split('-').map(Number); const dt=new Date(y,m-1+d,1);
+  window.__xwWalletYM = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
+  renderAccountsAndCards();
+}
+function xwYMKey(date){ return String(date||'').slice(0,7); }
+function xwAccountMonthSpent(a, ym){
+  const cur=String(a.currency||'EGP').toUpperCase(); let n=0;
+  for(const t of state.transactions||[]){
+    if(t.deletedAt||String(t.accountId)!==String(a.id)||xwYMKey(t.date)!==ym||!isActualExpenseTx(t)) continue;
+    n+=amountInAccountCurrency(t.amount,t.currency||cur,cur,t.date,t.exchangeRateAtCreation??t.currencyRate);
+  }
+  return round2(n);
+}
+function xwAccountBalanceAt(a, ym){
+  const end=ym+'-31';
+  return accountBalance(a,{transactions:(state.transactions||[]).filter(t=>!t.date||String(t.date)<=end),ledger:(state.ledger||[]).filter(l=>!l.date||String(l.date)<=end)});
+}
+function xwIsCardTx(t,c){
+  if(isCardPurchaseTx(t)) return !t.accountId && String(t.accountLabel||'')===String(c.name);
+  return false;
+}
+function xwCardMonthSpent(c, ym){
+  let n=0;
+  for(const t of state.transactions||[]){ if(!t.deletedAt&&xwYMKey(t.date)===ym&&xwIsCardTx(t,c)) n+=Number(t.amount)||0; }
+  for(const o of state.cardOps||[]){
+    if(o.deletedAt||String(o.cardId)!==String(c.id)) continue;
+    if(o.type==='installment'){ for(const sc of o.schedules||[]){ if(xwYMKey(sc.month)===ym) n+=Number(sc.amount)||0; } }
+    else if(xwYMKey(o.date)===ym) n+=Number(o.amount)||0;
+  }
+  return round2(n);
+}
+function xwCardOwedAt(c, ym){
+  let owed=cardTotalOutstanding(c); const end=ym+'-31';
+  for(const t of state.transactions||[]){
+    if(t.deletedAt||!t.date||String(t.date)<=end) continue;
+    if(xwIsCardTx(t,c)) owed-=Number(t.amount)||0;
+    else if(t.type==='credit_payment'){
+      const op=(state.cardOps||[]).find(o=>String(o.id)===String(t.linkedCardOpId));
+      if((op&&String(op.cardId)===String(c.id))||(!op&&String(t.accountLabel||'')===String(c.name))) owed+=Number(t.amount)||0;
+    }
+  }
+  return round2(Math.max(0,owed));
+}
 function renderAccountsAndCards(){
   const showHidden = (walletToolbarMode === 'hide');
   const allAccounts = (state.accounts || []);
@@ -142,13 +190,26 @@ function renderAccountsAndCards(){
   const dueLbl = document.getElementById('cardDueModeLabel');
   if(dueLbl) dueLbl.textContent = dueMode0==='next' ? 'القادم' : 'الإجمالي';
 
+  const xwMz = document.documentElement.dataset.theme==='mizan';
+  const xwYM = xwWalletYM();
+  const xwBar = document.getElementById('walletMonthBar');
+  if(xwMz){
+    const lb=document.getElementById('walletPeriodLabel'); if(lb) lb.textContent = formatYMArabic(xwYM);
+    const ah=document.getElementById('accountsHeadBox'); if(ah) ah.innerHTML='<div class="xw-wcols" dir="ltr"><small>المصروفات</small><small>الباقي</small></div>';
+    const ch=document.getElementById('cardsHeadCols'); if(ch) ch.innerHTML='<div class="xw-wcols" dir="ltr"><small>المصروفات</small><small>الباقي</small></div>';
+  } else {
+    const ah=document.getElementById('accountsHeadBox'); if(ah && ah.querySelector('.xw-wcols')) ah.innerHTML='<small>الرصيد</small><b class="wth-right-total blue" id="accountsTotal">0.00</b>';
+    const ch=document.getElementById('cardsHeadCols'); if(ch && ch.querySelector('.xw-wcols')) { window.__xwRestore=1; ch.innerHTML='<div class="wth-col-box"><small class="wth-mode-lbl">المتاح</small><b class="mint" id="cardAvailTotal">0.00</b></div><div class="wth-col-box"><small class="wth-mode-lbl wth-due-toggle" id="cardDueModeLabel" onclick="toggleWalletDueMode(event)">الإجمالي</small><b class="wth-total-gray" id="cardDebtTotal">0.00</b></div>'; }
+    if(window.__xwRestore){ window.__xwRestore=0; return renderAccountsAndCards(); }
+  }
   const renderAccountRow = a => {
     const b = accountBalance(a);
+    const xwB = xwMz ? xwAccountBalanceAt(a, xwYM) : b;
     const balCls = b < 0 ? 'red' : (b > 0 ? 'blue' : '');
     return `<div class="listitem wallet-order-row ${a.hidden?'is-hidden-item':''}" data-cat-name="${esc(a.id)}" onclick="${walletToolbarMode==='edit' ? `openEditAccountModal('${escJs(a.id)}')` : `openAccountStatement('${escJs(a.id)}')`}">
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
       <div class="info"><b>${esc(a.name)}</b></div>
-      <strong class="${balCls}">${maskable(fmtNum(b))}</strong>
+      ${xwMz?`<div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwAccountMonthSpent(a,xwYM)))}</span><span class="${xwB<0?'red':'blue'}">${maskable(fmtNum(xwB))}</span></div>`:`<strong class="${balCls}">${maskable(fmtNum(b))}</strong>`}
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('account','${escJs(a.id)}')" title="${a.hidden?'إظهار':'إخفاء'}">${a.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteAccount('${escJs(a.id)}')" title="حذف">🗑</button>
     </div>`;
@@ -170,10 +231,10 @@ function renderAccountsAndCards(){
     return `<div class="listitem wallet-order-row wallet-card-two-col ${c.hidden?'is-hidden-item':''}" data-cat-name="${esc(c.id)}" onclick="${walletToolbarMode==='edit' ? `openEditCardModal('${escJs(c.id)}')` : `openCardStatement('${escJs(c.id)}')`}">
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
       <div class="info"><b>${esc(c.name)}</b></div>
-      <div class="wallet-card-cols" dir="ltr">
-        <small class="wc-lbl">متاح</small><span class="wc-avail ${av>0?'mint':''}">${maskable(fmtNum(av))}</span>
+      ${xwMz?`<div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwCardMonthSpent(c,xwYM)))}</span><span class="${c.limitUnknown?'':'mint'}">${(c.limitUnknown||!(Number(c.limit)>0))?'—':maskable(fmtNum(Math.max(0,round2(Number(c.limit)-xwCardOwedAt(c,xwYM)))))}</span></div>`:`<div class="wallet-card-cols" dir="ltr">
+        <small class="wc-lbl">متاح</small><span class="wc-avail ${av>0?'mint':''}">${c.limitUnknown?'—':maskable(fmtNum(av))}</span>
         <small class="wc-lbl">${dueMode==='next'?'قادم':'إجمالي'}</small><span class="wc-debt ${dueMode==='next'?(nx>0?'red':''):'wc-total'}">${maskable(fmtNum(dueMode==='next'?nx:d))}</span>
-      </div>
+      </div>`}
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}">${c.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف">🗑</button>
     </div>`;
@@ -304,10 +365,12 @@ function openEditCardModal(cardId){ if(typeof openEditCardFullModal==='function'
     const hasExistingInstOps = state.cardOps.some(o=>o.cardId===card.id && o.type==='installment');
     card.name = nm;
     card.currency = requestedCurrency;
+    const _limWasUnknown = !!card.limitUnknown;
     card.limit = lim;
     card.payDay = num('edCardPayDay') || 3;
     const opsOut = cardOpsOutstandingFor(card.id);
-    card.balance = round2(Math.max(0, lim - av - opsOut));
+    if(_limWasUnknown){ if(lim>0) delete card.limitUnknown; }
+    else card.balance = round2(Math.max(0, lim - av - opsOut));
     card.terms = newTerms;
 
     if(termsChanged && hasExistingInstOps){

@@ -606,7 +606,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const isCardPayRow = String(it.source||'') === 'card-payment' || String(it.type||'') === 'credit_payment';
       let amtClass = it.type==='income' ? 'blue' : (it.type==='transfer' ? 'mint' : ((isCardPurchaseTx(it) && !_isMz) ? 'orange' : 'red'));
       if(_isMz && (it.type==='transfer' || isCardPayRow)) amtClass += ' xw-amt-plain';
-      let amtPrefix = it.type==='income' ? '+' : (it.type==='transfer' ? '⇄ ' : '−');
+      let amtPrefix = it.type==='income' ? '+' : (it.type==='transfer' ? '⇄ ' : (_isMz ? '' : '−'));
 
       let rawTitle = String(it.title || it.note || '').trim();
       rawTitle = rawTitle.replace(/^شراء بالبطاقة\s*-\s*/,'');
@@ -657,7 +657,9 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
         catLabel = isEn ? 'Transfer' : 'تحويل';
         const _op = (state.cardOps||[]).find(o=>String(o.id)===String(it.linkedCardOpId));
         const _card = _op ? (state.cards||[]).find(c=>String(c.id)===String(_op.cardId)) : null;
-        const _toName = (_card && _card.name) || String(it.title||'').trim() || (isEn?'Card':'بطاقة');
+        const _tm = String(it.title||'').match(/سداد(?:\s+قسط)?\s+بطاقة\s*\(([^)]+)\)/);
+        const _lbl = String(it.accountLabel||'').trim();
+        const _toName = (_card && _card.name) || (_tm && _tm[1].trim()) || ((_lbl && _lbl.toLowerCase()!==String(accName).toLowerCase()) ? _lbl : '') || String(it.title||'').trim() || (isEn?'Card':'بطاقة');
         accHtml = `<span class="tx-acc-line" dir="ltr">${esc(accName)} → ${esc(_toName)}</span>`;
       }
       return `

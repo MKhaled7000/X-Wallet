@@ -651,7 +651,8 @@ function saveFullAccountCardForm(){
     card.name = name; card.limit = limit; card.payDay = payDay; card.statementDay = statementDay;
     card.includeInTotals = includeInTotals; card.hidden = hidden;
     const opsOut = cardOpsOutstandingFor(card.id);
-    card.balance = round2(Math.max(0, limit - avail - opsOut));
+    if(card.limitUnknown){ if(limit>0) delete card.limitUnknown; }
+    else card.balance = round2(Math.max(0, limit - avail - opsOut));
     card.terms = { ...(card.terms||{}), ...newTerms };
     syncCardInstallmentsToCommitments();
     closeAccountModal(); persist(); try{refreshSecondaryFeeds();}catch(_){} toast('تم حفظ تعديلات البطاقة ✓');
