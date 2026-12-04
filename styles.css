@@ -7555,3 +7555,4 @@ html[data-theme] body #qmDateRow #qmDateDisplay,html[data-theme] body #qmTimeRow
 html[data-theme] body #qmDateRow #qmDateWd{font-size:10.6px!important;font-weight:400!important}
 html[data-theme] body #wallet :is(.xw-wcols > *){font-size:12px!important;font-weight:400!important}
 html[data-theme] body #qmScrollArea :is(input,select,textarea){font-size:12px!important;font-weight:400!important}
+html[data-theme] body #qmScrollArea #qmUpperScroll :is(#qmTime,#qmAmount,#qmNote),html[data-theme] body #qmScrollArea #qmDesc,html[data-theme] body #qmDesc#qmDesc{font-size:12px!important;font-weight:400!important}
