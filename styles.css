@@ -7406,3 +7406,152 @@ html[data-theme="mizan"] body #aboutAppModal#aboutAppModal.more-subpage .dev-pro
 /* 15.3.96e */
 html[data-theme="mizan"] body #mainUnifiedHeader #topActiveTabTitle.utb-tab-btn,html[data-theme="mizan"] body #mainUnifiedHeader .utb-brand-stack #topActiveTabTitle{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:400!important}
 html[data-theme="mizan"] body #aboutAppModal#aboutAppModal .dev-profile-card > span.tag{font-size:9.4px!important;font-weight:300!important}
+
+/* 15.3.97 all themes take the Mizan type scale (font-size/weight/family only; same importance as the Mizan rules) */
+html[data-theme] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box :is(b,small){font-weight:400!important}
+html[data-theme] body #trans :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-head-right span,.day-totals span){font-weight:400!important}
+html[data-theme] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{font-size:12px!important}
+html[data-theme] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box b{font-size:12px!important}
+html[data-theme] body #trans .day-totals span{font-size:13.6px!important}
+html[data-theme] body #xwTransTabs button{font-size:14px;font-weight:400}
+html[data-theme] body #qmDateTrigger>#qmDateDisplay{font-size:clamp(10.5px,2.95vw,12.2px)}
+html[data-theme] body #qmDateTrigger>#qmDateWd{font-size:clamp(9.5px,2.6vw,11.2px);font-weight:400}
+html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeDisplayM{font-size:clamp(10.5px,2.95vw,12.2px);font-weight:400}
+html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeM{font-size:16px}
+html[data-theme] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
+html[data-theme] body #trans :is(.tx-amt-col,.day-totals span){font-size:12px!important;font-weight:400!important}
+html[data-theme] body #trans .tx-cat-col small{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:300!important}
+html[data-theme] body .fab{font-size:0!important}
+html[data-theme] body :is(.ym-stepper .step-label,.mm-stats-card .mm-stat-box small,.mm-stats-card .mm-stat-box b,#trans .mm-stat-box small,#trans .mm-stat-box b){font-family:var(--app-font)!important}
+html[data-theme] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,
+html[data-theme] body #statementFullModal .utb-stepper .step-label,
+html[data-theme] body .ym-stepper .step-label{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:300!important}
+html[data-theme] body #wallet .xw-wcols > *{font-size:.8rem}
+html[data-theme] body #wallet .xw-wcols small{font-size:.66rem}
+html[data-theme] body #wallet .xw-wcols small{font-size:.66rem!important}
+html[data-theme] body .utb-tab-btn,
+html[data-theme] body #accModalTitle,
+html[data-theme] body #appDialogTitle,
+html[data-theme] body #appDialogModal .sheet > h3 > span,
+html[data-theme] body .more-page-identity .dev-card-info b,
+html[data-theme] body .xw-id-big .dev-card-info b,
+html[data-theme] body #stmtModalTitle{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body .sec-title-card h2,
+html[data-theme] body details.fold > summary .ic-txt > span,
+html[data-theme] body details.fold > summary .ic-txt > i,
+html[data-theme] body details.fold > summary > .fold-arrow,
+html[data-theme] body button.primary,
+html[data-theme] body button.secondary,
+html[data-theme] body .acc-fp-save-btn,
+html[data-theme] body .plan-addrow,
+html[data-theme] body .plan-h.plan-main,
+html[data-theme] body .wth-title{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body .c-row > label,
+html[data-theme] body .c-row > .c-lbl,
+html[data-theme] body #qmScrollArea label,
+html[data-theme] body .seg-btn,
+html[data-theme] body .tag,
+html[data-theme] body .smallbtn,
+html[data-theme] body .upd-equal-box,
+html[data-theme] body #bioStatusBadge,
+html[data-theme] body .fab-cfg-chk span,
+html[data-theme] body .icon-act-btn,
+html[data-theme] body .subcat-table th,
+html[data-theme] body .subcat-table td,
+html[data-theme] body .subcat-table td b,
+html[data-theme] body tbody tr.total-row td b,
+html[data-theme] body #yearlyExcelTable th,
+html[data-theme] body #yearlyBreakdownBody td b,
+html[data-theme] body .plan-h.tot,
+html[data-theme] body .plan-h.diff,
+html[data-theme] body .plan-t,
+html[data-theme] body .plan-corner,
+html[data-theme] body #repCatBreakdownList .listitem span,
+html[data-theme] body .xw-wcols span,
+html[data-theme] body #qmAccSelectedText,
+html[data-theme] body .xw-th-card > span,
+html[data-theme] body #qmCalcExprPreview{font-size:12px!important;font-weight:400!important}
+html[data-theme] body #planViewYr .step-arrow,
+html[data-theme] body #qmDateDisplay,
+html[data-theme] body #qmTimeDisplayM{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body .more-menu-name,
+html[data-theme] body .cat-mgr-main-title b,
+html[data-theme] body .qm-bottom-dock .qg-item,
+html[data-theme] body .qm-bottom-dock .mm-cat-item span,
+html[data-theme] body .qm-bottom-dock .mm-cat-item small,
+html[data-theme] body .plan-rowhead,
+html[data-theme] body .plan-h.plan-main{font-size:10.6px!important;font-weight:300!important}
+html[data-theme] body .qm-acc-group-lbl,
+html[data-theme] body .fold-body > div > span,
+html[data-theme] body #qmDateWd,
+html[data-theme] body .wallet-table-head small{font-size:10.6px!important;font-weight:400!important}
+html[data-theme] body .hint,
+html[data-theme] body p.hint,
+html[data-theme] body #updateStatus,
+html[data-theme] body #aboutAppModal .sheet > div > div{font-size:10.6px!important;font-weight:300!important}
+html[data-theme] body .more-menu-row small,
+html[data-theme] body #devCardVerBadge,
+html[data-theme] body .dev-card-info span,
+html[data-theme] body .cat-mgr-count-badge,
+html[data-theme] body .tx-cat-col small,
+html[data-theme] body #catDrillChartPanel svg text{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body .qm-bottom-dock .quick-grid-head.shaded-dock-head{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body .qm-bottom-dock .quick-grid-head.shaded-dock-head span{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body #topActiveTabTitle.utb-tab-btn,
+html[data-theme] body header#mainUnifiedHeader .utb-brand-stack button.utb-tab-btn,
+html[data-theme] body #aboutAppModal .dev-card-info b,
+html[data-theme] body #setPane_updates .dev-card-info > b{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body .c-list.aligned-settings-list > .c-row > label,
+html[data-theme] body .c-list.aligned-settings-list > .c-row > span.c-lbl,
+html[data-theme] body .c-list.aligned-settings-list > .c-row button.smallbtn,
+html[data-theme] body .c-list.aligned-settings-list .c-row-btns button.smallbtn,
+html[data-theme] body .c-list.aligned-settings-list > .c-row > .upd-equal-box,
+html[data-theme] body #setPane_updates .c-row button.upd-equal-box,
+html[data-theme] body #aboutAppModal .sheet > .dev-profile-card .tag,
+html[data-theme] body #aboutAppModal .sheet > .dev-profile-card span.tag{font-size:12px!important;font-weight:400!important}
+html[data-theme] body .wallet-table-head .wth-left span.wth-title,
+html[data-theme] body #accountsSectionCard .wth-title,
+html[data-theme] body #cardsSectionCard .wth-title,
+html[data-theme] body #qmBottomActionsBar button,
+html[data-theme] body #qmBottomActionsBar button.primary,
+html[data-theme] body #qmBottomActionsBar button#qmBtnCancel{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body .wallet-table-head .xw-wcols small,
+html[data-theme] body #accountsHeadBox .xw-wcols small,
+html[data-theme] body #cardsHeadCols .xw-wcols small{font-size:10.6px!important;font-weight:400!important}
+html[data-theme] body .dev-profile-card .dev-card-info > span,
+html[data-theme] body #setPane_updates .dev-card-info > span,
+html[data-theme] body #aboutAppModal .dev-profile-card.more-page-identity > span.tag{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > label:not(.xw-switch),
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > span.c-lbl,
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row button.smallbtn.aligned-ctrl-btn,
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row .c-row-btns button.smallbtn.aligned-ctrl-btn,
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > span.upd-equal-box,
+html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > button.upd-equal-box{font-size:12px!important;font-weight:400!important}
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b{font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span,
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.primary,
+html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.primary:not(:disabled),
+html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.secondary{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body #aboutAppModal#aboutAppModal.more-subpage .dev-profile-card.more-page-identity .dev-card-info b{font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body #aboutAppModal#aboutAppModal.more-subpage .dev-profile-card.more-page-identity .dev-card-info span{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body #aboutAppModal#aboutAppModal.more-subpage > .dev-profile-card.more-page-identity > span.tag{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body #mainUnifiedHeader #topActiveTabTitle.utb-tab-btn,
+html[data-theme] body #mainUnifiedHeader .utb-brand-stack #topActiveTabTitle{font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body #aboutAppModal#aboutAppModal .dev-profile-card > span.tag{font-size:9.4px!important;font-weight:300!important}
+/* 15.3.97 Plan: one size for every header, month name and number */
+html[data-theme] body table.plan-sheet :is(th,td,.plan-h,.plan-rowhead,.plan-corner,.plan-t,.plan-in),html[data-theme] body #planTableWrap table.plan-sheet input.plan-in{font-size:12px!important;font-weight:400!important}
+/* 15.3.97 leftovers: wallet header, date/time values, update dialog */
+html[data-theme] body :is(#accountsHeadBox,#cardsHeadCols) small,html[data-theme] body .wallet-table-head small.wth-mode-lbl{font-size:10.6px!important;font-weight:400!important}
+html[data-theme] body .wallet-table-head :is(b,b.wth-right-total,b.mint,b.wth-total-gray){font-size:12px!important;font-weight:400!important}
+html[data-theme] body :is(#qmDateDisplay,#qmTimeDisplay,#qmTimeDisplayM){font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body #updateAvailableModal .sheet > h3,html[data-theme] body #updateAvailableModal .sheet > h3 > span{font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body #updateDetailsBox b{font-size:12px!important;font-weight:400!important}
+/* 15.3.97 id-level leftovers (all themes) */
+html[data-theme] body #accountsSectionCard #accountsHeadBox small,html[data-theme] body #cardsSectionCard #cardsHeadCols small,html[data-theme] body #cardsSectionCard #cardDueModeLabel{font-size:10.6px!important;font-weight:400!important}
+html[data-theme] body #accountsSectionCard #accountsTotal,html[data-theme] body #cardsSectionCard #cardAvailTotal,html[data-theme] body #cardsSectionCard #cardDebtTotal{font-size:12px!important;font-weight:400!important}
+html[data-theme] body #qmDateRow #qmDateDisplay,html[data-theme] body #qmTimeRow #qmTimeDisplay,html[data-theme] body #qmDateRow #qmTimeDisplayM{font-size:12.16px!important;font-weight:400!important}
+html[data-theme] body #qmDateRow #qmDateWd{font-size:10.6px!important;font-weight:400!important}
+html[data-theme] body #wallet :is(.xw-wcols > *){font-size:12px!important;font-weight:400!important}
+html[data-theme] body #qmScrollArea :is(input,select,textarea){font-size:12px!important;font-weight:400!important}
