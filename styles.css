@@ -7724,18 +7724,13 @@ html[data-theme][data-mode] body #wallet .xw-wcols > span:first-child{color:var(
 html[data-theme][data-mode] body #wallet .xw-wcols > span.blue{color:var(--xw-blue)!important}
 html[data-theme][data-mode] body #wallet .xw-wcols > span.red{color:var(--xw-red)!important}
 
-/* 11) فاصل واحد لكل قسم عند حد العنوان/الأرقام، في الهيدر والصفوف */
+/* 11) محمد: صفر خطوط رأسية في رأس قسم الحسابات، وقسم البطاقات زي ما هو (مفيهوش خطوط) */
 html body #wallet .accounts-head .wth-col-box::before,
-html body #wallet .cards-head .wth-col-box::before,
+html body #wallet #accountsHeadBox::before,
 html body #wallet #accountsHeadBox > .wth-col-box::before,
-html body #wallet #cardsHeadCols > .wth-col-box::before{display:none!important}
-html body #wallet #accountsHeadBox > .wth-col-box:nth-child(2)::before,
-html body #wallet #cardsHeadCols > .wth-col-box:nth-child(2)::before{content:''!important;display:block!important;position:absolute!important;left:-9.5px!important;top:2px!important;bottom:2px!important;width:1px!important;background:var(--line2)!important}
-html body #wallet .xw-wcols{position:relative!important}
-html body #wallet .xw-wcols::before{content:''!important;position:absolute!important;left:calc(50% - 9.5px)!important;top:2px!important;bottom:2px!important;width:1px!important;background:var(--line2)!important;pointer-events:none!important}
-html[data-separators-vertical="hide"] body #wallet .accounts-head .wth-col-box:nth-child(2)::before,
-html[data-separators-vertical="hide"] body #wallet .cards-head .wth-col-box:nth-child(2)::before,
-html[data-separators-vertical="hide"] body #wallet .xw-wcols::before{display:none!important}
+html body #wallet #accountsHeadBox > .wth-col-box::after{display:none!important;content:none!important}
+html body #wallet .accounts-head{border-inline:0!important}
+html body #wallet #accountsHeadBox{border-inline:0!important}
 
 /* 12) ارتفاع كتلة السنة ثابت 66px في الحالتين — الهيدر والصفوف */
 #planTableWrap thead tr{height:66px!important}
