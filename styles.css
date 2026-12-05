@@ -6631,7 +6631,7 @@ html body #wallet .wth-due-toggle { color: var(--mint) !important; font-weight: 
 html body #analytics .mm-stats-card .mm-stat-box.stat-selected::before { display: none !important; }
 
 /* V15.3.19: الخطة كجدول شبه إكسل */
-html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color:var(--mint) !important; font-weight:400 !important; }
+html body #analytics .mm-stats-card .mm-stat-box.stat-selected small { color:var(--text) !important; font-weight:400 !important; }
 .plan-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 230px)}
 .plan-sheet{border-collapse:separate;border-spacing:0;font-size:.74rem;min-width:100%}
 .plan-sheet th,.plan-sheet td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
