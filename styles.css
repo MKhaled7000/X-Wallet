@@ -7585,6 +7585,78 @@ html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHead
 html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box::after{display:none!important;content:none!important}
 html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{border:0!important;box-shadow:none!important}
 
-/* V15.3.99: اسم القسم 11 والفرع 10 في المعاملات */
+/* V15.3.99: اسم القسم 11، الفرع 9.4، واسم الحساب 11 في المعاملات */
 html[data-theme] body #trans .tx-cat-col b{font-size:11px!important;line-height:15px!important}
-html[data-theme] body #trans .tx-cat-col small{font-size:10px!important;line-height:14px!important}
+html[data-theme] body #trans .tx-cat-col small{font-size:9.4px!important;line-height:13px!important}
+html[data-theme] body #trans :is(.tx-acc-col small,.tx-acc-line){font-size:11px!important}
+
+/* V15.3.100: صف سداد البطاقة (Transfer) ياخد نفس عرض عمود القسم زي باقي الصفوف */
+html[data-theme] body #trans .tx-row-xfer .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important;flex:0 0 98px!important}
+
+/* =========================================================
+   V15.3.100 — شريط التاريخ + شريط الدخل/المصروفات/الصافي + أيقونات الهيدر
+   ========================================================= */
+
+/* 1) شريط التاريخ (‹ الشهر ›) زي مرجع ماني مانجر: سهم أكبر ومسافة أقرب، على كل الشاشات */
+html[data-theme] body #mainUnifiedHeader .ym-stepper.utb-stepper,
+html[data-theme="mizan"] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{
+  width:124px!important;min-width:84px!important;max-width:124px!important;flex:0 1 124px!important;
+}
+/* الأيقونات من غير فريم: مربع اللمس أضيق شوية عشان شريط التاريخ ياخد مساحته */
+html body #mainUnifiedHeader .utb-ico-btn{width:30px!important;min-width:30px!important}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow,
+html body .ym-stepper .step-arrow{
+  width:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important;
+  padding:0!important;font-size:22px!important;line-height:1!important;height:32px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow > span,
+html body .ym-stepper .step-arrow > span{display:inline-block;transform:scaleY(1.45);transform-origin:center}
+html[data-theme][data-mode] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,
+html[data-theme][data-mode] body .ym-stepper .step-label{
+  flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;
+  font-size:12px!important;font-weight:300!important;line-height:32px!important;height:32px!important;
+  padding:0 2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;box-sizing:border-box!important;
+}
+
+/* مجموعة أيقونات الهيدر تقدر تضغط عشان شريط التاريخ ما يتقصش */
+html body #mainUnifiedHeader .utb-right{flex:0 1 auto!important;min-width:0!important}
+html body #mainUnifiedHeader .utb-right > *{flex-shrink:0}
+html body #mainUnifiedHeader .utb-right > .ym-stepper{flex-shrink:1!important}
+
+@media (max-width:380px){
+  html body #mainUnifiedHeader .utb-left .utb-tab-btn{font-size:.95rem!important}
+  html body #mainUnifiedHeader .utb-ico-btn{width:26px!important;min-width:26px!important}
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow,
+  html body .ym-stepper .step-arrow{width:12px!important;min-width:12px!important;max-width:12px!important;flex:0 0 12px!important}
+  html[data-theme][data-mode] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label,
+  html[data-theme][data-mode] body .ym-stepper .step-label{font-size:11.4px!important}
+}
+
+/* نفس عرض شريط التاريخ في التحليل والمحفظة (كان 184 على ميزان) */
+html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrAnaControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrWalletControls .ym-stepper.utb-stepper{
+  flex:0 1 124px!important;width:124px!important;min-width:84px!important;max-width:124px!important;
+}
+
+/* 2) شريط الدخل/المصروفات/الصافي: عنوان أصغر وباهت، ورقم أخف — في كل الثيمات */
+html[data-theme][data-mode] body :is(#trans,#analytics) .mm-stats-card .mm-stat-box small{
+  font-size:11px!important;font-weight:400!important;color:var(--muted)!important;line-height:1.2!important;
+}
+html[data-theme][data-mode] body :is(#trans,#analytics) .mm-stats-card .mm-stat-box b{
+  font-size:12px!important;font-weight:300!important;line-height:1.25!important;
+}
+
+/* 3) أيقونات الهيدر: من غير فريم، أيقونة أكبر، والمسافات زي ما هي */
+html body #mainUnifiedHeader .utb-ico-btn{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+}
+html body #mainUnifiedHeader .utb-ico-btn svg{width:19px!important;height:19px!important}
+html body #mainUnifiedHeader .utb-ico-btn.active{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mint)!important;
+}
+html body #mainUnifiedHeader .utb-ico-btn.danger-ico.active{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--red)!important;
+}
+/* أيقونة الفلتر ترجع في كل الثيمات (كانت مكسورة على ميزان بس) */
+html body #mainUnifiedHeader #btnHdrFilter{display:inline-flex!important}
