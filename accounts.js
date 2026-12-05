@@ -313,8 +313,8 @@ function renderFullStatementModalContent(){
     const ledItems = activeStatementItems(state.ledger)
       .filter(l => (String(l.from)===String(id) || String(l.to)===String(id)) && (isYearly ? String(l.date||'').startsWith(yStr) : monthKey(l.date)===ym))
       .map((l, idx)=>{
-        const fromA = state.accounts.find(a=>a.id===l.from)?.name || (isEn?'Cash':'كاش');
-        const toA = state.accounts.find(a=>a.id===l.to)?.name || (isEn?'Cash':'كاش');
+        const fromA = transferPartyName(l.from, isEn?'Cash':'كاش');
+        const toA = transferPartyName(l.to, isEn?'Cash':'كاش');
         const isFrom=String(l.from)===String(id);
       const ledgerCurrency=String(isFrom?(l.fromCurrency||l.currency||acc?.currency||'EGP'):(l.toCurrency||l.currency||acc?.currency||'EGP')).toUpperCase();
       const ledgerAmount=l.type==='transfer'?(isFrom?(l.fromAmount??l.amount):(l.toAmount??l.amount)):Number(l.delta??l.amount)||0;
@@ -376,6 +376,33 @@ function renderFullStatementModalContent(){
       if(cNameLow && String(t.accountLabel||'').trim().toLowerCase() === cNameLow) return true;
       return false;
     }).map((x, idx)=>normalizeCardStatementItem(x,card,idx));
+
+    // V15.3.125: حركات التحويل اللي طرفها البطاقة تظهر في كشف البطاقة
+    const cardLedgerItems = activeStatementItems(state.ledger)
+      .filter(l=>(String(l.from)===String(id)||String(l.to)===String(id))
+        && !(Array.isArray(l.cardOpsAdded) && l.cardOpsAdded.length) /* السحب ظاهر كعملية بطاقة، مش صف تحويل */
+        && (isYearly ? String(l.date||'').startsWith(yStr) : monthKey(l.date)===ym))
+      .map((l, idx)=>{
+        const isFrom=String(l.from)===String(id);
+        const otherName=transferPartyName(isFrom?l.to:l.from, isEn?'Cash':'كاش');
+        const amt=isFrom?(l.fromAmount??l.amount):(l.toAmount??l.amount);
+        return {
+          id:l.id,
+          type: isFrom ? 'expense' : 'income',
+          category: l.type==='transfer' ? (isEn?'Transfer':'تحويل') : (isEn?'Adjustment':'تسوية'),
+          subCategory:'',
+          title: (l.note && l.note !== 'تحويل بين الحسابات') ? l.note : (isFrom ? ('سحب إلى '+otherName) : ('سداد من '+otherName)),
+          note: l.note || '',
+          accountLabel: cName,
+          accountId: id,
+          amount: Number(amt)||0,
+          currency: cardCurrency,
+          date: l.date,
+          _kind: 'ledger',
+          _order: getItemTimestampOrder(l, 100000+idx)
+        };
+      });
+    combined = [...combined, ...cardLedgerItems];
   }
 
   if(stmtQ || stmtAdvFilter.dateFrom || stmtAdvFilter.dateTo || stmtAdvFilter.amountFrom || stmtAdvFilter.amountTo || stmtAdvFilter.type || stmtAdvFilter.cat){

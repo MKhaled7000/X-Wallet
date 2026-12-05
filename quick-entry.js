@@ -690,15 +690,19 @@ function quickCurrencySnapshot(amount,currency,date){
 }
 function updateQuickTransferPreview(){const el=document.getElementById('qmTransferPreview');if(el)el.style.display='none';}
 
+function qmEntityById(id){
+  return (state.accounts||[]).find(a=>String(a.id)===String(id)) || (state.cards||[]).find(c=>String(c.id)===String(id)) || null;
+}
 function renderQuickPickers(){
   let accItems = state.accounts.map(a=>({id:a.id, name:a.name, isCard:false}));
-  if(qmState.type === 'expense'){
+  // V15.3.125: البطاقات بتظهر في Expense و Income و Transfer
+  if(qmState.type === 'expense' || qmState.type === 'income' || qmState.type === 'transfer'){
     state.cards.forEach(c=>accItems.push({id:c.id, name:c.name, isCard:true}));
   }
   const selAcc = accItems.find(x=>x.id===qmState.accountId) || accItems[0];
   if(selAcc){
     qmState.accountId = selAcc.id;
-    qmState.isCard = (qmState.type === 'expense') && !!selAcc.isCard;
+    qmState.isCard = (qmState.type === 'expense' || qmState.type === 'income') && !!selAcc.isCard;
     document.getElementById('qmAccSelectedText').textContent = selAcc.name;
     setQmCardMode(qmState.cardMode);
   } else {
@@ -760,20 +764,28 @@ function renderQuickPickers(){
     }
   }
 
-  const toAcc = state.accounts.find(a=>a.id===qmState.toAccountId) || state.accounts.find(a=>a.id!==qmState.accountId) || state.accounts[0];
+  const toItems = [
+    ...state.accounts.map(a=>({id:a.id, name:a.name, isCard:false})),
+    ...state.cards.map(c=>({id:c.id, name:c.name, isCard:true}))
+  ];
+  const toAcc = toItems.find(a=>String(a.id)===String(qmState.toAccountId)) || toItems.find(a=>String(a.id)!==String(qmState.accountId)) || toItems[0];
   if(toAcc){
     qmState.toAccountId = toAcc.id;
     document.getElementById('qmToAccSelectedText').textContent = toAcc.name;
   }
-  document.getElementById('qmToAccGrid').innerHTML = state.accounts.map(a=>`
+  const toBtn = a => `
     <button type="button" class="qg-item ${a.id===qmState.toAccountId?'selected':''}"
-      onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', false)"
+      onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', ${a.isCard})"
       onpointerup="cancelQuickAccLongPress()"
       onpointermove="moveQuickAccLongPress(event)"
       onpointercancel="cancelQuickAccLongPress()"
       oncontextmenu="event.preventDefault()"
-      onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}selectQuickToAcc('${escJs(a.id)}')">${esc(a.name)}</button>
-  `).join('');
+      onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}selectQuickToAcc('${escJs(a.id)}')">${esc(a.name)}</button>`;
+  const toAccOnly = toItems.filter(x=>!x.isCard);
+  const toCardOnly = toItems.filter(x=>x.isCard);
+  document.getElementById('qmToAccGrid').innerHTML =
+    (toAccOnly.length ? `<div class="qm-acc-group-lbl">الحسابات</div><div class="quick-grid qm-sub-grid">${toAccOnly.map(toBtn).join('')}</div>` : '') +
+    (toCardOnly.length ? `<div class="qm-acc-group-lbl cards">البطاقات</div><div class="quick-grid qm-sub-grid">${toCardOnly.map(toBtn).join('')}</div>` : '');
 
   const tree = getActiveCatTree();
   const mainCats = Object.keys(tree);
@@ -848,6 +860,30 @@ function selectQuickSubCat(sc){
 }
 
 
+/* V15.3.125: تنفيذ حركة البطاقة في التحويل — سحب = مستحق يزيد، سداد = مستحق يقل */
+function applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,cleanFee,date,note){
+  const cardOpsAdded=[]; const cardCredits=[]; let feeFolded=false;
+  if(!fromCard && !toCard) return {ok:true, cardOpsAdded, cardCredits, feeFolded:false};
+  if(toCard){
+    const credit=applyCardCredit(toCard.id, receivedAmount);
+    if(credit.applied + 0.005 < receivedAmount){
+      revertCardCredit(credit.parts);
+      return {ok:false, message:'المستحق على بطاقة «'+toCard.name+'» أقل من المبلغ، مفيش مستحق يتخصم'};
+    }
+    cardCredits.push({cardId:toCard.id, parts:credit.parts});
+  }
+  if(fromCard){
+    const total=round2(amount + cleanFee);
+    const op=addCardDebtOp(fromCard.id, total, date, note?('سحب من البطاقة - '+note):'سحب من البطاقة');
+    if(!op){
+      cardCredits.forEach(c=>revertCardCredit(c.parts));
+      return {ok:false, message:'تعذر تسجيل الحركة على البطاقة'};
+    }
+    cardOpsAdded.push(op.id);
+    if(cleanFee>0) feeFolded=true;
+  }
+  return {ok:true, cardOpsAdded, cardCredits, feeFolded};
+}
 function saveQuickModal(){
   if(qmState.dock === 'calc' && qmState.calcExpr && /[+\-×÷]/.test(String(qmState.calcExpr).slice(1))){ return toast('اضغط = لحساب الناتج وإدراجه في المبلغ أولاً'); }
   const amount = num('qmAmount');
@@ -872,9 +908,16 @@ function saveQuickModal(){
     const transferToRate=transferValidation.toRate;
     const receivedAmount=convertCurrencyAmount(amount,transferFromCurrency,transferToCurrency,date,transferFromRate,transferToRate);
     const cleanFee = Math.max(0, fee);
+    const fromCard = (state.cards||[]).find(c=>String(c.id)===String(qmState.accountId)) || null;
+    const toCard = (state.cards||[]).find(c=>String(c.id)===String(qmState.toAccountId)) || null;
+    // V15.3.125: الطرف اللي بطاقة بيتعدل رصيدها بنفس منطق «إضافة رصيد» في شاشة البطاقة.
+    // من بطاقة = مستحق يزيد (سحب)، إلى بطاقة = مستحق يقل (سداد). الرسوم تتضاف على البطاقة لو هي المصدر.
     if(qmState.editId && qmState.editKind === 'ledger'){
       const l = state.ledger.find(x=>String(x.id)===String(qmState.editId));
       if(!l)return toast('التحويل المراد تعديله لم يعد موجوداً');
+      const oldOps=(l.cardOpsAdded||[]).map(id=>(state.cardOps||[]).find(o=>String(o.id)===String(id))).filter(Boolean).map(o=>JSON.parse(JSON.stringify(o)));
+      const oldCredits=JSON.parse(JSON.stringify(l.cardCredits||[]));
+      revertCardMovement(l);
       {
         l.from = qmState.accountId;
         l.to = qmState.toAccountId;
@@ -893,7 +936,21 @@ function saveQuickModal(){
         l.date = date;
         l.time = qmTimeVal;
       }
-      saveLinkedTransferFeeTransaction(l,cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
+      let editFeeFolded=false;
+      const editMove=applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,cleanFee,date,note);
+      if(!editMove.ok){
+        // رجّع الحركة القديمة زي ما كانت
+        if(oldOps.length) state.cardOps.push(...oldOps);
+        oldCredits.forEach(c=>reapplyCardCredit(c.parts));
+        l.cardOpsAdded=oldOps.map(o=>o.id);
+        l.cardCredits=oldCredits;
+        persist(); return toast(editMove.message);
+      }
+      l.cardOpsAdded=editMove.cardOpsAdded;
+      l.cardCredits=editMove.cardCredits;
+      editFeeFolded=editMove.feeFolded;
+      l.fee=editFeeFolded?cleanFee:0;
+      saveLinkedTransferFeeTransaction(l,editFeeFolded?0:cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
       persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تعديل التحويل ✓');
       return;
     }
@@ -919,8 +976,13 @@ function saveQuickModal(){
       time: qmTimeVal,
       createdAt: nowTs
     };
+    const move=applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,cleanFee,date,note);
+    if(!move.ok) return toast(move.message);
+    newLedger.cardOpsAdded=move.cardOpsAdded;
+    newLedger.cardCredits=move.cardCredits;
+    if(move.feeFolded) newLedger.fee=cleanFee;
     state.ledger.push(newLedger);
-    if(cleanFee>0)saveLinkedTransferFeeTransaction(newLedger,cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
+    if(cleanFee>0 && !move.feeFolded)saveLinkedTransferFeeTransaction(newLedger,cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
     persist(); refreshSecondaryFeeds(); closeQuickModal(); toast(cleanFee > 0 ? 'تم تسجيل التحويل والرسوم في معاملة مستقلة ✓' : 'تم تسجيل التحويل ✓');
     return;
   }
@@ -935,6 +997,15 @@ function saveQuickModal(){
     if(t){
       const cardOp=isCardPurchaseTx(t)?state.cardOps.find(o=>String(o.id)===String(String(t.source||'').replace('card-purchase:',''))):null;
       if(cardOp&&typeof canEditCardOperationFinancials==='function'&&!canEditCardOperationFinancials(cardOp,amount,date))return toast('لا يمكن تعديل مبلغ أو تاريخ عملية بطاقة بعد تسجيل سداد عليها. ألغِ السداد المرتبط أولاً ثم عدّل العملية.');
+      // V15.3.125: حركة على البطاقة (تحويل أو إضافة رصيد) — نرجع القديم ونطبق الجديد
+      if((Array.isArray(t.cardCredits) && t.cardCredits.length) || (Array.isArray(t.cardOpsAdded) && t.cardOpsAdded.length)){
+        const cId=(t.cardCredits&&t.cardCredits[0]&&t.cardCredits[0].cardId)||null;
+        revertCardMovement(t);
+        if(cId){
+          const credit=applyCardCredit(cId, amount);
+          t.cardCredits=[{cardId:cId, parts:credit.parts}];
+        }
+      }
       t.description = description;
       if(isCardPurchaseTx(t)){
         const opId = String(t.source||'').replace('card-purchase:','');
@@ -979,6 +1050,35 @@ function saveQuickModal(){
       }
     }
     persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تعديل الحركة ✓');
+    return;
+  }
+
+  if(qmState.isCard && qmState.type === 'income'){
+    // V15.3.125: Income على بطاقة = فلوس رجعت للبطاقة (استرداد) → المستحق يقل بنفس منطق «إضافة رصيد»
+    const card = state.cards.find(c=>c.id===qmState.accountId);
+    if(!card) return toast('اختر البطاقة');
+    const title = note || qmState.subCategory || qmState.category || 'إضافة رصيد على البطاقة';
+    const credit = applyCardCredit(card.id, amount);
+    if(credit.applied + 0.005 < amount){
+      revertCardCredit(credit.parts);
+      return toast('المستحق على البطاقة أقل من المبلغ، مفيش مستحق يتخصم');
+    }
+    state.transactions.push({
+      id: uid('tx'),
+      type: 'income',
+      title,
+      description,
+      category: qmState.category || 'استرداد',
+      subCategory: qmState.subCategory || '',
+      amount, date, time: qmTimeVal,
+      accountId: card.id,
+      accountLabel: card.name,
+      source: 'card-refund',
+      cardCredits: [{cardId: card.id, parts: credit.parts}],
+      ...currencySnapshot,
+      createdAt: nowTs
+    });
+    persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تسجيل الإضافة على البطاقة ✓');
     return;
   }
 

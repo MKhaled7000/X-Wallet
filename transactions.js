@@ -790,8 +790,8 @@ function renderTransactionsScreen(){
     : (isHomeYearly ? (state.ledger||[]).filter(l=>String(l.date||'').startsWith(yStrHome)) : (state.ledger||[]).filter(l=>monthKey(l.date)===m));
   const txList = rawTxSource.map((x, idx)=>({...x, _kind:'tx', _order: getItemTimestampOrder(x, idx)}));
   const ledList = rawLedSource.map((l, idx)=>{
-    const fromA = state.accounts.find(a=>a.id===l.from)?.name || (isEn?'Cash':'كاش');
-    const toA = state.accounts.find(a=>a.id===l.to)?.name || (isEn?'Cash':'كاش');
+    const fromA = transferPartyName(l.from, isEn?'Cash':'كاش');
+    const toA = transferPartyName(l.to, isEn?'Cash':'كاش');
     const feeTxt = (Number(l.fee)||0) > 0 ? ` (${isEn?'Fee':'رسوم'}: ${fmt(l.fee)})` : '';
     return {
       id: l.id,
@@ -1104,6 +1104,7 @@ function deleteAnyItem(id, kind){
         state.transactions=state.transactions.filter(t=>String(t.id)!==String(feeTx.id));
         if(typeof auditRecord==='function')auditRecord('حذف','معاملة',feeTx.id,feeTx,null);
       }
+      revertCardMovement(ledger);
       state.ledger=state.ledger.filter(x=>String(x.id)!==String(id));
       if(typeof auditRecord==='function')auditRecord('حذف','حركة حساب',ledger.id,ledger,null);
       persist(); refreshSecondaryFeeds(); toast('تم حذف التحويل ورسومه مع حفظ إمكانية الاستعادة ✓');
@@ -1132,6 +1133,7 @@ function deleteTransaction(id){
   showAppConfirm('إلغاء الحركة', 'سيتم إلغاء تأثير الحركة على الأرصدة مع الاحتفاظ بها في سجل المحذوفات لإمكانية استعادتها. هل تريد المتابعة؟', async()=>{
     const txObj = state.transactions.find(x=>String(x.id)===String(id));
     if(!txObj)return;
+    revertCardMovement(txObj);
     if(txObj.source==='card-payment'||txObj.source==='commitment-payment'||txObj.linkedCardPaymentRecordId||txObj.linkedCommitmentPaymentId){await cancelAndDeleteLinkedPaymentTx(txObj.id);refreshSecondaryFeeds();return;}
     state.cancelledTransactions=Array.isArray(state.cancelledTransactions)?state.cancelledTransactions:[];
     const clone=value=>value?JSON.parse(JSON.stringify(value)):null;

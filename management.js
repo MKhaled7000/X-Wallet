@@ -141,13 +141,26 @@ function getHistoricalCurrencyRate(code,date){
   return Number.isFinite(current)&&current>0?current:0;
 }
 function accountCurrency(accountOrId){return 'EGP';}
+/* V15.3.125: التحويل بيقبل حسابات أو بطاقات في أي من الطرفين. */
+function transferPartyById(id){
+  const acc=(state.accounts||[]).find(a=>String(a.id)===String(id));
+  if(acc) return {entity:acc, isCard:false};
+  const card=(state.cards||[]).find(c=>String(c.id)===String(id));
+  if(card) return {entity:card, isCard:true};
+  return null;
+}
+function transferPartyName(id, fallback){
+  const party=transferPartyById(id);
+  if(party) return party.entity.name;
+  return fallback===undefined ? '' : fallback;
+}
 function validateTransferCurrencies(fromId,toId,date=today(),lockedFromRate,lockedToRate){
-  const from=(state.accounts||[]).find(a=>String(a.id)===String(fromId));
-  const to=(state.accounts||[]).find(a=>String(a.id)===String(toId));
-  if(!from||!to)throw new Error('الحساب المحدد غير موجود');
+  const fromParty=transferPartyById(fromId);
+  const toParty=transferPartyById(toId);
+  if(!fromParty||!toParty)throw new Error('الحساب المحدد غير موجود');
   const fromCode='EGP',toCode='EGP';
   const fromRate=1,toRate=1;
-  return {currency:fromCode,fromCurrency:fromCode,toCurrency:toCode,fromRate,toRate,from,to};
+  return {currency:fromCode,fromCurrency:fromCode,toCurrency:toCode,fromRate,toRate,from:fromParty.entity,to:toParty.entity,fromIsCard:fromParty.isCard,toIsCard:toParty.isCard};
 }
 
 /* Operational helpers for the management screen. Forecasts are explicitly indicative. */

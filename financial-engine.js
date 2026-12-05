@@ -83,6 +83,112 @@ function cardOpsOutstandingFor(cardId,wallet=state){
 function cardTotalOutstanding(card,wallet=state){
   return round2(Math.max(0,Number(card.balance)||0) + cardOpsOutstandingFor(card.id,wallet));
 }
+/* V15.3.125: حركة على البطاقة بنفس منطق التطبيق
+   - مستحق يزيد (سحب/كاش أوت) = عملية بطاقة من نوع swipe زي شراء البطاقة في Expense
+   - مستحق يقل (سداد أو استرداد) = نفس اللي بيعمله السداد: الرصيد المسجل على البطاقة الأول، وبعدين العمليات المفتوحة الأقدم أولاً */
+function addCardDebtOp(cardId, amount, date, title, wallet=state){
+  const card=(wallet.cards||[]).find(c=>String(c.id)===String(cardId));
+  const amt=round2(Number(amount)||0);
+  if(!card || amt<=0) return null;
+  const op={
+    id:uid('op'), cardId:card.id, type:'swipe', title:title||'سحب من البطاقة',
+    amount:amt, date, currency:String(card.currency||'EGP').toUpperCase(),
+    paid:0, dueDate:(typeof dueDateFor==='function'?dueDateFor(card,date):''),
+    source:'card-transfer', createdAt:Date.now()
+  };
+  wallet.cardOps=wallet.cardOps||[];
+  wallet.cardOps.push(op);
+  return op;
+}
+function applyCardCredit(cardId, amount, wallet=state){
+  const card=(wallet.cards||[]).find(c=>String(c.id)===String(cardId));
+  const total=round2(Number(amount)||0);
+  if(!card || total<=0) return {applied:0, remaining:total, parts:[]};
+  let left=total; const parts=[];
+  const bal=round2(Number(card.balance)||0);
+  if(bal>0){
+    const take=round2(Math.min(bal,left));
+    card.balance=round2(bal-take); left=round2(left-take);
+    parts.push({kind:'balance', cardId:card.id, amount:take});
+  }
+  const ops=(wallet.cardOps||[])
+    .filter(o=>!o.deletedAt&&String(o.cardId)===String(cardId))
+    .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  for(const op of ops){
+    if(left<=0) break;
+    if(op.type==='installment'){
+      const feeRem=round2(Math.max(0,(Number(op.feeDue)||0)-(Number(op.feePaid)||0)));
+      if(feeRem>0){
+        const take=round2(Math.min(feeRem,left));
+        op.feePaid=round2((Number(op.feePaid)||0)+take); left=round2(left-take);
+        parts.push({kind:'card_fee', cardId:card.id, opId:op.id, amount:take});
+      }
+      for(const sc of (op.schedules||[])){
+        if(left<=0) break;
+        const rem=round2(Math.max(0,(Number(sc.amount)||0)-(Number(sc.paid)||0)));
+        if(rem<=0) continue;
+        const take=round2(Math.min(rem,left));
+        sc.paid=round2((Number(sc.paid)||0)+take); left=round2(left-take);
+        parts.push({kind:'card_inst', cardId:card.id, opId:op.id, month:sc.month, amount:take});
+      }
+    } else {
+      const rem=round2(Math.max(0,(Number(op.amount)||0)-(Number(op.paid)||0)));
+      if(rem<=0) continue;
+      const take=round2(Math.min(rem,left));
+      op.paid=round2((Number(op.paid)||0)+take); left=round2(left-take);
+      parts.push({kind:'card_swipe', cardId:card.id, opId:op.id, amount:take});
+    }
+  }
+  return {applied:round2(total-left), remaining:left, parts};
+}
+function revertCardCredit(parts, wallet=state){
+  if(!Array.isArray(parts)) return;
+  const card=(id)=>(wallet.cards||[]).find(c=>String(c.id)===String(id));
+  parts.forEach(pt=>{
+    const amt=round2(Number(pt.amount)||0);
+    if(!(amt>0)) return;
+    if(pt.kind==='balance'){
+      // الرصيد المسجل مش مربوط ببطاقة واحدة في السجل، فبنرجعه على البطاقة صاحبة الحركة
+      if(pt.cardId){ const c=card(pt.cardId); if(c) c.balance=round2((Number(c.balance)||0)+amt); }
+      return;
+    }
+    const op=(wallet.cardOps||[]).find(o=>String(o.id)===String(pt.opId));
+    if(!op) return;
+    if(pt.kind==='card_fee') op.feePaid=round2(Math.max(0,(Number(op.feePaid)||0)-amt));
+    else if(pt.kind==='card_inst'){
+      const sc=(op.schedules||[]).find(x=>String(x.month)===String(pt.month));
+      if(sc) sc.paid=round2(Math.max(0,(Number(sc.paid)||0)-amt));
+    } else op.paid=round2(Math.max(0,(Number(op.paid)||0)-amt));
+  });
+}
+function reapplyCardCredit(parts, wallet=state){
+  if(!Array.isArray(parts)) return;
+  parts.forEach(pt=>{
+    const amt=round2(Number(pt.amount)||0);
+    if(!(amt>0)) return;
+    if(pt.kind==='balance'){
+      const c=(wallet.cards||[]).find(x=>String(x.id)===String(pt.cardId));
+      if(c) c.balance=round2((Number(c.balance)||0)+amt);
+      return;
+    }
+    const op=(wallet.cardOps||[]).find(o=>String(o.id)===String(pt.opId));
+    if(!op) return;
+    if(pt.kind==='card_fee') op.feePaid=round2((Number(op.feePaid)||0)+amt);
+    else if(pt.kind==='card_inst'){
+      const sc=(op.schedules||[]).find(x=>String(x.month)===String(pt.month));
+      if(sc) sc.paid=round2((Number(sc.paid)||0)+amt);
+    } else op.paid=round2((Number(op.paid)||0)+amt);
+  });
+}
+function revertCardMovement(record, wallet=state){
+  if(!record) return;
+  if(Array.isArray(record.cardOpsAdded) && record.cardOpsAdded.length){
+    wallet.cardOps=(wallet.cardOps||[]).filter(o=>!record.cardOpsAdded.some(id=>String(id)===String(o.id)));
+  }
+  if(Array.isArray(record.cardCredits)){
+    record.cardCredits.forEach(c=>revertCardCredit(c.parts, wallet));
+  }
+}
 function cardCurrentAvailable(card){
   const lim=Number(card.limit)||0;
   if(lim<=0) return 0;
