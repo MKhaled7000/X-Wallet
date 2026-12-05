@@ -63,7 +63,7 @@ function paintAnalyticsStatSel(){
     const box=document.getElementById(id);const sm=box&&box.querySelector('small');if(!sm)return;
     const on=activeReportTab===k;
     box.classList.toggle('stat-selected',on);
-    if(on){sm.style.setProperty('color','var(--mint)','important');sm.style.setProperty('font-weight','400','important');}
+    if(on){sm.style.setProperty('color','var(--text)','important');sm.style.setProperty('font-weight','400','important');}
     else{sm.style.removeProperty('color');sm.style.removeProperty('font-weight');}
   });
 }

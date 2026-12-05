@@ -7825,9 +7825,17 @@ html[data-theme][data-mode] body #wallet .mm-stats-card .mm-stat-box.stat-select
 html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b{
   position:relative!important;display:inline-block!important;
 }
-html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b::after{
-  content:"";position:absolute;inset-inline:0;bottom:-6px;height:3px;border-radius:999px;
-  background:var(--xw-red);display:block;
+/* V15.3.107: المؤشر بقى قوس بيحيط بالخلية المختارة (خط تحت + طرفين طالعين) */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected{
+  position:relative!important;
+}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected{
+  background-image:linear-gradient(var(--xw-red),var(--xw-red)),
+    linear-gradient(var(--xw-red),var(--xw-red)),
+    linear-gradient(var(--xw-red),var(--xw-red))!important;
+  background-repeat:no-repeat!important;
+  background-size:2px 26px,2px 26px,100% 2px!important;
+  background-position:0 100%,100% 100%,0 100%!important;
 }
 @media (max-width:380px){
   html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important}
@@ -7838,3 +7846,9 @@ html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:first-c
 html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-child small{color:var(--text-sub)!important}
 html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:first-child b,
 html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-child b{color:var(--text)!important}
+
+/* V15.3.107: شريط التابات السفلي بنفس درجة خلفية الصفحة بالظبط في كل الثيمات */
+html[data-theme][data-mode] body nav.bottom{
+  background:var(--bg)!important;background-color:var(--bg)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
