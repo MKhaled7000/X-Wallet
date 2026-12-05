@@ -319,7 +319,7 @@ function buildSvgLineChartWithYAxis(monthTotals, isInc){
 
   const dotsAndLabelsHtml = pts.map(p => `
     <circle class="line-pt-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="transparent" style="cursor:pointer" onclick="onLineChartPointTap(${p.m}, ${p.val}, this)"/>
-    <circle class="line-pt-dot" data-m="${p.m}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${strokeColor}" stroke="var(--panel)" stroke-width="1.5" style="pointer-events:none;transition:r .15s"/>
+    <circle class="line-pt-dot" data-m="${p.m}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${strokeColor}" stroke="var(--panel)" stroke-width="1.5" style="pointer-events:none;transition:r .15s"/>
     ${p.val > 0 ? `<text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" fill="var(--text)" font-size="8.5" text-anchor="middle">${fmtInt(p.val)}</text>` : ''}
     <text x="${p.x.toFixed(1)}" y="${h - 7}" fill="var(--muted)" font-size="9" text-anchor="middle">${p.m}</text>
   `).join('');
@@ -336,7 +336,7 @@ function buildSvgLineChartWithYAxis(monthTotals, isInc){
       ${gridHtml}
       ${axesHtml}
       <polygon points="${areaPoints}" fill="url(#lineAreaGrad)"/>
-      <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>
+      <polyline fill="none" stroke="${strokeColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>
       ${dotsAndLabelsHtml}
     </svg>
   `;

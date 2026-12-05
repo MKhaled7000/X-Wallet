@@ -7942,9 +7942,6 @@ html[data-theme][data-mode] body #analytics .subcat-table td.num{font-size:12px!
 /* V15.3.117: صيغة التاريخ في شاشة الإدخال — اليوم | التاريخ | الوقت — بمقاس يصمد على 393 و360 */
 html[data-theme="mizan"] body #qmDateTrigger .qm-dt-sep{color:var(--muted)!important;margin:0 2px!important;font-weight:300!important}
 html[data-theme="mizan"] body #qmDateRow #qmDateTrigger{max-width:100%!important}
-html[data-theme="mizan"] body #qmDateRow #qmTimeInline{margin-left:2px!important}
-html[data-theme="mizan"] body #qmDateRow :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM){font-size:11.4px!important}
-@media (max-width:380px){html[data-theme="mizan"] body #qmDateRow :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM){font-size:10.4px!important}}
 
 /* V15.3.117: أزرار شاشة الإدخال فريم بلون لكل زرار (نسخ أزرق / حفظ أخضر / حذف أحمر) بدون زرار إلغاء */
 html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions #qmBtnCopyExisting{background:transparent!important;border:1px solid var(--blue)!important;color:var(--blue)!important}
@@ -7958,3 +7955,30 @@ html[data-theme][data-mode] body #analytics .subcat-table td b{font-size:11px!im
 html[data-theme][data-mode] body #analytics .subcat-table tbody tr:not(.total-row) td:first-child b{color:var(--muted)!important}
 html[data-theme][data-mode] body #analytics .subcat-table tbody tr:not(.total-row) td:nth-child(2){font-size:11px!important;font-weight:300!important;color:var(--muted)!important}
 html[data-theme][data-mode] body #analytics .subcat-table td.num b{font-size:12px!important;font-weight:400!important}
+
+/* V15.3.118: كل قيم شاشة الإدخال شكل واحد — نفس المقاس والوزن واللون (التاريخ والحساب والتصنيف والمبلغ والملاحظة) */
+html[data-theme="mizan"] body #qmScrollArea #qmUpperScroll :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM,#qmAccSelectedText,#qmCatSelectedText,#qmAmount,#qmNote){font-size:12px!important;font-weight:400!important;color:var(--text)!important}
+html[data-theme="mizan"] body #qmDateTrigger .qm-dt-sep{margin:0 1px!important}
+html[data-theme="mizan"] body #qmDateRow #qmTimeInline{margin-left:0!important}
+@media (max-width:380px){
+html[data-theme="mizan"] body #qmScrollArea #qmUpperScroll :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM,#qmAccSelectedText,#qmCatSelectedText,#qmAmount,#qmNote){font-size:11.4px!important}
+html[data-theme="mizan"] body #qmDateTrigger .qm-dt-sep{margin:0!important}
+html[data-theme="mizan"] body #qmDateRow #qmRecurWrap{margin-left:0!important}
+html[data-theme="mizan"] body #qmDateRow #qmRecurringBtn{width:26px!important;min-width:26px!important}
+}
+
+/* V15.3.118: فريم الحساب/البطاقة المختارة أرفع — 1 بكسل بدل فريم + ظل داخلي */
+html[data-theme="mizan"] body .qm-bottom-dock :is(.mm-cat-item.active,.qg-item.selected){box-shadow:inset 0 0 0 1px var(--mint)!important;border-color:transparent!important}
+
+/* V15.3.118: كلمة الحسابات أخضر والبطاقات برتقالي في شاشة الإدخال وشاشة المحفظة (والأيقونة تتبع اللون) */
+html[data-theme="mizan"] body .qm-acc-group-lbl{color:#3ecf8e!important}
+html[data-theme="mizan"] body .qm-acc-group-lbl.cards{color:#f59a3c!important}
+html[data-theme="mizan"] body #accountsSectionCard .wth-left,
+html[data-theme="mizan"] body #accountsSectionCard .wth-title{color:#3ecf8e!important}
+html[data-theme="mizan"] body #cardsSectionCard .wth-left,
+html[data-theme="mizan"] body #cardsSectionCard .wth-title{color:#f59a3c!important}
+
+/* V15.3.118: خط شاشة الخطة — العناوين وصفوف السنوات 11px، وكلمة السنة رمادي زي الشهور */
+html[data-theme="mizan"] body #planTableWrap .plan-r1 :is(th,td){font-size:11px!important}
+html[data-theme="mizan"] body #planTableWrap .plan-r1 th.plan-year,
+html[data-theme="mizan"] body #planTableWrap .plan-r1 th.plan-corner{color:var(--text-sub)!important}
