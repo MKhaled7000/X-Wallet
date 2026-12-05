@@ -7837,11 +7837,12 @@ html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .
 html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected{
   background-image:none!important;
 }
-/* V15.3.109: فريم الخلية المختارة كيرف انسيابي بحدود ناعمة، بعيد عن الخط الفاصل بين الأعمدة، ونازل تحت بعيد عن الكلمة */
-html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected::after{
-  content:'';position:absolute;pointer-events:none;box-sizing:border-box;
-  inset-inline:10px;bottom:-2px;height:21px;
-  border:2px solid var(--xw-red);border-radius:11px;
+/* V15.3.110: فريم الخلية المختارة كيرف انسيابي — على ::before عشان خط الفاصل الرأسي على ::after ميتلمسش */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected::before{
+  content:''!important;display:block!important;position:absolute!important;pointer-events:none!important;box-sizing:border-box!important;
+  top:auto!important;bottom:-2px!important;height:21px!important;width:auto!important;
+  left:10px!important;right:10px!important;inset-inline:10px!important;
+  border:2px solid var(--xw-red)!important;border-radius:11px!important;background:none!important;
 }
 @media (max-width:380px){
   html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important}
