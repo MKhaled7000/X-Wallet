@@ -7781,3 +7781,7 @@ html body #planModal .plan-sheet tbody td.exp,
 html body #planModal .plan-sheet tbody td.plan-c.exp{color:var(--xw-red)!important}
 /* النقطة في أول السطر الإنجليزي: كل سطر ياخد اتجاه أول حرف فيه */
 html body .empty{unicode-bidi:plaintext!important}
+
+/* V15.3.105: أسهم التاريخ أبيض في كل الشاشات والنوافذ، مش بس صفحات الهيدر */
+html[data-theme][data-mode] body .step-arrow{color:var(--text)!important}
+html[data-theme][data-mode] body .step-arrow svg{stroke:currentColor!important}
