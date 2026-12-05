@@ -7985,3 +7985,11 @@ html[data-theme="mizan"] body #planTableWrap .plan-r1 th.plan-corner{color:var(-
 
 /* V15.3.120: قيم شاشة الإدخال (اليمين) بنفس شكل العناوين (الشمال) — نفس اللون والمقاس والوزن */
 html[data-theme="mizan"] body #qmScrollArea #qmUpperScroll :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM,#qmAccSelectedText,#qmCatSelectedText,#qmAmount,#qmNote){color:var(--muted)!important}
+
+/* V15.3.121: أسماء الحسابات والبطاقات في الدوك تحت بنفس مقاس القيم فوق (12px، و11.4 تحت 380) */
+html[data-theme] body .qm-bottom-dock .qg-item,
+html[data-theme] body .qm-bottom-dock .mm-cat-item span{font-size:12px!important}
+@media (max-width:380px){
+html[data-theme] body .qm-bottom-dock .qg-item,
+html[data-theme] body .qm-bottom-dock .mm-cat-item span{font-size:11.4px!important}
+}
