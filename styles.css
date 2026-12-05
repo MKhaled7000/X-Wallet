@@ -8007,3 +8007,8 @@ html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn{border:1px 
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.inc.active{border-color:var(--blue)!important;color:var(--blue)!important;background:color-mix(in srgb,var(--blue) 10%,transparent)!important}
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.exp.active{border-color:var(--red)!important;color:var(--red)!important;background:color-mix(in srgb,var(--red) 10%,transparent)!important}
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn.active{border-color:#3ecf8e!important;color:#3ecf8e!important;background:color-mix(in srgb,#3ecf8e 10%,transparent)!important}
+
+/* V15.3.123: فريم التاب بلونه بس لما يكون مختار — التانيين بدون فريم */
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.inc:not(.active),
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.exp:not(.active),
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn:not(.active){border-color:transparent!important;background:transparent!important;color:var(--muted)!important}
