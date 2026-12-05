@@ -7858,7 +7858,14 @@ html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-chi
 html[data-theme][data-mode] body nav.bottom{
   background:var(--bg)!important;background-color:var(--bg)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  /* V15.3.111: شيلنا الحد الأعلى والظل — كانوا هما الخط الفاصل اللي محمد شايفه */
+  border:0!important;border-top:0!important;outline:0!important;
+  box-shadow:none!important;
 }
+html[data-theme][data-mode] body nav.bottom::before,
+html[data-theme][data-mode] body nav.bottom::after{display:none!important;content:none!important}
+html[data-theme][data-mode] body nav.bottom > button,
+html[data-theme][data-mode] body nav.bottom .nav{border:0!important;box-shadow:none!important}
 
 /* V15.3.108: عرض فريم التاريخ ثابت لكل الشهور (مقاس أطول اسم شهر) ومش بيتغير من شهر لشهر */
 html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
