@@ -7678,7 +7678,8 @@ html[data-theme][data-mode] body #trans #transDailyMainWrap > .mm-stats-card.com
 
 /* 3) أيقونات الهيدر ثابتة في مكانها، وزر الإلغاء شمالها؛ وفاصل شريط البحث الزيادة */
 html body #mainUnifiedHeader .utb-right{margin-inline-start:auto!important}
-html body #mainUnifiedHeader .utb-right > #btnCancelFilterTop{order:-1!important}
+html body #mainUnifiedHeader .utb-right > #btnCancelFilterTop{order:-1!important;margin-inline-end:auto!important}
+html body #mainUnifiedHeader .utb-right{justify-content:flex-end!important}
 html[data-header-style="divider"] #trans .trans-search-drawer .mm-inline-search-bar{border-right:0!important}
 
 /* 6) شريط الدخل/المصروفات/الصافي: عنوان 11/400 بلون النص، رقم 12/300، والألوان الموحّدة */
@@ -7716,10 +7717,10 @@ html[data-theme][data-mode] body #analytics #repCatBreakdownList > .listitem > .
 html[data-theme][data-mode] body #analytics #repCatBreakdownList > .listitem > strong{flex:0 0 96px!important;width:96px!important;min-width:96px!important;max-width:96px!important;text-align:right!important;font-variant-numeric:tabular-nums!important;direction:ltr!important}
 
 /* 10) المحفظة: المصروفات أحمر والباقي أزرق (هيدر وصفوف) */
-html[data-theme][data-mode] body #wallet :is(.accounts-head,.cards-head) .wth-col-box:nth-child(1) small{color:var(--xw-red)!important}
-html[data-theme][data-mode] body #wallet :is(.accounts-head,.cards-head) .wth-col-box:nth-child(1) b{color:var(--xw-red)!important}
-html[data-theme][data-mode] body #wallet :is(.accounts-head,.cards-head) .wth-col-box:nth-child(2) small{color:var(--xw-blue)!important}
-html[data-theme][data-mode] body #wallet :is(.accounts-head,.cards-head) .wth-col-box:nth-child(2) b{color:var(--xw-blue)!important}
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:first-child :is(small,b),
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-child :is(small,b){color:var(--xw-red)!important}
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:last-child :is(small,b),
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:last-child :is(small,b){color:var(--xw-blue)!important}
 html[data-theme][data-mode] body #wallet .xw-wcols > span:first-child{color:var(--xw-red)!important}
 html[data-theme][data-mode] body #wallet .xw-wcols > span.blue{color:var(--xw-blue)!important}
 html[data-theme][data-mode] body #wallet .xw-wcols > span.red{color:var(--xw-red)!important}
