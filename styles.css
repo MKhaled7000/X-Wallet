@@ -7180,7 +7180,7 @@ html[data-theme="mizan"][data-mode="dark"] body #trans .mm-stat-box small{color:
 html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff!important}
 html[data-theme="mizan"][data-mode="dark"] body #trans #expenseHero{color:#ff6155!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#btnQuickNight,#btnToggleTransSearchHdr){color:#fff!important}
-html[data-theme="mizan"][data-mode="dark"] body #trans .day-head-right span{color:#fff!important}
+html[data-theme="mizan"][data-mode="dark"] body :is(#trans,#analytics) .day-head-right span{color:#fff!important}
 /* 15.3.73 Mizan: strip columns at 1/6, 1/2, 5/6 of width (Money Manager) and label-number baseline gap 4.1vw */
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stats{margin-inline:-28px!important;width:100vw!important;flex:0 0 100vw!important;max-width:none!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{margin-bottom:calc(4.1vw - 15.4px)!important}
@@ -7284,7 +7284,7 @@ html[data-theme="mizan"][data-mode="dark"] body :is(#homePeriodLabel,#repPeriodL
 html[data-theme="mizan"][data-mode="dark"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stat-box small{color:#fff!important}
 html[data-theme="mizan"][data-mode="dark"] body :is(#repStatsNet,#stmtNetHero){color:#fff!important}
 /* 15.3.95 Mizan: strip figures 12px, day header date softer, transfer rows align with other rows */
-html[data-theme="mizan"][data-mode="dark"] body #trans .day-head-right span{color:#bcbdbf!important}
+html[data-theme="mizan"][data-mode="dark"] body :is(#trans,#analytics) .day-head-right span{color:#bcbdbf!important}
 html[data-theme="mizan"] body #trans .tx-row-xfer .tx-cat-col{min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;width:78px!important}
 
 /* 15.3.96 Mizan: one type scale by role (Transactions sizes) + light gray dock bars + framed selection */
@@ -7837,13 +7837,18 @@ html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .
 html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected{
   background-image:none!important;
 }
-/* V15.3.110: فريم الخلية المختارة كيرف انسيابي — على ::before عشان خط الفاصل الرأسي على ::after ميتلمسش */
-html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected::before{
-  content:''!important;display:block!important;position:absolute!important;pointer-events:none!important;box-sizing:border-box!important;
-  top:auto!important;bottom:-2px!important;height:21px!important;width:auto!important;
-  left:10px!important;right:10px!important;inset-inline:10px!important;
-  border:2px solid var(--xw-red)!important;border-radius:11px!important;background:none!important;
+/* V15.3.115: الفريم بقى حوالين الرقم نفسه — بياخد مقاسه منه، فمش بيقطع الأرقام ولا بيبقى أعرض منه */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b{
+  position:relative!important;display:inline-block!important;
 }
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b::after{
+  content:''!important;position:absolute!important;pointer-events:none!important;box-sizing:border-box!important;
+  top:auto!important;bottom:-5px!important;height:8px!important;left:50%!important;right:auto!important;width:calc(100vw / 3.7)!important;transform:translateX(-50%)!important;
+  background:currentColor!important;border:0!important;
+  -webkit-clip-path:polygon(0.00% 7.25%, 0.91% 17.31%, 1.82% 26.89%, 2.73% 35.98%, 3.64% 44.56%, 4.55% 52.62%, 5.45% 60.14%, 6.36% 67.10%, 7.27% 73.48%, 8.18% 79.26%, 9.09% 84.39%, 10.00% 88.84%, 10.91% 92.55%, 11.82% 95.41%, 12.73% 97.24%, 13.64% 97.50%, 14.55% 97.50%, 15.45% 97.50%, 16.36% 97.50%, 17.27% 97.50%, 18.18% 97.50%, 19.09% 97.50%, 20.00% 97.50%, 20.91% 97.50%, 21.82% 97.50%, 22.73% 97.50%, 23.64% 97.50%, 24.55% 97.50%, 25.45% 97.50%, 26.36% 97.50%, 27.27% 97.50%, 28.18% 97.50%, 29.09% 97.50%, 30.00% 97.50%, 30.91% 97.50%, 31.82% 97.50%, 32.73% 97.50%, 33.64% 97.50%, 34.55% 97.50%, 35.45% 97.50%, 36.36% 97.50%, 37.27% 97.50%, 38.18% 97.50%, 39.09% 97.50%, 40.00% 97.50%, 40.91% 97.50%, 41.82% 97.50%, 42.73% 97.50%, 43.64% 97.50%, 44.55% 97.50%, 45.45% 97.50%, 46.36% 97.50%, 47.27% 97.50%, 48.18% 97.50%, 49.09% 97.50%, 50.00% 97.50%, 50.91% 97.50%, 51.82% 97.50%, 52.73% 97.50%, 53.64% 97.50%, 54.55% 97.50%, 55.45% 97.50%, 56.36% 97.50%, 57.27% 97.50%, 58.18% 97.50%, 59.09% 97.50%, 60.00% 97.50%, 60.91% 97.50%, 61.82% 97.50%, 62.73% 97.50%, 63.64% 97.50%, 64.55% 97.50%, 65.45% 97.50%, 66.36% 97.50%, 67.27% 97.50%, 68.18% 97.50%, 69.09% 97.50%, 70.00% 97.50%, 70.91% 97.50%, 71.82% 97.50%, 72.73% 97.50%, 73.64% 97.50%, 74.55% 97.50%, 75.45% 97.50%, 76.36% 97.50%, 77.27% 97.50%, 78.18% 97.50%, 79.09% 97.50%, 80.00% 97.50%, 80.91% 97.50%, 81.82% 97.50%, 82.73% 97.50%, 83.64% 97.50%, 84.55% 97.50%, 85.45% 97.50%, 86.36% 97.50%, 87.27% 97.24%, 88.18% 95.41%, 89.09% 92.55%, 90.00% 88.84%, 90.91% 84.39%, 91.82% 79.26%, 92.73% 73.48%, 93.64% 67.10%, 94.55% 60.14%, 95.45% 52.62%, 96.36% 44.56%, 97.27% 35.98%, 98.18% 26.89%, 99.09% 17.31%, 100.00% 7.25%, 100.00% 2.75%, 99.09% 11.24%, 98.18% 19.26%, 97.27% 26.80%, 96.36% 33.85%, 95.45% 40.39%, 94.55% 46.41%, 93.64% 51.88%, 92.73% 56.80%, 91.82% 61.14%, 90.91% 64.86%, 90.00% 67.93%, 89.09% 70.29%, 88.18% 71.88%, 87.27% 72.53%, 86.36% 72.50%, 85.45% 72.50%, 84.55% 72.50%, 83.64% 72.50%, 82.73% 72.50%, 81.82% 72.50%, 80.91% 72.50%, 80.00% 72.50%, 79.09% 72.50%, 78.18% 72.50%, 77.27% 72.50%, 76.36% 72.50%, 75.45% 72.50%, 74.55% 72.50%, 73.64% 72.50%, 72.73% 72.50%, 71.82% 72.50%, 70.91% 72.50%, 70.00% 72.50%, 69.09% 72.50%, 68.18% 72.50%, 67.27% 72.50%, 66.36% 72.50%, 65.45% 72.50%, 64.55% 72.50%, 63.64% 72.50%, 62.73% 72.50%, 61.82% 72.50%, 60.91% 72.50%, 60.00% 72.50%, 59.09% 72.50%, 58.18% 72.50%, 57.27% 72.50%, 56.36% 72.50%, 55.45% 72.50%, 54.55% 72.50%, 53.64% 72.50%, 52.73% 72.50%, 51.82% 72.50%, 50.91% 72.50%, 50.00% 72.50%, 49.09% 72.50%, 48.18% 72.50%, 47.27% 72.50%, 46.36% 72.50%, 45.45% 72.50%, 44.55% 72.50%, 43.64% 72.50%, 42.73% 72.50%, 41.82% 72.50%, 40.91% 72.50%, 40.00% 72.50%, 39.09% 72.50%, 38.18% 72.50%, 37.27% 72.50%, 36.36% 72.50%, 35.45% 72.50%, 34.55% 72.50%, 33.64% 72.50%, 32.73% 72.50%, 31.82% 72.50%, 30.91% 72.50%, 30.00% 72.50%, 29.09% 72.50%, 28.18% 72.50%, 27.27% 72.50%, 26.36% 72.50%, 25.45% 72.50%, 24.55% 72.50%, 23.64% 72.50%, 22.73% 72.50%, 21.82% 72.50%, 20.91% 72.50%, 20.00% 72.50%, 19.09% 72.50%, 18.18% 72.50%, 17.27% 72.50%, 16.36% 72.50%, 15.45% 72.50%, 14.55% 72.50%, 13.64% 72.50%, 12.73% 72.53%, 11.82% 71.88%, 10.91% 70.29%, 10.00% 67.93%, 9.09% 64.86%, 8.18% 61.14%, 7.27% 56.80%, 6.36% 51.88%, 5.45% 46.41%, 4.55% 40.39%, 3.64% 33.85%, 2.73% 26.80%, 1.82% 19.26%, 0.91% 11.24%, 0.00% 2.75%)!important;
+  clip-path:polygon(0.00% 7.25%, 0.91% 17.31%, 1.82% 26.89%, 2.73% 35.98%, 3.64% 44.56%, 4.55% 52.62%, 5.45% 60.14%, 6.36% 67.10%, 7.27% 73.48%, 8.18% 79.26%, 9.09% 84.39%, 10.00% 88.84%, 10.91% 92.55%, 11.82% 95.41%, 12.73% 97.24%, 13.64% 97.50%, 14.55% 97.50%, 15.45% 97.50%, 16.36% 97.50%, 17.27% 97.50%, 18.18% 97.50%, 19.09% 97.50%, 20.00% 97.50%, 20.91% 97.50%, 21.82% 97.50%, 22.73% 97.50%, 23.64% 97.50%, 24.55% 97.50%, 25.45% 97.50%, 26.36% 97.50%, 27.27% 97.50%, 28.18% 97.50%, 29.09% 97.50%, 30.00% 97.50%, 30.91% 97.50%, 31.82% 97.50%, 32.73% 97.50%, 33.64% 97.50%, 34.55% 97.50%, 35.45% 97.50%, 36.36% 97.50%, 37.27% 97.50%, 38.18% 97.50%, 39.09% 97.50%, 40.00% 97.50%, 40.91% 97.50%, 41.82% 97.50%, 42.73% 97.50%, 43.64% 97.50%, 44.55% 97.50%, 45.45% 97.50%, 46.36% 97.50%, 47.27% 97.50%, 48.18% 97.50%, 49.09% 97.50%, 50.00% 97.50%, 50.91% 97.50%, 51.82% 97.50%, 52.73% 97.50%, 53.64% 97.50%, 54.55% 97.50%, 55.45% 97.50%, 56.36% 97.50%, 57.27% 97.50%, 58.18% 97.50%, 59.09% 97.50%, 60.00% 97.50%, 60.91% 97.50%, 61.82% 97.50%, 62.73% 97.50%, 63.64% 97.50%, 64.55% 97.50%, 65.45% 97.50%, 66.36% 97.50%, 67.27% 97.50%, 68.18% 97.50%, 69.09% 97.50%, 70.00% 97.50%, 70.91% 97.50%, 71.82% 97.50%, 72.73% 97.50%, 73.64% 97.50%, 74.55% 97.50%, 75.45% 97.50%, 76.36% 97.50%, 77.27% 97.50%, 78.18% 97.50%, 79.09% 97.50%, 80.00% 97.50%, 80.91% 97.50%, 81.82% 97.50%, 82.73% 97.50%, 83.64% 97.50%, 84.55% 97.50%, 85.45% 97.50%, 86.36% 97.50%, 87.27% 97.24%, 88.18% 95.41%, 89.09% 92.55%, 90.00% 88.84%, 90.91% 84.39%, 91.82% 79.26%, 92.73% 73.48%, 93.64% 67.10%, 94.55% 60.14%, 95.45% 52.62%, 96.36% 44.56%, 97.27% 35.98%, 98.18% 26.89%, 99.09% 17.31%, 100.00% 7.25%, 100.00% 2.75%, 99.09% 11.24%, 98.18% 19.26%, 97.27% 26.80%, 96.36% 33.85%, 95.45% 40.39%, 94.55% 46.41%, 93.64% 51.88%, 92.73% 56.80%, 91.82% 61.14%, 90.91% 64.86%, 90.00% 67.93%, 89.09% 70.29%, 88.18% 71.88%, 87.27% 72.53%, 86.36% 72.50%, 85.45% 72.50%, 84.55% 72.50%, 83.64% 72.50%, 82.73% 72.50%, 81.82% 72.50%, 80.91% 72.50%, 80.00% 72.50%, 79.09% 72.50%, 78.18% 72.50%, 77.27% 72.50%, 76.36% 72.50%, 75.45% 72.50%, 74.55% 72.50%, 73.64% 72.50%, 72.73% 72.50%, 71.82% 72.50%, 70.91% 72.50%, 70.00% 72.50%, 69.09% 72.50%, 68.18% 72.50%, 67.27% 72.50%, 66.36% 72.50%, 65.45% 72.50%, 64.55% 72.50%, 63.64% 72.50%, 62.73% 72.50%, 61.82% 72.50%, 60.91% 72.50%, 60.00% 72.50%, 59.09% 72.50%, 58.18% 72.50%, 57.27% 72.50%, 56.36% 72.50%, 55.45% 72.50%, 54.55% 72.50%, 53.64% 72.50%, 52.73% 72.50%, 51.82% 72.50%, 50.91% 72.50%, 50.00% 72.50%, 49.09% 72.50%, 48.18% 72.50%, 47.27% 72.50%, 46.36% 72.50%, 45.45% 72.50%, 44.55% 72.50%, 43.64% 72.50%, 42.73% 72.50%, 41.82% 72.50%, 40.91% 72.50%, 40.00% 72.50%, 39.09% 72.50%, 38.18% 72.50%, 37.27% 72.50%, 36.36% 72.50%, 35.45% 72.50%, 34.55% 72.50%, 33.64% 72.50%, 32.73% 72.50%, 31.82% 72.50%, 30.91% 72.50%, 30.00% 72.50%, 29.09% 72.50%, 28.18% 72.50%, 27.27% 72.50%, 26.36% 72.50%, 25.45% 72.50%, 24.55% 72.50%, 23.64% 72.50%, 22.73% 72.50%, 21.82% 72.50%, 20.91% 72.50%, 20.00% 72.50%, 19.09% 72.50%, 18.18% 72.50%, 17.27% 72.50%, 16.36% 72.50%, 15.45% 72.50%, 14.55% 72.50%, 13.64% 72.50%, 12.73% 72.53%, 11.82% 71.88%, 10.91% 70.29%, 10.00% 67.93%, 9.09% 64.86%, 8.18% 61.14%, 7.27% 56.80%, 6.36% 51.88%, 5.45% 46.41%, 4.55% 40.39%, 3.64% 33.85%, 2.73% 26.80%, 1.82% 19.26%, 0.91% 11.24%, 0.00% 2.75%)!important;
+}
+
 @media (max-width:380px){
   html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important}
 }
@@ -7912,3 +7917,24 @@ html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:last-ch
 html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:last-child small{color:var(--text-sub)!important}
 html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:last-child b,
 html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:last-child b{color:var(--text)!important}
+
+/* V15.3.116: أرقام الملخص وقايمة المعاملات في التحليل تاخد نفس خط صفوف السجل بالظبط (مقاس/وزن/لون) */
+html[data-theme][data-mode] body #analytics #repCatBreakdownList .listitem .info b{
+  font-size:11px!important;font-weight:300!important;color:var(--muted)!important;line-height:15px!important;
+}
+html[data-theme][data-mode] body #analytics #repCatBreakdownList .listitem > span{
+  font-size:11px!important;font-weight:400!important;line-height:15px!important;
+}
+html[data-theme][data-mode] body #analytics #repCatBreakdownList .listitem strong{
+  font-size:12px!important;font-weight:400!important;color:var(--red)!important;
+}
+html[data-theme][data-mode] body #analytics:has(#repStatBoxInc.stat-selected) #repCatBreakdownList .listitem strong{color:var(--blue)!important}
+html[data-theme][data-mode] body #analytics .tx-cat-col b{font-size:11px!important;font-weight:300!important;line-height:15px!important}
+html[data-theme][data-mode] body #analytics .tx-cat-col small{font-size:9.4px!important;font-weight:300!important}
+html[data-theme][data-mode] body #analytics .tx-acc-col small{font-size:11px!important;font-weight:300!important}
+html[data-theme][data-mode] body #analytics .tx-acc-col span{font-size:10.6px!important;font-weight:300!important}
+html[data-theme][data-mode] body #analytics .tx-amt-col{font-size:12px!important;font-weight:400!important}
+html[data-theme][data-mode] body #analytics .day-head span{font-size:12px!important;font-weight:400!important}
+html[data-theme][data-mode] body #analytics .day-head span:not(.red):not(.blue):not(.mint):not(.green){font-size:12.16px!important;font-weight:400!important}
+html[data-theme][data-mode] body #analytics .subcat-table td{font-size:11px!important;font-weight:300!important}
+html[data-theme][data-mode] body #analytics .subcat-table td.num{font-size:12px!important;font-weight:400!important}
