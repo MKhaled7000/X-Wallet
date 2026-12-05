@@ -7755,3 +7755,19 @@ html body .hint,html body .ft-intro,html body .commitment-description,html body 
 /* 4b) خلايا التقويم الفارغة بنفس ارتفاع خلية اليوم، فالشهر باربع أو ست أسابيع بنفس الارتفاع */
 html body #appDatePickerModal .adp-days{grid-auto-rows:36px!important;grid-template-rows:repeat(6,36px)!important}
 html body #appDatePickerModal .adp-empty{display:block!important;min-height:36px!important}
+
+/* V15.3.104: أيقونة الفلتر في الهيدر بنفس لون أيقونة البحث (كانت رمادية) */
+html[data-theme][data-mode] body #mainUnifiedHeader #btnHdrFilter{color:var(--text-sub)!important}
+html[data-theme][data-mode] body #mainUnifiedHeader #btnHdrFilter.active{color:var(--mint)!important}
+html[data-theme="mizan"][data-mode="dark"] body #mainUnifiedHeader :is(#homePeriodLabel,#btnQuickNight,#btnToggleTransSearchHdr,#btnHdrFilter){color:#fff!important}
+html[data-theme="mizan"][data-mode="dark"] body #btnHdrFilter.active{color:var(--mint)!important}
+
+/* V15.3.104: شريط التاريخ ياخد الشمال والأيقونات تفضل ملزوقة على اليمين في كل الثيمات
+   (كان في كالِم/شبكة/أطلس الأيقونات تنط لليمين لما يفتح البحث لأن شريط التاريخ يختفي) */
+html body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{
+  order:-1!important;margin-inline-start:0!important;margin-inline-end:auto!important;
+}
+
+/* V15.3.104: قايمة اختيار الشهر والسنة تظهر فوق كل الطبقات (كانت تحت منتقي التاريخ) */
+#ymModal{z-index:100001!important}
+#ymModal .sheet{position:relative;z-index:100002!important}

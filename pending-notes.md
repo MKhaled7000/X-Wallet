@@ -1,0 +1,314 @@
+
+## Note 4 — date pickers / calendars (recorded 11:39, NOT deployed)
+Rule: record only; no change until نفذ/حدّث.
+
+### Inventory (every date UI in the app)
+Day calendar `#appDatePickerModal` (one shared widget) — opened by 6 fields:
+  1. quick add date `qmDate` (quick-entry.js:143)
+  2. card payment due date `payDueDateInp` (cards.js:717)
+  3. transactions filter from `fltDateFromInp` (transactions.js:234)
+  4. transactions filter to `fltDateToInp` (transactions.js:241)
+  5. analytics custom range from `repCustomFrom` (index.html:75)
+  6. analytics custom range to `repCustomTo` (index.html:79)
+Month+year picker `#ymModal` (`openCompactYMPicker`) — home period picker (components.js:285),
+  statement month (accounts.js:267), commitment due month (cards.js:835). Already has year arrows
+  and a month grid; height is constant (4 month rows). No change needed.
+Inline steppers (‹ month ›) — trans header, wallet/commitments, analytics, statement month/year,
+  category drill, forecast year. Steppers, not pickers; already restyled in 15.3.100.
+
+### Problem A — popup height changes with week-row count (measured, mizan dark, 393)
+Month   rows  sheet h   sheet top y   nav arrow y
+Aug 26   6     378        261           276
+Sep 26   5     338        281           296
+Feb 26   4     298        301           316
+=> 40px per week row; sheet is centered so the whole head (and both arrows) jumps ±20px per row.
+   Cause: `.adp-days` is an auto-height 7-col grid, only real days rendered (cells 37/32/28).
+   Fix: always render 42 cells (6 week rows, pad with `.adp-empty`) -> height locked at 378 for every
+   month, arrows never move. One-line change in renderAppDatePicker().
+
+### Problem B — no year navigation (measured)
+Head is `‹ month-year ›` only (components.js:584-586). Moving 12 months back = 12 taps.
+Fix (proposed): add `‹‹ ››` year buttons beside the month arrows, and make the month-year label
+tappable to open the existing `#ymModal` month+year grid (already built, already has year arrows),
+then jump the calendar to the picked month/year. Applies to the same one widget = all 6 fields.
+
+### Problem C — grid looks mirrored in English (verdict: RTL by design, wrong only in English)
+The sheet is hardcoded `dir="rtl"` (index.html:1236) while `<html>` is `dir="ltr"`; computed
+direction of the sheet = rtl in both languages. Weekday letters are translated one-by-one by
+i18n-en.js (`"ح":"S"`, line 1020) so the DOM stays S M T W T F S but lays out right-to-left and
+reads `S F T W T M S`.
+Verdict: the grid is NOT misaligned — rightmost column is Sunday, leftmost is Saturday, and day 1 of
+Aug 2026 (a Saturday) sits in the leftmost column under the leftmost S. It is correct RTL, it just
+reads backwards to an English eye because only the letters were translated, not the direction.
+Fix (proposed): make the calendar follow the app language — Arabic keeps dir=rtl as-is; English gets
+dir=ltr on the sheet so the week reads S M T W T F S left-to-right, Sunday first. Arabic unchanged.
+
+## Note 5 — strip labels white + Net colour + filter icon colour (recorded 11:46, NOT deployed)
+Rule: record only; no change until نفذ/حدّث.
+
+### 5.1 Strip labels (Income / Expenses / Net) back to the date colour
+Current (measured, dark): label = --muted in every theme (mizan #7a7b7f, calm #9aa79a, atlas #8d939c,
+sadeem #7d7e9a, daftar #94949e, shabaka #8ba39c). Cause: the 15.3.100 rule
+`... .mm-stat-box small{color:var(--muted)!important}` (styles.css 7644) outranks mizan's 15.3.72
+white rule (7175) because both carry an id and mine comes later.
+Fix: that same rule -> color:var(--text)!important (white-ish in dark themes, near-black in light).
+Caveat: the DATE text is only white in mizan dark (rule 7182). In calm/atlas/sadeem/daftar/shabaka
+dark the date label itself is muted (measured calm #9aa79a, atlas #8d939c). So "same as the date"
+only gives white in mizan. Proposal: date label + strip labels both var(--text) in every theme.
+
+### 5.2 Net needs its own colour
+Today Net = class `mint` = each theme's accent, and in mizan the accent IS the expense red (#f0503c),
+so Net and Expenses are the same colour; 15.3.72 patched mizan dark to white. daftar's mint is also
+the income blue (#569aff). Light mode forces teal #0d9488.
+Proposal: dedicated Net colour = the theme's purple (distinct from income blue h208-234 and expense
+red h353-17 by 25 deg+), dark/light:
+  mizan    dark #a77be8 (cr 4.65)   light #7a4bb5 (5.90)
+  calm     dark #b49ae0 (6.63)      light #7a4bb5 (5.90)
+  atlas    dark #b69aff (7.82)      light #7a4bb5 (6.00)
+  shabaka  dark #c4a3e8 (8.13)      light #7a4bb5 (6.00)
+  sadeem   dark #a78bfa (6.07)*     light #6d3fb5 (6.93)   *theme purple 8b5cf6 only hits 3.90, so lightened
+  daftar   dark #a77be8 (5.65)      light #6d3fb5 (6.93)
+Negative Net: already switches to `.red` (transactions.js 754 / 870 / 876: net>=0?'mint':'red').
+Proposal: keep that — purple while zero/positive, expense red when negative.
+
+### 5.3 Header filter icon same colour as the search lens
+Lens is white only because of rule 7182 (mizan dark) which lists #homePeriodLabel,#btnQuickNight,
+#btnToggleTransSearchHdr — #btnHdrFilter is not in that list, so it keeps .utb-ico-btn's --text-sub
+(measured #a4a5aa vs lens #ffffff). Fix: add #btnHdrFilter to that list; better, set all header icon
+buttons to var(--text) in every theme (active states keep mint/red).
+
+Mocks rendered (no repo change, CSS injected at runtime): /downloads/mock2-mizan-dark.png,
+mock2-calm-dark.png, mock2-mizan-light.png, mock2-shabaka-dark.png.
+
+## Note 6 — unified text blue/red + white labels + orange Net + wallet strip sizes (recorded 11:53-11:54)
+Supersedes 5.1 (label colour) and 5.2 (purple Net). Record only; no deploy.
+
+Measured today (mizan dark):
+  trans strip  label 11px/400 #7a7b7f | blue 12px/300 #5aa2ff | red 12px/300 #ff6155 | net 12px/300 #ffffff
+  wallet strip label 12px/400 #ffffff | blue 12px/400 #5aa2ff | red 12px/400 #ff6155 | net 12px/400 #f0503c
+  (wallet Net is red because cards.js:174 sets class mint, and mizan's mint IS the red)
+
+Proposal:
+ 1. ONE blue and ONE red for all TEXT app-wide (.blue/.red classes + every hardcoded text colour):
+    dark surfaces #3b82f6 / #ef4444 ; light surfaces #2563eb / #dc2626 (same hue, darker for white bg).
+    Contrast on the dark strip bg (#262830): blue 4.0, red 3.9 (today 5.6 / 5.0).
+    Alternate if he wants today's brightness kept: #4d8dff / #f0524d (4.6 / 4.21).
+ 2. Labels = primary text colour (white on dark) on all four strips + the header date label.
+    Today the date label is grey in 5 of 6 themes (calm #9aa79a, atlas #8d939c); this makes it white too.
+ 3. Net = orange everywhere: #f59a3c on dark surfaces, #b4530a on light. Contrast 6.70 dark / 5.02 light.
+    Distinct from the text red (hue 30 vs 0). Negative Net still flips to the text red.
+ 4. Sizes: wallet strip matches trans strip = label 11px/400, number 12px/300 (wallet is 12/400 now).
+ 5. Every Net display to be unified: #remaining (trans), #repStatsNet (analytics), #walletSumNet (wallet),
+    #stmtNetHero (statement), plus the Net header in the monthly/yearly tables (reports.js:250 uses var(--mint)).
+Mocks: /downloads/cand-B.png, cand-C.png, cand-D.png (trans strip above, wallet strip below).
+
+### Note 6 correction (11:56)
+The first cand-B/C/D mocks were wrong: mizan has element-level rules like
+`html[data-theme="mizan"][data-mode="dark"] body #trans #incomeHero{color:#5aa2ff!important}` and
+`#trans #remaining.mint{color:#fff!important}`, which outrank a generic `.blue`/`.mint` override.
+The real fix must use page-id + element-id selectors, e.g.
+`html[data-theme][data-mode] body #trans #remaining.mint{...}`, same for #wallet/#analytics/#statementFullModal.
+Also the wallet date label is a different element (#walletPeriodLabel, not #homePeriodLabel):
+white-date rule must cover #homePeriodLabel, #walletPeriodLabel, #repPeriodLabel, #stmtPeriodLabel.
+Verified computed colours in the new mocks: labels 11px/400 white, numbers 12px/300,
+B blue rgb(59,130,246) red rgb(239,68,68) net rgb(245,154,60); D blue rgb(77,141,255) red rgb(240,82,77) net rgb(245,154,60).
+Files: /downloads/final-B.png, /downloads/final-D.png
+
+### Note 6 final (11:58)
+Net orange final = #ff9500 (S/V 100%, contrast 6.69 on the dark strip) for dark themes, #b4530a for light themes.
+Preview rule from Mohamed: no more image previews, text + numbers only.
+Verified locally (CSS applied, measured, then reverted — repo clean): date label white on all 4 pages,
+filter icon = search lens colour, strip labels white 11/400, numbers 12/300, wallet matches trans,
+blue #3b82f6 / red #ef4444 everywhere, Net orange on trans+wallet+analytics, all 6 themes at 393 and 360.
+Specificity requirement: page-id + element-id selectors, otherwise mizan's older per-element rules win.
+
+## Note 7 — cards "Left" column painted in the expense red (recorded 12:19, NOT deployed)
+Cause: cards.js renderCardRow (~line 235) gives the Left number the class `mint`:
+  `<span class="${c.limitUnknown?'':'mint'}">...`
+and mizan defines --mint as the expense red (#f0503c), so available credit shows red while it is a
+positive number. Same class is used on #walletSumNet (Net), which is why Net was red too.
+Fix: give the Left numbers the same colour as the rest of the "available" numbers — blue #3b82f6
+(the section total #cardsLeftTotal already renders blue when >=0). One-word change mint -> blue,
+plus a rule so the per-row span uses the unified text blue. No change to the values or the maths.
+
+## Note 8 — change the Assets/Liabilities split (recorded 12:25, NOT deployed)
+Mohamed wants:
+  Assets      = sum of ALL account balances WITH sign (a negative account reduces Assets; it does NOT move to Liabilities)
+              = exactly the "Left" total in the Accounts section header (11,678.38 in his case)
+  Liabilities = card debts ONLY (no negative account balances)
+  Net         = Assets - Liabilities (unchanged formula)
+Check with his numbers: 11,999.27 - 320.89 = 11,678.38 Assets; 11,861.42 - 320.89 = 11,540.53 Liabilities;
+11,678.38 - 11,540.53 = 137.85 -> Net is identical to today, only the two components change.
+Code: cards.js renderAccountsAndCards() already computes both needed pieces — accountsNet (signed sum) and
+cardsDebtSum. Change assetsPos -> accountsNet and liabilitiesTotal -> cardsDebtSum.
+Detail to get right: the header "Left" uses xwAccountBalanceAt(a, ym) (month-capped balance), while the strip
+uses accountBalance(a) (all transactions, no month cap). To make Assets literally equal the header number,
+Assets must use the same xwAccountBalanceAt(a, xwYM) sum. Otherwise the two can drift when a transaction is
+dated after the current month.
+DECIDED by Mohamed (12:30): approved exactly as written — Assets = signed sum of account balances
+(= the header Left number), Liabilities = card debts only, Net = Assets - Liabilities. Recorded as a
+fixed decision; implementation is part of the pending batch, no further questions on it.
+
+## Note 9 — analytics category rows: columns don't line up (recorded 12:31, NOT deployed)
+Measured (mizan dark), row children x-ranges in CSS px:
+ 393: badge 39-83 | name 93-253 | amount 263-354   (rows 1-2)
+      badge 39-84 | name 94-272 | amount 282-354   (row 4)
+      badge 39-84 | name 94-280 | amount 290-354   (row 5)
+ 360: name right edge drifts 220 -> 247; amount left edge drifts 230 -> 257.
+Cause: the row is a flex line where the amount <strong> is content-width (right-aligned), so the
+name block (flex:1) stretches to whatever is left -> the name/amount boundary moves up to 27px between
+rows, and the badge grows 44->45 with "<1%" so its divider moves 1px.
+Proposed fix (verified by injecting CSS and re-measuring, then reverted):
+ badge fixed 46px (box-sizing border-box), name block flex:1 with ellipsis, amount fixed 96px column
+ right-aligned with tabular-nums.
+ Result at 393: every row badge 39-85 | name 95-248 | amount 258-354.
+ Result at 360: every row badge 39-85 | name 95-215 | amount 225-321.
+Strip: three equal boxes 0-131-262-393 (thirds of the full width, full-bleed by design); the card below
+is inset 18-375, so the strip separators do not line up with the card. Aligning them would put the
+separators at 137 and 256 instead of 131 and 262.
+  Strip alignment numbers if he says yes: at 393 the card is 18-375, so aligned separators = 137 and 256
+  (instead of 131 and 262). At 360 the card is 18-342, so aligned separators = 126 and 234 (instead of 120 and 240).
+
+## Note 10 — wallet columns: Left = blue, Expenses = red (recorded 12:32, refines note 7)
+In both sections (Accounts and Cards), which share the same header builder cards.js xwHeadCols():
+  Expenses column: header "المصروفات" AND its value -> text red (#ef4444 unified red)
+  Left column:     values -> text blue (#3b82f6 unified blue), same as the Accounts Left column
+Per-card row (cards.js renderCardRow): the Left number currently has class `mint` (= mizan red) -> change to blue.
+Per-account row keeps its sign rule (blue when >=0, red when negative), since that is how the Accounts Left
+column already behaves and he said "like the Accounts Left column".
+Inference (flag): he named the Expenses header colour explicitly but not the Left header; making the Left
+header blue too keeps the two columns symmetrical. Trivial to drop if he wants the Left header neutral.
+
+## Note 11 — wallet section header has an extra vertical divider (recorded 12:34, NOT deployed)
+Measured (mizan dark):
+ 393: header dividers at x=180 and x=268. Columns: Expenses 189-277, Left 277-365. Rows: 0 dividers.
+ 360: header dividers at x=147 and x=235. Columns: Expenses 156-244, Left 244-332. Rows: 0 dividers.
+ Cards section: no dividers at all (its .wth-cards-cols::after rule does not render).
+Cause: `#wallet .accounts-head .wth-col-box::before` draws a 1px line at left:-9.5px for EVERY column box,
+so with two boxes there are two lines. The second one lands 9.5px left of the Left column start = inside the
+Expenses column, right next to the right-aligned Expenses number. The row divider rule
+`#accountsList .listitem > strong::before` matches nothing any more because 15.3.99 moved the two numbers
+into `.xw-wcols` spans, so the rows lost their divider.
+Should be: exactly ONE divider per section at the title|numbers boundary — x=180 at 393, x=147 at 360 —
+in the header AND continuing through the rows, and the same in the cards section.
+Strip above: dividers at 131/262 (393) and 120/240 (360) = exact thirds of the full width, so they cannot
+coincide with the header's 180 unless the strip is re-gridded; leave the strip alone.
+
+## Note 12 — Plan row heights, summary open vs closed (recorded 12:36, NOT deployed)
+Pixel measurement of his two screenshots (/downloads/image-9a8d89b9.jpg, 928x1238, two phone captures side by side):
+  row separator pitch LEFT = 58-60 px, RIGHT = 58-60 px -> the month rows are the SAME height in both images.
+Live build 15.3.100, measured in the browser (seed with main+sub plan columns), 393 and 360:
+  month row height = 37px in BOTH states (expanded and collapsed) at both widths.
+  What actually changes on collapse: header block 2 rows x 33px (66 total) -> 1 row x 66px;
+  year separator rows 26px -> 66px; whole table 599px -> 613px.
+  So the month row is already 37px everywhere; the shift he sees is the header/year block, not the month row.
+Visible defect in both images: the year label in the corner cell ("2026"/"2027") sits at the bottom of the
+two-row header block and collides with the first month row.
+Open question for Mohamed: which row is "smaller" - month rows (already 37), the year row (26 vs 66), or the
+header block - or is the left capture from an older build.
+
+### Note 12 resolved (12:43) — he means the YEAR row, not the month row
+Measured (mizan, 393 and 360, identical):
+  summary open:    year block = 2 rows x 26px = 52px ; whole table 599px
+  summary closed:  year block = 1 row x 66px       = 66px ; whole table 613px
+Cause: with sub-columns the year block splits into mains row + sub-names row at 26px each; when collapsed
+planFixRowspans() drops the rowspan so everything lands in one row, and that row needs 66px because
+"إجمالي الدخل / إجمالي المصروفات" wrap to two lines there.
+Fix (verified by injecting CSS and re-measuring, then reverted): force the two year rows to 33px each while
+the summary is open, so the block is 66px in both states:
+  #planTableWrap:not(.plan-collapsed) tbody tr.plan-yearrow{height:33px!important}
+  #planTableWrap:not(.plan-collapsed) tbody tr.plan-yearrow > *{height:33px!important;line-height:1.2!important;padding-top:2px!important;padding-bottom:2px!important;vertical-align:middle!important}
+Result: year block 33+33=66 open and 66 closed, table height 613 in BOTH states (no jump at all),
+month rows stay 37, header block stays 66. Verified at 393 and 360.
+
+### Note 14 (12:47) — user-entered text must never be translated
+Reported: a category he created ("المرتب") shows as "Salary" in English. Static labels only; user data stays verbatim.
+Cause: two DOM translators translate ANY Arabic text node: settings.js:894 translateDomTreeToLang (walks all nodes)
+and components.js:529 applyLanguageTranslations (exact-match dictionary). User strings and the default plan column
+name "المرتب" (plan.js:59) collide with the dictionary.
+Fix: mark user-generated nodes (category / subcategory / account / card / goal / budget / rule / plan item names)
+with data-xw-raw and skip them in both translators, plus any title attribute built from user text.
+
+### Note 15 (12:47) — translation audit + bidi (full inventory reported 12:50)
+Arabic UI clean apart from card-type labels "Value" / "Contactless" (static, should be Arabic).
+English UI still shows Arabic in: FAB speed menu (10 items), analytics strip label + row tooltip, wallet column
+headers (المصروفات / الباقي), commitments empty state, plan column headers + "+ صف", quick-add title/tooltip/labels,
+categories manager tooltip, financial-tools tabs + intro + add buttons + empty state, cloud backup modal (6),
+import modal (3), statement switcher. Cause: everything rendered after the one-shot DOM translation stays Arabic.
+Bidi: Goals intro English starts with a visual "." because the trailing period is neutral inside an RTL container.
+Fix: dir="auto" (or unicode-bidi:plaintext) on hint/description paragraphs so English runs LTR.
+
+### Note 16 (12:49) — system back from a Financial tool skips the tools list
+Measured (393, mizan): Plan returns correctly; Salary and Annual Report close the parent tools modal first (back
+appears to do nothing, second back exits); Goals/Budgets/Recurring close the whole tools modal straight to More;
+Commitments (go('commitments')) closes the tools modal, so back lands on Transactions.
+Cause: components.js:121 popstate checks planModal(133) -> financialToolsModal(135) -> salaryModal(147) ->
+annualReportModal(149); the parent is checked before two of its children. The financialTools branch calls
+closeFinancialTools() instead of backFinancialTools(), so tabs are not returned to the home list. go() calls
+closeAllOpenModalsForce (dashboard.js:383), leaving no trace that Commitments was opened from the tools list.
+Fix: (a) move the salary/annual checks above the financialTools check; (b) financialTools branch calls
+backFinancialTools(); (c) flag _ftReturn when Commitments is launched from the tools home, and in popstate reopen
+openFinancialTools('home') when the active screen is commitments and the flag is set.
+In-screen back arrows are correct already (closeSalaryModal/closePlanModal/backFinancialTools all return to the list).
+
+### Note 17 (12:50) — Shortcuts screen: new switch "دمج زر الاختصارات مع زر إضافة معاملة"
+Requested: a toggle on the Shortcuts (setPane_fab) screen. ON = the grouped shortcuts button merges with the
+add-transaction button into ONE button. OFF = two separate buttons as they are today. Keep the existing options
+("تجميع الأزرار العائمة" / "عرض أيقونات فقط" and the 10-item shortcut grid) untouched.
+
+Current behaviour measured (mizan, 393 / 360, viewport 860):
+  grouped ON (default, prefFabSpeedDialChk): on the transactions screen there is ONE + button, 46x46,
+    x=329..375 / 296..342, bottom 78px. The separate lightning toggle is hidden on this screen
+    (`.fab-speed-wrap.on-fab .fab-speed-toggle{display:none}`, styles.css:7053). Tap = new transaction,
+    long-press 420ms = shortcuts menu (dashboard.js:626). Menu opens above the + at y=366, 354px tall, 9 items.
+  grouped OFF: no shortcuts at all (wrap display none) - so the new switch only means anything while grouping is ON.
+  Merge OFF layout (measured by removing .on-fab): lightning 44x44 at x=327,y=674 / 294,674 - 18px above the +,
+    tap opens the menu, menu then starts at y=312 instead of 366.
+  Cosmetic: the lightning is 44 wide vs the + 46, so it sits 3px off the + centre line (right edge 371 vs 375);
+    if shown separately it should use right:19px instead of 22px.
+
+Implementation sketch (not executed): prefs key state.prefs.fabMergeAdd, default true (today's behaviour).
+  - New row in setPane_fab after "عرض أيقونات فقط": id prefFabMergeAddChk, onchange onFabSettingsChanged();
+    greyed/disabled when grouping is OFF. Wire into syncFabSettingsUI / onFabSettingsChanged (dashboard.js:151-170).
+  - updateFabVisibility() (dashboard.js:242): replace the unconditional on-fab toggle with
+    toggle('on-fab', isTransDaily && isFabMergeAdd()).
+  - Long-press handler (dashboard.js:626 openShortcuts): return false when merging is off.
+  - Popstate already closes an open menu in both layouts (components.js:169), no change needed.
+Scope: the transactions screen only (daily/monthly) - the + and the wrap are hidden on every other screen.
+
+## 12:56 — SHIPPED 15.3.101 (commit a48459f)
+All notes 1-18 executed as one batch on Mohamed's "نفذ يا معلم وحدث بدون معاينة، ماتنساخ أي نقطة".
+Strip separator alignment (131/262 -> 137/256) DROPPED permanently: he said he has no problem with the Assets
+strip ("ماعندوش مشكلة في شريط Assets أصلاً") — not implemented, removed from the ledger.
+Verified before push (6 themes x 393/360, no JS errors): header overflow 0 and no date clipping; stepper arrow
+SVG 8x14 in the date colour, vertically centred; day-header gap 0 and all day bands 32px; icons stay at
+267/305/343 (393) and 256/285/314 (360) in closed, search-open and filter-open states; inner filter button
+opens the grid; calendar 378px for every month with 42 cells and the month-year label opens the ym grid;
+strip label 11/400 in the text colour, numbers 12/300, blue 3b82f6 / red ef4444 / net ff9500 (statement too);
+analytics rows identical per width (85|248|354 at 393, 85|215|321 at 360); wallet one divider per section
+(header + rows) and Expenses red / Left blue; plan table 665px in both states (thead 66, year row 66);
+Assets = header Left exactly (34,207.74 in the test seed); financial-tools back returns to the tools list for
+salary, tabs and commitments; FAB merge off shows the 44px lightning at 327/674 with the menu above it;
+identity card 90px tall with a 52px logo, 16px name and 12px description; version badge reads V15.3.101 from
+APP_VERSION instead of the hardcoded string; English mode keeps user text Arabic (طعام / مستلزمات المنزل)
+while static labels translate (Search, Expenses, Left, Income, Net).
+
+### 12:58 — 15.3.102 (commit 94bb706)
+Wallet accounts header: zero vertical dividers (the container line and the box line both gone); the row
+divider I had added in 15.3.101 was removed too, so Cards stays exactly as it was. Strip untouched.
+Verified: #accountsHeadBox and its two boxes all report no ::before/::after; the wallet header render shows no
+vertical lines while the strip above keeps its thirds.
+
+## 13:10 — 15.3.104 (اتنفذ)
+- منتقي الشهر/السنة (ymModal) كان z-index 40 ومنتقي التاريخ 99999 → بقى 100001 وفوق الكل.
+- زرار الفلتر جوه مربع البحث بقى openFilterFromSearch(): بيفتح الفلاتر ومش بيقفل البحث (كان toggle).
+- أيقونة الفلتر في الهيدر بقت --text-sub زي أيقونة البحث (كانت --text-sub برضه؟ لأ: كانت var(--text) بعد تعديلي، والأصل كان رمادي) — القياس: نفس لون البحث بالظبط في 6 ثيمات ودارك/لايت.
+- الأيقونات ثابتة في كل الثيمات: شريط التاريخ order:-1 + margin-inline-end:auto (كانت في كالِم/شبكة/أطلس تنط 123px لليمين لما البحث يفتح).
+
+## 13:13 — دفعة Plan (مسجلة، مش اتنفذت — محمد قال تدخل الباتش الجاي)
+1. لون السنة (2026/2027) يبقى زي لون الشهور، مش أحمر.
+2. عناوين Total Income / Total Expenses / Difference يبقوا أبيض.
+3. أحمر أعمدة المصاريف يبقى الأحمر الموحّد #ef4444.
+
+## 13:11 — طلب لون Net (من غير تنفيذ)
+محمد عايز البرتقالي أفتح ويميل للأصفر. الاقتراح: #ffb02e دارك / #b4530a لايت. التباين: 8.05 على #262830، 9.61 على #171a17، 10.72 على #0b0c0e. القديم #ff9500 كان 6.69/7.98/8.90.

@@ -292,6 +292,16 @@ function updateFabVisibility(){
   }
 }
 
+/* V15.3.104: the filter inside the search bar only opens the grid and never closes the search */
+function openFilterFromSearch(){
+  const box = document.getElementById('mmSearchBox');
+  if(!box) return;
+  if(box.style.display === 'none' || !box.style.display) toggleSearchFilterGrid();
+  document.getElementById('btnToggleFilterHdr')?.classList.add('active');
+  const inp = document.getElementById('actSearch');
+  if(inp && document.activeElement !== inp){ try{ inp.focus(); }catch(_){} }
+  updateFabVisibility();
+}
 function toggleFilterFromFab(){
   const box = document.getElementById('mmSearchBox');
   const isFilterOpen = box && box.style.display !== 'none';
