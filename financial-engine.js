@@ -81,7 +81,8 @@ function cardOpsOutstandingFor(cardId,wallet=state){
   return (wallet.cardOps||[]).filter(o=>!o.deletedAt&&String(o.cardId)===String(cardId)).reduce((s,o)=>s+opOutstanding(o),0);
 }
 function cardTotalOutstanding(card,wallet=state){
-  return round2(Math.max(0,Number(card.balance)||0) + cardOpsOutstandingFor(card.id,wallet));
+  // V15.3.126: المستحق ممكن يكون سالب = رصيد ليه على البطاقة (دفع/استرداد أكبر من المستحق)
+  return round2((Number(card.balance)||0) + cardOpsOutstandingFor(card.id,wallet));
 }
 /* V15.3.125: حركة على البطاقة بنفس منطق التطبيق
    - مستحق يزيد (سحب/كاش أوت) = عملية بطاقة من نوع swipe زي شراء البطاقة في Expense
@@ -138,6 +139,12 @@ function applyCardCredit(cardId, amount, wallet=state){
       op.paid=round2((Number(op.paid)||0)+take); left=round2(left-take);
       parts.push({kind:'card_swipe', cardId:card.id, opId:op.id, amount:take});
     }
+  }
+  if(left>0){
+    // الباقي بعد كل المستحق = رصيد ليه على البطاقة (المستحق يبقى سالب)
+    card.balance=round2((Number(card.balance)||0)-left);
+    parts.push({kind:'balance', cardId:card.id, amount:left});
+    left=0;
   }
   return {applied:round2(total-left), remaining:left, parts};
 }

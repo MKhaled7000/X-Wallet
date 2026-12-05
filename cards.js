@@ -136,7 +136,7 @@ function xwCardOwedAt(c, ym){
       if((op&&String(op.cardId)===String(c.id))||(!op&&String(t.accountLabel||'')===String(c.name))) owed+=Number(t.amount)||0;
     }
   }
-  return round2(Math.max(0,owed));
+  return round2(owed);
 }
 function renderAccountsAndCards(){
   const showHidden = (walletToolbarMode === 'hide');
@@ -953,7 +953,7 @@ function openConvertCardToAccountModal(cardId){
           <option value="prepaid">بطاقة مسبقة الدفع</option>
         </select>
       </div>
-      <div class="c-row"><label>الرصيد الافتتاحي (EGP)</label><input id="convAccOpening" type="number" step="0.01" value="${outBal > 0 ? -outBal : 0}"></div>
+      <div class="c-row"><label>الرصيد الافتتاحي (EGP)</label><input id="convAccOpening" type="number" step="0.01" value="${round2(-outBal)}"></div>
     </div>
     <p class="hint">سيتم تحويل البطاقة إلى حساب عادي مع الحفاظ على سجل معاملاتها السابقة.</p>
   `;

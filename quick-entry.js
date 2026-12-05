@@ -866,10 +866,6 @@ function applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,clea
   if(!fromCard && !toCard) return {ok:true, cardOpsAdded, cardCredits, feeFolded:false};
   if(toCard){
     const credit=applyCardCredit(toCard.id, receivedAmount);
-    if(credit.applied + 0.005 < receivedAmount){
-      revertCardCredit(credit.parts);
-      return {ok:false, message:'المستحق على بطاقة «'+toCard.name+'» أقل من المبلغ، مفيش مستحق يتخصم'};
-    }
     cardCredits.push({cardId:toCard.id, parts:credit.parts});
   }
   if(fromCard){
@@ -1059,10 +1055,6 @@ function saveQuickModal(){
     if(!card) return toast('اختر البطاقة');
     const title = note || qmState.subCategory || qmState.category || 'إضافة رصيد على البطاقة';
     const credit = applyCardCredit(card.id, amount);
-    if(credit.applied + 0.005 < amount){
-      revertCardCredit(credit.parts);
-      return toast('المستحق على البطاقة أقل من المبلغ، مفيش مستحق يتخصم');
-    }
     state.transactions.push({
       id: uid('tx'),
       type: 'income',

@@ -679,7 +679,7 @@ function saveFullAccountCardForm(){
     card.includeInTotals = includeInTotals; card.hidden = hidden;
     const opsOut = cardOpsOutstandingFor(card.id);
     if(card.limitUnknown){ if(limit>0) delete card.limitUnknown; }
-    else card.balance = round2(Math.max(0, limit - avail - opsOut));
+    else card.balance = round2(limit - avail - opsOut); // ممكن يبقى سالب = رصيد ليه على البطاقة
     card.terms = { ...(card.terms||{}), ...newTerms };
     syncCardInstallmentsToCommitments();
     closeAccountModal(); persist(); try{refreshSecondaryFeeds();}catch(_){} toast('تم حفظ تعديلات البطاقة ✓');
@@ -689,7 +689,7 @@ function saveFullAccountCardForm(){
   // New Card OR converted from Account -> Card
   const newCard = {
     id: uid('card'), name, currency:'EGP', limit, payDay, statementDay,
-    balance: round2(Math.max(0, limit - avail)),
+    balance: round2(limit - avail),
     terms: newTerms, includeInTotals, hidden
   };
   state.cards.push(newCard);
