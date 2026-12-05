@@ -7982,3 +7982,6 @@ html[data-theme="mizan"] body #cardsSectionCard .wth-title{color:#f59a3c!importa
 html[data-theme="mizan"] body #planTableWrap .plan-r1 :is(th,td){font-size:11px!important}
 html[data-theme="mizan"] body #planTableWrap .plan-r1 th.plan-year,
 html[data-theme="mizan"] body #planTableWrap .plan-r1 th.plan-corner{color:var(--text-sub)!important}
+
+/* V15.3.120: قيم شاشة الإدخال (اليمين) بنفس شكل العناوين (الشمال) — نفس اللون والمقاس والوزن */
+html[data-theme="mizan"] body #qmScrollArea #qmUpperScroll :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM,#qmAccSelectedText,#qmCatSelectedText,#qmAmount,#qmNote){color:var(--muted)!important}
