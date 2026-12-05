@@ -7852,3 +7852,43 @@ html[data-theme][data-mode] body nav.bottom{
   background:var(--bg)!important;background-color:var(--bg)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
+
+/* V15.3.108: عرض فريم التاريخ ثابت لكل الشهور (مقاس أطول اسم شهر) ومش بيتغير من شهر لشهر */
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrAnaControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrWalletControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrComControls .ym-stepper.utb-stepper{
+  width:136px!important;min-width:136px!important;max-width:136px!important;flex:0 0 136px!important;
+}
+@media (max-width:380px){
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrAnaControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrWalletControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrComControls .ym-stepper.utb-stepper{
+    width:120px!important;min-width:120px!important;max-width:120px!important;flex:0 0 120px!important;
+  }
+}
+
+/* V15.3.108: نفس عرض فريم التاريخ في كل الشاشات والنوافذ */
+html[data-theme][data-mode] body .ym-stepper{width:136px!important;min-width:136px!important;max-width:136px!important;flex:0 0 136px!important}
+@media (max-width:380px){
+  html[data-theme][data-mode] body .ym-stepper{width:120px!important;min-width:120px!important;max-width:120px!important;flex:0 0 120px!important}
+}
+
+/* V15.3.108: عرض ثابت لشريط التاريخ في التحليل والمحفظة كمان (كان 124) */
+html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrAnaControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrWalletControls .ym-stepper.utb-stepper{
+  width:136px!important;min-width:136px!important;max-width:136px!important;flex:0 0 136px!important;
+}
+@media (max-width:380px){
+  html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrAnaControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader:not(#nope) #hdrWalletControls .ym-stepper.utb-stepper{
+    width:120px!important;min-width:120px!important;max-width:120px!important;flex:0 0 120px!important;
+  }
+}
+
+/* V15.3.108: عمود Left زي Expenses — عنوان رمادي باهت ورقم أبيض، والأرقام في الصفوف تفضل بألوانها */
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:last-child small,
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:last-child small{color:var(--text-sub)!important}
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:last-child b,
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:last-child b{color:var(--text)!important}

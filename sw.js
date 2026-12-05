@@ -1,5 +1,5 @@
-/* X-Wallet V15.3.107 — fast parallel update-first PWA app shell with progress reporting. */
-const CACHE_NAME = 'x-wallet-app-shell-v15.3.107';
+/* X-Wallet V15.3.108 — fast parallel update-first PWA app shell with progress reporting. */
+const CACHE_NAME = 'x-wallet-app-shell-v15.3.108';
 const UPDATE_MARKER = new URL('__xwallet_sw_update_marker__', self.registration.scope).toString();
 const ASSETS = [
   './',
