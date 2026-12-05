@@ -607,6 +607,8 @@ function setQuickTxType(t){
     }
   }
   syncQmRecurringUI();
+  // V15.3.127: وضع التعديل بيتميز عن وضع الإضافة (زرار Save أخضر في التعديل وأحمر في الإضافة)
+  document.getElementById('quickModal')?.classList.toggle('is-edit', !!qmState.editId);
   renderQuickPickers();
   setQmDockMode(qmState.editId ? '' : 'acc');
 }
