@@ -716,7 +716,7 @@ function renderSettingsCategories(){
             <div class="cat-mgr-sub-row" data-cat-name="${esc(sc)}" style="margin-bottom:4px">
               <div style="display:flex;align-items:center;min-width:0;flex:1">
                 <span class="cat-drag-handle sub-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span>
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sc)}</span>
+                <span data-xw-raw style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sc)}</span>
               </div>
               <button type="button" class="icon-act-btn subcat-move-icon-btn" title="نقل إلى قسم رئيسي آخر" onclick="openMoveSubCatModal('${escJs(mc)}','${escJs(sc)}','${isInc?'income':'expense'}')">⇄</button>
               <button type="button" class="icon-act-btn" title="تعديل الفرعي" onclick="renameSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف الفرعي" onclick="deleteSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">🗑</button>
@@ -730,7 +730,7 @@ function renderSettingsCategories(){
       <div class="cat-mgr-row" data-cat-name="${esc(mc)}">
         <div class="cat-mgr-main">
           <div class="cat-mgr-main-title cat-clean-title" onclick="toggleSettingsMainCatExpand('${escJs(mc)}')">
-            <b>${esc(mc)}</b>
+            <b data-xw-raw>${esc(mc)}</b>
             <span class="cat-mgr-count-badge">${subs.length}</span>
           </div>
           <div class="cat-mgr-icons">
