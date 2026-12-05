@@ -7867,6 +7867,12 @@ html[data-theme][data-mode] body nav.bottom::after{display:none!important;conten
 html[data-theme][data-mode] body nav.bottom > button,
 html[data-theme][data-mode] body nav.bottom .nav{border:0!important;box-shadow:none!important}
 
+/* V15.3.112: شريط تنقل أندرويد تحت ياخد لون الخلفية — edge-to-edge + color-scheme حسب الوضع */
+html{background-color:var(--bg)!important}
+html[data-mode="dark"]{color-scheme:dark}
+html[data-mode="light"]{color-scheme:light}
+html body nav.bottom{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+
 /* V15.3.108: عرض فريم التاريخ ثابت لكل الشهور (مقاس أطول اسم شهر) ومش بيتغير من شهر لشهر */
 html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
 html[data-theme][data-mode] body #mainUnifiedHeader #hdrAnaControls .ym-stepper.utb-stepper,

@@ -118,10 +118,22 @@ function applyThemeSelection(identity, mode, opts){
     localStorage.setItem('xw_boot_theme', JSON.stringify({theme:identity, mode:mode, mint:mint}));
   }catch(_){}
   xwSyncAppearance();
+  /* V15.3.112: لون شريط تنقل أندرويد يتبع خلفية الصفحة في أي تغيير ثيم أو وضع */
+  requestAnimationFrame(()=>{ try{ xwSyncThemeColor(); }catch(_){} });
   if(!(opts && opts.silent)){
     try{ if(typeof renderActiveScreenOnly==='function') renderActiveScreenOnly(); }catch(_){}
     try{ if(typeof renderReportsScreen==='function' && document.getElementById('analytics')?.classList.contains('active')) renderReportsScreen(); }catch(_){}
   }
+}
+function xwSyncThemeColor(){
+  try{
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if(!bg) return;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content', bg));
+  }catch(_){}
+}
+if(typeof MutationObserver!=='undefined'){
+  try{ new MutationObserver(()=>requestAnimationFrame(xwSyncThemeColor)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode']}); }catch(_){}
 }
 function xwSetAccent(key){
   const th = ACCENTS[key] || ACCENTS.green;
