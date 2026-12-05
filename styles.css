@@ -8022,3 +8022,10 @@ html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key{background:tran
 html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.plus-key{border-color:var(--mint)!important;color:var(--mint)!important}
 html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.minus-key{border-color:var(--orange)!important;color:var(--orange)!important}
 html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.eq-key{border-color:var(--mint)!important;color:var(--mint)!important;background:transparent!important;box-shadow:none!important}
+
+/* V15.3.125: زرار Save أحمر، و+ و- في الكيباد رماديين زي باقي الأزرار، و= بيفضل بلونه */
+html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions button.primary:not(:disabled),
+html[data-theme="mizan"] body #qmBottomActionsBar.actions button#qmBtnSavePrimary:not(:disabled),
+html[data-theme="mizan"] body #quickModal #qmBtnSavePrimary{border-color:var(--red)!important;color:var(--red)!important;background:transparent!important;box-shadow:none!important}
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.plus-key,
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.minus-key{border-color:var(--line2)!important;color:var(--text)!important}
