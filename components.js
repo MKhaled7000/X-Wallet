@@ -132,8 +132,13 @@ window.addEventListener('popstate', function(){
   if(pim && pim.classList.contains('show')){ closePlanItems(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const plm = document.getElementById('planModal');
   if(plm && plm.classList.contains('show')){ closePlanModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
+  /* V15.3.101: child tools are checked before the financial-tools list so back closes the child first */
+  const salm = document.getElementById('salaryModal');
+  if(salm && salm.classList.contains('show')){ closeSalaryModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
+  const anm = document.getElementById('annualReportModal');
+  if(anm && anm.classList.contains('show')){ closeAnnualReportModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const ft = document.getElementById('financialToolsModal');
-  if(ft && ft.classList.contains('show')){ closeFinancialTools(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
+  if(ft && ft.classList.contains('show')){ backFinancialTools(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const am = document.getElementById('accountModal');
   if(am && am.classList.contains('show')){ closeAccountModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const qm = document.getElementById('quickModal');
@@ -144,10 +149,6 @@ window.addEventListener('popstate', function(){
   if(ssm && ssm.classList.contains('show')){ closeSettingsSubPage(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const tg = document.getElementById('themeGridModal');
   if(tg && tg.classList.contains('show')){ tg.classList.remove('show'); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
-  const salm = document.getElementById('salaryModal');
-  if(salm && salm.classList.contains('show')){ closeSalaryModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
-  const anm = document.getElementById('annualReportModal');
-  if(anm && anm.classList.contains('show')){ closeAnnualReportModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const cm = document.getElementById('catsManagerModal');
   if(cm && cm.classList.contains('show')){ closeCategoriesManagerModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const sm = document.getElementById('statementFullModal');
@@ -201,6 +202,13 @@ window.addEventListener('popstate', function(){
   }
 
   const activePage = document.querySelector('.screen.active')?.id;
+  /* V15.3.101: a screen opened from the financial-tools list returns to that list */
+  if(activePage === 'commitments' && window._ftReturnToTools){
+    window._ftReturnToTools = false;
+    if(typeof openFinancialTools === 'function') openFinancialTools('home');
+    try{history.pushState({xwGuard:2},'');}catch(_){}
+    return;
+  }
   if(activePage === 'trans' && activeTransSubTab === 'monthly'){
     homePeriodMode = 'monthly';
     switchTransSubTab('daily');
@@ -526,6 +534,16 @@ const UI_TEXT_PAIRS = [
   ['إغلاق', 'Close']
 ];
 
+/* V15.3.101: the version shown on the Updates screen follows APP_VERSION instead of a hardcoded string */
+function syncAppVersionBadges(){
+  const v = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION) : '';
+  if(!v) return;
+  const t = document.getElementById('devCardVerBadge');
+  if(t) t.textContent = 'V' + v;
+  const a = document.getElementById('appVersionTag');
+  if(a) a.textContent = 'V' + v;
+}
+document.addEventListener('DOMContentLoaded', function(){ try{ syncAppVersionBadges(); }catch(_){} });
 function applyLanguageTranslations(lang){
   const isEn = (lang === 'en');
   updateTopTabTitle();
@@ -534,7 +552,10 @@ function applyLanguageTranslations(lang){
   let node;
   while((node = walker.nextNode())){
     const raw = node.nodeValue.trim();
-    if(raw && map.has(raw)){
+    if(!raw) continue;
+    /* V15.3.101: user-entered text (category / account / card / plan names) is never translated */
+    if(node.parentElement && node.parentElement.closest('[data-xw-raw]')) continue;
+    if(map.has(raw)){
       node.nodeValue = node.nodeValue.replace(raw, map.get(raw));
     }
   }
@@ -555,9 +576,33 @@ function openAppDatePickerForInput(el){
   const cur = /^\d{4}-\d{2}-\d{2}$/.test(String(el.value||'')) ? String(el.value) : today();
   const [y, m] = cur.split('-').map(Number);
   _adpState = { targetEl: el, year: y || new Date().getFullYear(), month: m || (new Date().getMonth()+1), selectedYMD: cur };
+  syncAppDatePickerDir();
   renderAppDatePicker();
   document.getElementById('appDatePickerModal')?.classList.add('show');
   try{ history.pushState({xwGuard:2, xwDp:1}, ''); }catch(_){}
+}
+/* V15.3.101: the calendar follows the app language (Arabic RTL, English LTR) */
+function syncAppDatePickerDir(){
+  const sheet = document.querySelector('#appDatePickerModal .sheet');
+  if(!sheet) return;
+  const en = (document.documentElement.lang === 'en') || ((state.prefs||{}).lang === 'en');
+  sheet.setAttribute('dir', en ? 'ltr' : 'rtl');
+}
+function shiftAppDatePickerYear(delta){
+  _adpState.year += delta;
+  renderAppDatePicker();
+}
+/* V15.3.101: tap the month-year label to jump with the existing month+year grid */
+function openAppDatePickerYM(){
+  if(typeof openCompactYMPicker !== 'function') return;
+  openCompactYMPicker(null, false, (chosenYM)=>{
+    const [y,m] = String(chosenYM||'').split('-').map(Number);
+    if(y) _adpState.year = y;
+    if(m) _adpState.month = m;
+    renderAppDatePicker();
+    document.getElementById('appDatePickerModal')?.classList.add('show');
+    try{ history.pushState({xwGuard:2, xwDp:1}, ''); }catch(_){}
+  });
 }
 function closeAppDatePicker(){
   document.getElementById('appDatePickerModal')?.classList.remove('show');
@@ -599,6 +644,9 @@ function renderAppDatePicker(){
     const isTd = (ymd === td);
     html += `<button type="button" class="adp-day ${isSel?'selected':''} ${isTd?'today':''}" onclick="selectAppDateYMD('${ymd}')">${d}</button>`;
   }
+  /* V15.3.101: always 42 cells (6 week rows) so the sheet height never changes */
+  const used = firstDow + daysInMonth;
+  for(let i = used; i < 42; i++) html += '<span class="adp-empty"></span>';
   grid.innerHTML = html;
 }
 

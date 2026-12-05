@@ -276,7 +276,7 @@ function renderReportsScreen(){
     return `
       <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')" title="اضغط لتحليل تفاصيل البند">
         <span style="background:${color};color:#08121e;font-weight:400;font-size:.72rem;padding:3px 8px;border-radius:8px;min-width:44px;text-align:center">${pct}%</span>
-        <div class="info" style="padding:0 6px">
+        <div class="info" data-xw-raw style="padding:0 6px">
           <b>${esc(cat)}</b>
         </div>
         <strong style="direction:ltr;font-size:.86rem">${maskable(egp(amt))} ›</strong>

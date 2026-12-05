@@ -145,17 +145,16 @@ function renderAccountsAndCards(){
   const visibleAccounts = showHidden ? allAccounts : allAccounts.filter(a => !a.hidden);
   const visibleCards = showHidden ? allCards : allCards.filter(c => !c.hidden);
 
-  // Money Manager exact summary math (57492.jpg):
-  // الأصول (Assets) = sum of POSITIVE balances of active included accounts
-  // المديونيات (Liabilities) = sum of card debts + abs(NEGATIVE balances of active included accounts)
+  // V15.3.101 summary math (Mohamed's decision):
+  // الأصول (Assets) = signed sum of account balances, month-capped exactly like the section's Left total
+  // المديونيات (Liabilities) = card debts only (a negative account lowers Assets, it does not move here)
   // الصافي (Net) = الأصول - المديونيات
-  let assetsPos = 0, accNegDebt = 0, accountsNet = 0;
+  let accountsNet = 0, assetsSum = 0;
+  const xwYMTotals = xwWalletYM();
   for(const a of allAccounts){
     if(a.hidden || a.includeInTotals === false) continue;
-    const b = accountBalance(a);
-    accountsNet = round2(accountsNet + b);
-    if(b >= 0) assetsPos = round2(assetsPos + b);
-    else accNegDebt = round2(accNegDebt + Math.abs(b));
+    accountsNet = round2(accountsNet + accountBalance(a));
+    assetsSum = round2(assetsSum + xwAccountBalanceAt(a, xwYMTotals));
   }
   let cardsDebtSum = 0, cardsAvailSum = 0, cardsNextSum = 0;
   for(const c of allCards){
@@ -164,13 +163,13 @@ function renderAccountsAndCards(){
     cardsAvailSum = round2(cardsAvailSum + cardCurrentAvailable(c));
     cardsNextSum = round2(cardsNextSum + cardNextMonthDue(c));
   }
-  const liabilitiesTotal = round2(cardsDebtSum + accNegDebt);
-  const netTotal = round2(assetsPos - liabilitiesTotal);
+  const liabilitiesTotal = round2(cardsDebtSum);
+  const netTotal = round2(assetsSum - liabilitiesTotal);
 
   const wsAcc = document.getElementById('walletSumAccounts');
   const wsCard = document.getElementById('walletSumCards');
   const wsNet = document.getElementById('walletSumNet');
-  if(wsAcc) wsAcc.textContent = maskable(fmtNum(assetsPos));
+  if(wsAcc) wsAcc.textContent = maskable(fmtNum(assetsSum));
   if(wsCard) wsCard.textContent = maskable(fmtNum(liabilitiesTotal));
   if(wsNet){ wsNet.textContent = maskable(fmtNum(netTotal)); wsNet.className = netTotal >= 0 ? 'mint' : 'red'; }
 
@@ -201,7 +200,8 @@ function renderAccountsAndCards(){
   const accLeftSum  = round2(sumAccounts.reduce((s,a)=>s+xwAccountBalanceAt(a,xwYM),0));
   const cardSpentSum = round2(sumCards.reduce((s,c)=>s+xwCardMonthSpent(c,xwYM),0));
   const cardLeftSum  = round2(sumCards.reduce((s,c)=>s+((c.limitUnknown||!(Number(c.limit)>0))?0:Math.max(0,round2(Number(c.limit)-xwCardOwedAt(c,xwYM)))),0));
-  const xwHeadCols = (idS,idL,vS,vL)=>`<div class="wth-col-box"><small>المصروفات</small><b class="wth-right-total" id="${idS}">${maskable(fmtNum(vS))}</b></div><div class="wth-col-box"><small>الباقي</small><b class="wth-right-total ${vL<0?'red':'blue'}" id="${idL}">${maskable(fmtNum(vL))}</b></div>`;
+  const xwTrHead = (typeof xwTrIfEn === 'function') ? xwTrIfEn : (x=>x);
+  const xwHeadCols = (idS,idL,vS,vL)=>`<div class="wth-col-box"><small>${xwTrHead('المصروفات')}</small><b class="wth-right-total" id="${idS}">${maskable(fmtNum(vS))}</b></div><div class="wth-col-box"><small>${xwTrHead('الباقي')}</small><b class="wth-right-total ${vL<0?'red':'blue'}" id="${idL}">${maskable(fmtNum(vL))}</b></div>`;
   const ah=document.getElementById('accountsHeadBox'); if(ah) ah.innerHTML=xwHeadCols('accountsSpentTotal','accountsLeftTotal',accSpentSum,accLeftSum);
   const ch=document.getElementById('cardsHeadCols'); if(ch) ch.innerHTML=xwHeadCols('cardsSpentTotal','cardsLeftTotal',cardSpentSum,cardLeftSum);
   const renderAccountRow = a => {
@@ -210,7 +210,7 @@ function renderAccountsAndCards(){
     const balCls = b < 0 ? 'red' : (b > 0 ? 'blue' : '');
     return `<div class="listitem wallet-order-row ${a.hidden?'is-hidden-item':''}" data-cat-name="${esc(a.id)}" onclick="${walletToolbarMode==='edit' ? `openEditAccountModal('${escJs(a.id)}')` : `openAccountStatement('${escJs(a.id)}')`}">
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
-      <div class="info"><b>${esc(a.name)}</b></div>
+      <div class="info" data-xw-raw><b>${esc(a.name)}</b></div>
       <div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwAccountMonthSpent(a,xwYM)))}</span><span class="${xwB<0?'red':'blue'}">${maskable(fmtNum(xwB))}</span></div>
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('account','${escJs(a.id)}')" title="${a.hidden?'إظهار':'إخفاء'}">${a.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteAccount('${escJs(a.id)}')" title="حذف">🗑</button>
@@ -232,8 +232,8 @@ function renderAccountsAndCards(){
     const dueMode = walletDueMode();
     return `<div class="listitem wallet-order-row wallet-card-two-col ${c.hidden?'is-hidden-item':''}" data-cat-name="${esc(c.id)}" onclick="${walletToolbarMode==='edit' ? `openEditCardModal('${escJs(c.id)}')` : `openCardStatement('${escJs(c.id)}')`}">
       <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
-      <div class="info"><b>${esc(c.name)}</b></div>
-      <div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwCardMonthSpent(c,xwYM)))}</span><span class="${c.limitUnknown?'':'mint'}">${(c.limitUnknown||!(Number(c.limit)>0))?'—':maskable(fmtNum(Math.max(0,round2(Number(c.limit)-xwCardOwedAt(c,xwYM)))))}</span></div>
+      <div class="info" data-xw-raw><b>${esc(c.name)}</b></div>
+      <div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwCardMonthSpent(c,xwYM)))}</span><span class="${c.limitUnknown?'':'blue'}">${(c.limitUnknown||!(Number(c.limit)>0))?'—':maskable(fmtNum(Math.max(0,round2(Number(c.limit)-xwCardOwedAt(c,xwYM)))))}</span></div>
       <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}">${c.hidden?'🙈':'👁'}</button>
       <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف">🗑</button>
     </div>`;

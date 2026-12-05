@@ -150,11 +150,17 @@ function isFabSpeedDialEnabled(){
 function isFabIconsOnly(){
   return !!state.prefs?.fabIconsOnly;
 }
+/* V15.3.101: merge the shortcuts button with the add-transaction button (one button, long-press for shortcuts) */
+function isFabMergeAdd(){
+  return state.prefs?.fabMergeAdd !== false;
+}
 function syncFabSettingsUI(){
   const chk = document.getElementById('prefFabSpeedDialChk');
   if(chk) chk.checked = isFabSpeedDialEnabled();
   const ichk = document.getElementById('prefFabIconsOnlyChk');
   if(ichk) ichk.checked = isFabIconsOnly();
+  const mchk = document.getElementById('prefFabMergeAddChk');
+  if(mchk){ mchk.checked = isFabMergeAdd(); mchk.disabled = !isFabSpeedDialEnabled(); }
   const enabled = new Set(getFabShortcutsList());
   document.querySelectorAll('#fabShortcutsCfgGrid input[type="checkbox"]').forEach(c=>{
     c.checked = enabled.has(c.value);
@@ -166,6 +172,8 @@ function onFabSettingsChanged(){
   if(chk) state.prefs.fabSpeedDial = !!chk.checked;
   const ichk = document.getElementById('prefFabIconsOnlyChk');
   if(ichk) state.prefs.fabIconsOnly = !!ichk.checked;
+  const mchk = document.getElementById('prefFabMergeAddChk');
+  if(mchk) state.prefs.fabMergeAdd = !!mchk.checked;
   const chks = [...document.querySelectorAll('#fabShortcutsCfgGrid input[type="checkbox"]:checked')].map(c=>c.value);
   state.prefs.fabShortcuts = chks.length ? chks : ['search'];
   state.prefs.fabChartConfigured=true;
@@ -203,8 +211,10 @@ function renderFabSpeedMenuItems(){
     else if(d.id === 'swipe') act = (state.prefs?.swipeMode === 'months');
     const ico = d.label.split(' ')[0]; const iconsOnly = isFabIconsOnly();
     const distIdx = list.length - idx;
-    const dispHtml = (d.id === 'filter') ? (iconsOnly ? FAB_FILTER_SVG : `${FAB_FILTER_SVG} <span>فلتر</span>`) : (iconsOnly ? ico : d.label);
-    return `<button type="button" style="--sd-idx:${distIdx}" class="fab-speed-item ${act?'active':''} ${iconsOnly?'icons-only':''}" onclick="runFabShortcut('${d.id}')" title="${d.label}">${dispHtml}</button>`;
+    const _tr = (typeof xwTrIfEn === 'function') ? xwTrIfEn : (x=>x);
+    const _lbl = _tr(d.label);
+    const dispHtml = (d.id === 'filter') ? (iconsOnly ? FAB_FILTER_SVG : `${FAB_FILTER_SVG} <span>${_tr('فلتر')}</span>`) : (iconsOnly ? ico : _lbl);
+    return `<button type="button" style="--sd-idx:${distIdx}" class="fab-speed-item ${act?'active':''} ${iconsOnly?'icons-only':''}" onclick="runFabShortcut('${d.id}')" title="${_lbl}">${dispHtml}</button>`;
   }).join('');
 }
 function runFabShortcut(id){
@@ -258,7 +268,7 @@ function updateFabVisibility(){
   const showSpeed=grouped&&isTransDaily;
   if(speedWrap){
     speedWrap.style.display=showSpeed?'flex':'none';
-    speedWrap.classList.toggle('on-fab',isTransDaily);
+    speedWrap.classList.toggle('on-fab',isTransDaily && isFabMergeAdd());
     if(!showSpeed)speedWrap.classList.remove('open');
     else if(!speedWrap.classList.contains('open'))renderFabSpeedMenuItems();
   }
@@ -327,7 +337,9 @@ function onSearchInputBlurAutoClose(which){
     if(which === 'trans'){
       const inp = document.getElementById('actSearch');
       const row = document.getElementById('transSearchRow');
-      if(inp && !inp.value.trim() && row && row.style.display !== 'none'){
+      const fbox = document.getElementById('mmSearchBox');
+      const fltOpen = !!(fbox && fbox.style.display !== 'none');
+      if(inp && !inp.value.trim() && !fltOpen && row && row.style.display !== 'none'){
         row.style.display = 'none';
         _transSearchActive = false;
         document.getElementById('btnToggleTransSearchHdr')?.classList.remove('active');
@@ -380,6 +392,7 @@ function toggleAnaChartFromHeader(){
   }
 }
 function go(id, btn){
+  window._ftReturnToTools = false;
   closeAllOpenModalsForce(true);
   if(id === 'trans'){
     homePeriodMode = 'monthly';
@@ -631,6 +644,7 @@ function onMainLogoTap(){
   function openShortcuts(){
     const wrap = document.getElementById('fabSpeedWrap');
     if(!wrap || !isFabSpeedDialEnabled()) return false;
+    if(typeof isFabMergeAdd === 'function' && !isFabMergeAdd()) return false;
     renderFabSpeedMenuItems();
     wrap.classList.add('open');
     document.querySelectorAll('.fab-hint').forEach(h=>h.remove());

@@ -665,11 +665,11 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       return `
         <div class="tx-wrap" onclick="openEditAnyItem('${esc(it.id)}','${itemKind}')">
           <div class="tx-row${isCardPayRow?' tx-row-xfer':''}">
-            <div class="tx-cat-col">
+            <div class="tx-cat-col" data-xw-raw>
               <b>${esc(catLabel)}</b>
               ${it.subCategory ? `<small>${esc(it.subCategory)}</small>` : ''}
             </div>
-            <div class="tx-acc-col">
+            <div class="tx-acc-col" data-xw-raw>
               ${instBadge ? `<span class="tx-inst-badge" dir="ltr">${esc(instBadge)}</span>` : ''}
               ${accHtml}
             </div>

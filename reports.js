@@ -247,7 +247,7 @@ function renderYearlyExcelReport(){
       ${expCols.map(c=>`<th style="color:var(--orange)">${esc(c)}</th>`).join('')}
       <th style="color:var(--blue);background:var(--surface)">إجمالي الدخل</th>
       <th style="color:var(--red);background:var(--surface)">إجمالي المصروفات</th>
-      <th style="color:var(--mint);background:var(--surface)">الصافي</th>
+      <th style="color:var(--xw-net,var(--orange));background:var(--surface)">الصافي</th>
     </tr>
   `;
 

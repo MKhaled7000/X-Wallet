@@ -8,6 +8,12 @@ function openFinancialTools(tab='home'){
   financialToolsPanel()?.classList.add('show');renderFinancialTools();
 }
 function backFinancialTools(){if(_financialToolTab==='home')closeFinancialTools();else openFinancialTools('home');}
+/* V15.3.101: screens opened from the tools list remember where they came from */
+function openFinancialToolScreen(id){
+  try{ closeFinancialTools(); }catch(_){}
+  go(id);
+  window._ftReturnToTools = true;
+}
 function launchFinancialToolWindow(kind){
   const id=kind==='salary'?'salaryModal':kind==='plan'?'planModal':'annualReportModal';
   document.getElementById(id)?.classList.add('financial-tool-child');
@@ -29,7 +35,7 @@ function renderFinancialTools(){
   if(home){
     body.innerHTML='<div class="ft-home-list">'+[
       ['🗓','الخطة','دخل ومصاريف الشهور الجاية',"launchFinancialToolWindow('plan')"],
-      ['📅','الالتزامات','الدفعات والالتزامات المستحقة',"go('commitments')"],
+      ['📅','الالتزامات','الدفعات والالتزامات المستحقة',"openFinancialToolScreen('commitments')"],
       ['🎯','الأهداف','تابع أهداف الادخار',"openFinancialTools('goals')"],
       ['📋','الميزانيات','حدود الإنفاق الشهرية',"openFinancialTools('budgets')"],
       ['🔁','القواعد المتكررة','إدارة الدخل والمصروف المتكرر',"openFinancialTools('recurringRules')"],
@@ -55,7 +61,7 @@ function renderFinancialTools(){
         if(item.frequency&&item.frequency!=='monthly')detail+='<small class="red">تكرار قديم غير شهري، متوقف عن التنفيذ. يمكن إيقافه أو حذفه فقط.</small>';
         extra=`<button type="button" class="smallbtn" onclick="toggleFinancialRule(${index})">${item.active?'إيقاف':'تفعيل'}</button>`;
       }
-      return `<article class="ft-card"><h3>${esc(item.name||item.title||item.note||FINANCIAL_TOOL_LABELS[kind])}</h3>${detail}${ratio!==null?`<progress max="100" value="${ratio}" aria-label="نسبة التقدم"></progress>`:''}<div class="ft-actions">${extra}<button type="button" class="smallbtn" onclick="editFinancialTool('${kind}',${index})">تعديل</button><button type="button" class="smallbtn red" onclick="deleteFinancialTool('${kind}',${index})">حذف</button></div></article>`;
+      return `<article class="ft-card"><h3 data-xw-raw>${esc(item.name||item.title||item.note||FINANCIAL_TOOL_LABELS[kind])}</h3>${detail}${ratio!==null?`<progress max="100" value="${ratio}" aria-label="نسبة التقدم"></progress>`:''}<div class="ft-actions">${extra}<button type="button" class="smallbtn" onclick="editFinancialTool('${kind}',${index})">تعديل</button><button type="button" class="smallbtn red" onclick="deleteFinancialTool('${kind}',${index})">حذف</button></div></article>`;
     }).join(''):'<div class="empty">لا توجد عناصر بعد. ابدأ بالإضافة من الزر أعلاه.</div>');
 }
 function ftField(id,label,type,value,attrs=''){

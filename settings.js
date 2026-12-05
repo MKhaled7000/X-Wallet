@@ -896,6 +896,7 @@ function translateDomTreeToLang(root, lang){
   while((node = walker.nextNode())){
     const p = node.parentElement;
     if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA') continue;
+    if(p.closest('[data-xw-raw]')) continue; /* V15.3.101: user-entered text is never translated */
     const rec = _xwTextOrig.get(node);
     const cur = node.nodeValue;
     if(toEn){
@@ -910,6 +911,7 @@ function translateDomTreeToLang(root, lang){
   }
   const scope = root.querySelectorAll ? root.querySelectorAll('[title],[aria-label],[placeholder],[alt]') : [];
   scope.forEach(el => {
+    if(el.closest('[data-xw-raw]')) return; /* V15.3.101: never translate user-entered names */
     let rec = _xwAttrOrig.get(el);
     XW_TR_ATTRS.forEach(at => {
       const cur = el.getAttribute(at);

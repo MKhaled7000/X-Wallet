@@ -92,7 +92,15 @@ function planRowTotals(row){
 function planRowName(r){return r.ym?String(r.label||'').replace(/\s*\d{4}\s*$/,''):String(r.label||'');}
 
 let _planCollapsed=false;
-function planFixRowspans(wrap){wrap.querySelectorAll('th[data-rs]').forEach(t=>{if(_planCollapsed)t.removeAttribute('rowspan');else t.setAttribute('rowspan','2');});}
+function planFixRowspans(wrap){
+  wrap.querySelectorAll('th[data-rs]').forEach(t=>{if(_planCollapsed)t.removeAttribute('rowspan');else t.setAttribute('rowspan','2');});
+  /* V15.3.101: the year block keeps the same 66px whether the summary is open or collapsed */
+  const yrs=[...wrap.querySelectorAll('tbody tr.plan-yearrow')];
+  if(yrs.length){
+    const h=Math.round(66/yrs.length);
+    yrs.forEach(t=>{t.style.height=h+'px';[...t.children].forEach(c=>{c.style.height=h+'px';});});
+  }
+}
 function planToggleCollapse(){
   _planCollapsed=!_planCollapsed;_planSel=null;
   const wrap=document.getElementById('planTableWrap');
@@ -128,10 +136,10 @@ function renderPlanModal(){
   /* الصف الأول: البنود الرئيسية. البند اللي له فروع يمتد فوقها، والتاني بيمتد صفين */
   const mainCells=(kind,plain)=>planMains(kind).map(m=>{
     const subs=planSubs(m.id);
-    if(subs.length)return `<th class="plan-h plan-main ${kind} grp${plain?' plain':''}" colspan="${subs.length}"${plain?'':` data-grp="${m.id}"`}>${esc(m.name)}</th>`;
-    return `<th class="plan-h plan-main ${kind}${plain?' plain':''}"${rs}${plain?'':` data-col="${m.id}"`}>${esc(m.name)}</th>`;
+    if(subs.length)return `<th class="plan-h plan-main ${kind} grp${plain?' plain':''}" data-xw-raw colspan="${subs.length}"${plain?'':` data-grp="${m.id}"`}>${esc(m.name)}</th>`;
+    return `<th class="plan-h plan-main ${kind}${plain?' plain':''}" data-xw-raw${rs}${plain?'':` data-col="${m.id}"`}>${esc(m.name)}</th>`;
   }).join('');
-  const subCells=(kind,plain)=>planMains(kind).map(m=>planSubs(m.id).map(c=>`<th class="plan-h plan-sub ${kind}${plain?' plain':''}"${plain?'':` data-col="${c.id}"`}>${esc(c.name)}</th>`).join('')).join('');
+  const subCells=(kind,plain)=>planMains(kind).map(m=>planSubs(m.id).map(c=>`<th class="plan-h plan-sub ${kind}${plain?' plain':''}" data-xw-raw${plain?'':` data-col="${c.id}"`}>${esc(c.name)}</th>`).join('')).join('');
   const head=(corner,plain)=>{
     let h=`<tr class="plan-r1${plain?' plan-yearrow':''}"><th class="plan-corner plan-rowhead plan-year"${rs}>${esc(corner)}</th>${mainCells('inc',plain)}<th class="plan-h tot inc plain"${rs}>إجمالي<br>الدخل</th>${mainCells('exp',plain)}<th class="plan-h tot exp plain"${rs}>إجمالي<br>المصاريف</th><th class="plan-h diff plain"${rs}>الفرق</th></tr>`;
     if(two)h+=`<tr class="plan-r2${plain?' plan-yearrow':''}">${subCells('inc',plain)}${subCells('exp',plain)}</tr>`;
