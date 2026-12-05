@@ -7771,3 +7771,13 @@ html body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{
 /* V15.3.104: قايمة اختيار الشهر والسنة تظهر فوق كل الطبقات (كانت تحت منتقي التاريخ) */
 #ymModal{z-index:100001!important}
 #ymModal .sheet{position:relative;z-index:100002!important}
+
+/* V15.3.105: خطة — لون السنة زي الشهور، عناوين الإجمالي أبيض، الأحمر الموحّد لأعمدة المصاريف */
+html body #planModal .plan-sheet .plan-year{color:var(--text)!important}
+html body #planModal .plan-sheet thead th.plan-h.tot{color:var(--text)!important}
+html body #planModal .plan-sheet thead th.plan-main.exp,
+html body #planModal .plan-sheet thead th.plan-sub.exp,
+html body #planModal .plan-sheet tbody td.exp,
+html body #planModal .plan-sheet tbody td.plan-c.exp{color:var(--xw-red)!important}
+/* النقطة في أول السطر الإنجليزي: كل سطر ياخد اتجاه أول حرف فيه */
+html body .empty{unicode-bidi:plaintext!important}

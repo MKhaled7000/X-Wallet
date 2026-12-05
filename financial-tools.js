@@ -63,6 +63,8 @@ function renderFinancialTools(){
       }
       return `<article class="ft-card"><h3 data-xw-raw>${esc(item.name||item.title||item.note||FINANCIAL_TOOL_LABELS[kind])}</h3>${detail}${ratio!==null?`<progress max="100" value="${ratio}" aria-label="نسبة التقدم"></progress>`:''}<div class="ft-actions">${extra}<button type="button" class="smallbtn" onclick="editFinancialTool('${kind}',${index})">تعديل</button><button type="button" class="smallbtn red" onclick="deleteFinancialTool('${kind}',${index})">حذف</button></div></article>`;
     }).join(''):'<div class="empty">لا توجد عناصر بعد. ابدأ بالإضافة من الزر أعلاه.</div>');
+  /* V15.3.105: الشاشة كانت بترسم عربي بعد تمريرة الترجمة، فتفضل عربي في الوضع الإنجليزي */
+  if(typeof translateDomTreeToLang === 'function') translateDomTreeToLang(body, state?.prefs?.lang || 'ar');
 }
 function ftField(id,label,type,value,attrs=''){
   return `<label class="ft-field" for="${id}"><span>${label}</span><input id="${id}" type="${type}" value="${esc(value??'')}" ${attrs}></label>`;
