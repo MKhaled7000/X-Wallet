@@ -118,7 +118,17 @@ function xwIsCardTx(t,c){
 }
 function xwCardMonthSpent(c, ym){
   let n=0;
-  for(const t of state.transactions||[]){ if(!t.deletedAt&&xwYMKey(t.date)===ym&&xwIsCardTx(t,c)) n+=Number(t.amount)||0; }
+  const opIds=(state.cardOps||[]).filter(o=>String(o.cardId)===String(c.id)).map(o=>String(o.id));
+  for(const t of state.transactions||[]){
+    if(t.deletedAt||xwYMKey(t.date)!==ym||!xwIsCardTx(t,c)) continue;
+    // V15.3.126: نفس الحركة محسوبة من cardOps تحت، فمش بنعدها مرتين
+    const src=String(t.source||'');
+    if(src.startsWith('card-purchase:')){
+      const ref=src.slice('card-purchase:'.length);
+      if(opIds.some(id=>ref===id||ref.startsWith(id))) continue;
+    }
+    n+=Number(t.amount)||0;
+  }
   for(const o of state.cardOps||[]){
     if(o.deletedAt||String(o.cardId)!==String(c.id)) continue;
     if(o.type==='installment'){ for(const sc of o.schedules||[]){ if(xwYMKey(sc.month)===ym) n+=Number(sc.amount)||0; } }
