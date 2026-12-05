@@ -922,7 +922,7 @@ function renderPlanScreen(){
       const actCall=`openMonthlyDueActionsModal('${escJs(it.kind)}','${escJs(it.uid)}','${escJs(it.opId||'')}','${m}',${left},'${escJs(it.title)}')`;
       const amount=value=>`${maskable(fmtNum(value))} ${esc(it.currency||'EGP')}`;
       return `<details class="commitment-entry">
-        <summary class="commitment-compact-summary"><span class="commitment-compact-info"><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span><span class="commitment-compact-due ${left>0?'orange':'mint'}"><small>${left>0?'المتبقي':'مسدد'}</small><b dir="ltr">${amount(left)}</b><span class="commitment-expand-mark" aria-hidden="true">⌄</span></span></summary>
+        <summary class="commitment-compact-summary"><span class="commitment-compact-info"><b data-xw-raw>${esc(it.title)}</b><small>${esc(it.sub)}</small></span><span class="commitment-compact-due ${left>0?'orange':'mint'}"><small>${left>0?'المتبقي':'مسدد'}</small><b dir="ltr">${amount(left)}</b><span class="commitment-expand-mark" aria-hidden="true">⌄</span></span></summary>
         <div class="commitment-expanded"><span class="commitment-description">${esc(it.categoryType)}</span>
         <span class="commitment-amounts" dir="ltr"><span><small>المبلغ</small><b>${amount(it.amount)}</b></span><span class="mint"><small>المسدد</small><b>${amount(it.paid)}</b></span><span class="${left>0?'orange':'mint'}"><small>المتبقي</small><b>${amount(left)}</b></span></span>
         <button type="button" class="smallbtn commitment-open-actions" onclick="${actCall}">السداد والإجراءات</button></div>

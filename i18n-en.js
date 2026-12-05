@@ -509,7 +509,7 @@ const XW_EN_RUNS = {
 "خوارزمية تشفير النسخة غير مدعومة أو بياناتها غير صالحة": "The backup encryption algorithm is not supported or its data is invalid",
 "حجم بيانات النسخة المشفرة غير صالح": "The encrypted backup data size is invalid",
 "كلمة المرور غير صحيحة أو النسخة المشفرة تالفة": "Wrong password or the encrypted backup is corrupted",
-"المرتب": "Salary",
+
 "المصاريف": "Expenses",
 "إظهار البنود": "Show items",
 "طي البنود": "Collapse items",
