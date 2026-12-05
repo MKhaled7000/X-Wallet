@@ -7224,7 +7224,7 @@ html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions button.
 /* Mizan add sheet: selected Income/Expense/Transfer tab = same outlined pill as the selected account chip */
 html[data-theme="mizan"] body #quickModal .mm-type-tabs{border-bottom:0!important;padding:6px 0!important;gap:8px!important}
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button{border:1px solid transparent!important;border-radius:12px!important}
-html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.active{border:1px solid var(--mint)!important;background:color-mix(in srgb,var(--mint) 13%,transparent)!important;color:var(--mint)!important}
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.active{border:1px solid var(--mint)!important;background:transparent!important;color:var(--mint)!important}
 
 /* Mizan: device default font for Arabic (no webfont), list sizes tuned toward Money Manager */
 html[data-theme="mizan"] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
@@ -7938,3 +7938,23 @@ html[data-theme][data-mode] body #analytics .day-head span{font-size:12px!import
 html[data-theme][data-mode] body #analytics .day-head span:not(.red):not(.blue):not(.mint):not(.green){font-size:12.16px!important;font-weight:400!important}
 html[data-theme][data-mode] body #analytics .subcat-table td{font-size:11px!important;font-weight:300!important}
 html[data-theme][data-mode] body #analytics .subcat-table td.num{font-size:12px!important;font-weight:400!important}
+
+/* V15.3.117: صيغة التاريخ في شاشة الإدخال — اليوم | التاريخ | الوقت — بمقاس يصمد على 393 و360 */
+html[data-theme="mizan"] body #qmDateTrigger .qm-dt-sep{color:var(--muted)!important;margin:0 2px!important;font-weight:300!important}
+html[data-theme="mizan"] body #qmDateRow #qmDateTrigger{max-width:100%!important}
+html[data-theme="mizan"] body #qmDateRow #qmTimeInline{margin-left:2px!important}
+html[data-theme="mizan"] body #qmDateRow :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM){font-size:11.4px!important}
+@media (max-width:380px){html[data-theme="mizan"] body #qmDateRow :is(#qmDateDisplay,#qmDateWd,#qmTimeDisplayM){font-size:10.4px!important}}
+
+/* V15.3.117: أزرار شاشة الإدخال فريم بلون لكل زرار (نسخ أزرق / حفظ أخضر / حذف أحمر) بدون زرار إلغاء */
+html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions #qmBtnCopyExisting{background:transparent!important;border:1px solid var(--blue)!important;color:var(--blue)!important}
+html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions button.primary:not(:disabled){background:transparent!important;border:1px solid #3ecf8e!important;color:#3ecf8e!important}
+html[data-theme="mizan"] body #qmBottomActionsBar.actions.qm-mid-actions #qmBtnDeleteExisting{background:transparent!important;border:1px solid var(--red)!important;color:var(--red)!important}
+
+/* V15.3.117: جدول الأنصبة في تفاصيل الصنف بنفس حجم خط قايمة المعاملات وارتفاع أقل */
+html[data-theme][data-mode] body #analytics .subcat-table th{font-size:10.4px!important;font-weight:300!important;color:var(--muted)!important;padding:7px 10px!important}
+html[data-theme][data-mode] body #analytics .subcat-table td{padding:7px 10px!important}
+html[data-theme][data-mode] body #analytics .subcat-table td b{font-size:11px!important;font-weight:300!important;line-height:15px!important}
+html[data-theme][data-mode] body #analytics .subcat-table tbody tr:not(.total-row) td:first-child b{color:var(--muted)!important}
+html[data-theme][data-mode] body #analytics .subcat-table tbody tr:not(.total-row) td:nth-child(2){font-size:11px!important;font-weight:300!important;color:var(--muted)!important}
+html[data-theme][data-mode] body #analytics .subcat-table td.num b{font-size:12px!important;font-weight:400!important}

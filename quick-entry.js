@@ -131,7 +131,8 @@ function syncQmDateDisplay(){
   if(wd){
     const dt=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(5,7)-1,+raw.slice(8,10)):null;
     const _enWd = (state.prefs && state.prefs.lang) === 'en';
-    wd.textContent=dt?'('+(_enWd?dayNamesEn[dt.getDay()]:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()])+')':'';
+    /* V15.3.117: اليوم الأول بدون أقواس — الصيغة Thu | 03-12-2026 | 07:50 AM */
+    wd.textContent=dt?(_enWd?dayNamesEn[dt.getDay()]:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()]):'';
   }
   updateQuickTransferPreview();
 }
@@ -143,10 +144,20 @@ function openQmNativeDatePicker(){
   openAppDatePickerForInput(inp);
 }
 function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/* V15.3.117: الوقت بنظام 12 ساعة مع AM/PM في شاشة الإدخال */
+function fmtTime12(v){
+  const m=/^(\d{1,2}):(\d{2})/.exec(String(v||''));
+  if(!m) return '';
+  let h=Number(m[1]);
+  const ap=h>=12?'PM':'AM';
+  h=h%12; if(h===0) h=12;
+  return (h<10?'0'+h:String(h))+':'+m[2]+' '+ap;
+}
 function syncQmTimeDisplay(){
   const inp=document.getElementById('qmTime');
   const disp=document.getElementById('qmTimeDisplay');
-  const txt=(inp&&/^\d{2}:\d{2}/.test(inp.value))?inp.value.slice(0,5):'--:--';
+  const _raw=(inp&&/^\d{2}:\d{2}/.test(inp.value))?inp.value.slice(0,5):'';
+  const txt=_raw?fmtTime12(_raw):'--:--';
   if(disp) disp.textContent=txt;
   const m=document.getElementById('qmTimeDisplayM'); if(m) m.textContent=txt;
   const mi=document.getElementById('qmTimeM'); if(mi && inp && mi.value!==inp.value) mi.value=inp.value;
