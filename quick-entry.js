@@ -208,6 +208,13 @@ function evaluateCalcExpression(expr){
   try{const result=addSub();skip();if(i!==source.length) return 0;return Math.max(0,round2(result));}catch(_){return 0;}
 }
 
+function syncQmSaveVisibility(){
+  const btn = document.getElementById('qmBtnSavePrimary');
+  if(!btn) return;
+  const amt = Number(val('qmAmount') || 0);
+  btn.style.display = amt > 0 ? '' : 'none';
+}
+
 function updateQmCalcDisplay(commitResult){
   const targetId = qmState.calcTarget || 'qmAmount';
   const titleEl = document.getElementById('qmCalcTargetTitle');
@@ -223,6 +230,7 @@ function updateQmCalcDisplay(commitResult){
     setv(targetId, valNum > 0 ? String(valNum) : '');
     updateQuickTransferPreview();
   }
+  syncQmSaveVisibility();
 }
 
 function qmCalcPress(key){
@@ -806,6 +814,7 @@ function renderQuickPickers(){
       }
     }
   }
+  syncQmSaveVisibility();
 }
 
 function selectQuickAcc(id, isCard){

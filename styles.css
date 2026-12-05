@@ -8012,3 +8012,13 @@ html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn.active{bord
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.inc:not(.active),
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.exp:not(.active),
 html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn:not(.active){border-color:transparent!important;background:transparent!important;color:var(--muted)!important}
+
+/* V15.3.124: سهم التبديل أخضر، التابات فريم بس من غير تعبئة أو ضل، والكيباد فريم ملون لـ + و - و = بس */
+html[data-theme="mizan"] body .swap-acc-btn{border-color:#3ecf8e!important;color:#3ecf8e!important}
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.inc.active,
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.exp.active,
+html[data-theme="mizan"] body #quickModal .mm-type-tabs > button.trn.active{background:transparent!important;box-shadow:none!important}
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key{background:transparent!important;box-shadow:none!important;border:1px solid var(--line2)!important;color:var(--text)!important}
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.plus-key{border-color:var(--mint)!important;color:var(--mint)!important}
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.minus-key{border-color:var(--orange)!important;color:var(--orange)!important}
+html[data-theme="mizan"] body #quickModal .qm-calc-pad .calc-key.eq-key{border-color:var(--mint)!important;color:var(--mint)!important;background:transparent!important;box-shadow:none!important}
