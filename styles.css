@@ -7785,3 +7785,56 @@ html body .empty{unicode-bidi:plaintext!important}
 /* V15.3.105: أسهم التاريخ أبيض في كل الشاشات والنوافذ، مش بس صفحات الهيدر */
 html[data-theme][data-mode] body .step-arrow{color:var(--text)!important}
 html[data-theme][data-mode] body .step-arrow svg{stroke:currentColor!important}
+
+/* V15.3.105: أسهم التاريخ أكبر شوية، والفريم ياخد مساحته من غير قص ولا تزحلق */
+html body .ym-stepper .step-arrow svg{width:11px!important;height:19px!important;stroke-width:2.4!important}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper{height:34px!important;min-height:34px!important}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label{height:34px!important;line-height:34px!important}
+@media (max-width:380px){
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important}
+  html body .ym-stepper .step-arrow svg{width:10px!important;height:17px!important}
+}
+/* V15.3.105: الفريم ياخد 12 بكسل زيادة عشان أسماء الشهور الطويلة (أغسطس) ما تتقصش */
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrAnaControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrWalletControls .ym-stepper.utb-stepper,
+html[data-theme][data-mode] body #mainUnifiedHeader #hdrComControls .ym-stepper.utb-stepper{
+  width:136px!important;max-width:136px!important;flex:0 1 136px!important;
+}
+@media (max-width:380px){
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrAnaControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrWalletControls .ym-stepper.utb-stepper,
+  html[data-theme][data-mode] body #mainUnifiedHeader #hdrComControls .ym-stepper.utb-stepper{
+    width:126px!important;max-width:126px!important;flex:0 1 126px!important;
+  }
+}
+/* V15.3.105: مساحة الاسم من غير قص — الأزرار أضيق شوية والاسم بلا حشو */
+html[data-theme][data-mode] body #mainUnifiedHeader .ym-stepper.utb-stepper .step-label{padding:0!important}
+html[data-theme][data-mode] body .ym-stepper .step-label{padding:0!important}
+html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:18px!important;min-width:18px!important;max-width:18px!important;flex:0 0 18px!important}
+@media (max-width:380px){
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:15px!important;min-width:15px!important;max-width:15px!important;flex:0 0 15px!important}
+}
+
+/* V15.3.105: مؤشر التاب النشط = خط أحمر تحت المبلغ، والكلمة تفضل بلونها العادي */
+html[data-theme][data-mode] body #trans .mm-stats-card .mm-stat-box.stat-selected small,
+html[data-theme][data-mode] body #analytics .mm-stats-card .mm-stat-box.stat-selected small,
+html[data-theme][data-mode] body #wallet .mm-stats-card .mm-stat-box.stat-selected small{color:var(--text)!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b{
+  position:relative!important;display:inline-block!important;
+}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b::after{
+  content:"";position:absolute;inset-inline:0;bottom:-6px;height:3px;border-radius:999px;
+  background:var(--xw-red);display:block;
+}
+@media (max-width:380px){
+  html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important}
+}
+
+/* V15.3.105: Expenses في المحفظة يرجع زي قسم الكروت — عنوان رمادي باهت ورقم أبيض، والـLeft يفضل أزرق */
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:first-child small,
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-child small{color:var(--text-sub)!important}
+html[data-theme][data-mode] body #wallet #accountsHeadBox > .wth-col-box:first-child b,
+html[data-theme][data-mode] body #wallet #cardsHeadCols > .wth-col-box:first-child b{color:var(--text)!important}
