@@ -7774,7 +7774,12 @@ html body #mainUnifiedHeader #hdrTransControls .ym-stepper.utb-stepper{
 
 /* V15.3.105: خطة — لون السنة زي الشهور، عناوين الإجمالي أبيض، الأحمر الموحّد لأعمدة المصاريف */
 html body #planModal .plan-sheet .plan-year{color:var(--text)!important}
-html body #planModal .plan-sheet thead th.plan-h.tot{color:var(--text)!important}
+html body #planModal .plan-sheet thead th.plan-h.tot,
+html body #planModal .plan-sheet tbody th.plan-h.tot{color:var(--text)!important}
+/* V15.3.109: صف السنة الجديدة ياخد نفس ألوان صف السنة الأولى بالظبط، والفرق أبيض في الاتنين */
+html body #planModal .plan-sheet tbody th.plan-h.diff,
+html body #planModal .plan-sheet thead th.plan-h.diff{color:var(--text)!important}
+html body #planModal .plan-sheet tbody th.plan-main.exp{color:var(--xw-red)!important}
 html body #planModal .plan-sheet thead th.plan-main.exp,
 html body #planModal .plan-sheet thead th.plan-sub.exp,
 html body #planModal .plan-sheet tbody td.exp,
@@ -7830,12 +7835,13 @@ html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .
   position:relative!important;
 }
 html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected{
-  background-image:linear-gradient(var(--xw-red),var(--xw-red)),
-    linear-gradient(var(--xw-red),var(--xw-red)),
-    linear-gradient(var(--xw-red),var(--xw-red))!important;
-  background-repeat:no-repeat!important;
-  background-size:2px 26px,2px 26px,100% 2px!important;
-  background-position:0 100%,100% 100%,0 100%!important;
+  background-image:none!important;
+}
+/* V15.3.109: فريم الخلية المختارة كيرف انسيابي بحدود ناعمة، بعيد عن الخط الفاصل بين الأعمدة، ونازل تحت بعيد عن الكلمة */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected::after{
+  content:'';position:absolute;pointer-events:none;box-sizing:border-box;
+  inset-inline:10px;bottom:-2px;height:21px;
+  border:2px solid var(--xw-red);border-radius:11px;
 }
 @media (max-width:380px){
   html body #mainUnifiedHeader .ym-stepper.utb-stepper .step-arrow{width:14px!important;min-width:14px!important;max-width:14px!important;flex:0 0 14px!important}
