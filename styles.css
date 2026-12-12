@@ -7173,14 +7173,38 @@ html[data-theme][data-mode] body #settings .xw-more-app-strip::after{
 html[data-tab="settings"] body #mainUnifiedHeader .xw-theme-cycle-btn{
   display:none!important}
 
-/* V15.3.168: empty wallet state with a clear add action + visible keyboard focus.
-   V15.3.168: stronger rule so the theme button reset cannot shrink the label,
+/* V15.3.172: empty wallet state with a clear add action + visible keyboard focus.
+   V15.3.172: stronger rule so the theme button reset cannot shrink the label,
    and a darkened accent background with white text for >=4.5:1 contrast on every accent. */
 .xw-empty-state{padding:20px 14px}
 .xw-empty-state p{margin:0 0 12px;font-size:.85rem}
 html[data-theme] body button.primary.xw-empty-add-btn{min-height:48px;font-size:.95rem!important;font-weight:700!important;border-radius:14px;background:#175e4c!important;background:color-mix(in srgb,var(--mint) 60%,#000)!important;color:#fff!important}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-/* V15.3.168: iOS Safari auto-zooms focused fields under 16px now that pinch zoom is allowed */
+/* V15.3.172: iOS Safari auto-zooms focused fields under 16px now that pinch zoom is allowed */
+/* Intentional exceptions (reviewed 15.3.173): mizan wallet cards keep 10px
+   corners with group frames on, and underline/frameless item styles keep
+   their bottom line whether group frames are on or off, because item style
+   is a separate user choice from the group-frames switch. */
+/* V15.3.172: group frames ON also frames wallet section cards (1px + 14px,
+   mizan keeps its 10px), unless the user picked frameless/underline/soft items. */
+html[data-group-frames="on"]:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-item-style="soft"]) body #wallet .wallet-section-card{
+  border:1px solid var(--line)!important;border-radius:14px!important}
+html[data-group-frames="on"][data-theme="mizan"]:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-item-style="soft"]) body #wallet .wallet-section-card{
+  border-radius:10px!important}
+/* V15.3.172: frame/item-style combinations measured in review.
+   Mizan + frames off -> square corners; underline keeps its bottom line
+   and square corners whether group frames are on or off. */
+html[data-group-frames="off"][data-theme="mizan"] body #wallet .wallet-section-card{
+  border-radius:0!important}
+html[data-item-style="underline"] body #wallet .wallet-section-card{
+  border-radius:0!important;border-bottom:1.5px solid var(--line2)!important}
+/* V15.3.172: soft wallet cards keep their 16px corners when group frames are on, and
+   frameless cards keep square corners and their bottom line whether group
+   frames are on or off (the generic card rule otherwise forces --radius-card). */
+html[data-group-frames="on"][data-item-style="soft"] body #wallet .wallet-section-card{
+  border-radius:16px!important}
+html[data-item-style="frameless"] body #wallet .wallet-section-card{
+  border-radius:0!important;border-bottom:1px solid var(--line)!important}
 @supports (-webkit-touch-callout: none){
   html[data-theme] body :is(input,select,textarea),
   html[data-theme] body #qmScrollArea :is(input,select,textarea),
