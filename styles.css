@@ -7324,3 +7324,191 @@ html body #analytics #catDetailBody .panel{
   margin-inline:var(--xw-edge-margin)!important}
 html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body :is(#dailyTransactionsFeed > .panel,#analytics #catDetailBody .panel){
   border-radius:14px!important}
+
+/* =========================================================
+   V15.3.182 — selected arc clear of wide amounts and of
+   the divider, wallet accounts+cards in one card, and one
+   simple corner size on every main page.
+   ========================================================= */
+/* Amounts sit a little higher in the strip on every page
+   that has one, the strip is 4px taller so the divider
+   drops away, and the selected arc is shorter (8 -> 6px)
+   with its tips below the amount line: a wide amount no
+   longer meets the arc tips, and the arc no longer sits
+   on the white divider. Same numbers on log, analytics
+   and wallet; commitments strip unchanged. */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card{
+  min-height:56px!important;height:56px!important;
+  padding-top:5px!important;padding-bottom:4px!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box small{
+  margin-bottom:6px!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box b{
+  transform:translateY(-3px)!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box.stat-selected b::after{
+  bottom:-7px!important;height:6px!important}
+html[data-theme][data-mode] body #settings .xw-more-app-strip{
+  height:56px!important;min-height:56px!important}
+
+/* Wallet: accounts and cards live in ONE card, like the
+   analytics list. The two section cards join with no gap
+   and one internal divider, rows sit contiguous inside
+   with hairline separators instead of each account being
+   its own floating card. */
+html body #wallet #accountsSectionCard{
+  margin-bottom:0!important;overflow:hidden!important}
+html body #wallet #cardsSectionCard{
+  margin-top:0!important;overflow:hidden!important;
+  border-top:1px solid var(--line)!important}
+html body #wallet :is(#accountsList,#cardsList){
+  gap:0!important}
+html body #wallet :is(#accountsList,#cardsList) .listitem{
+  border-radius:0!important;
+  border-bottom:1px solid var(--line)!important}
+html body #wallet :is(#accountsList,#cardsList) .listitem:last-child{
+  border-bottom:0!important}
+html body #wallet .wallet-table-head{
+  border-radius:0!important}
+
+/* One simple corner (8px) for the main cards and rows on
+   every page, instead of the rounder 14-20px mix. User
+   frameless/underline styles and frames-off stay square. */
+html{--radius:8px;--radius-card:8px;--radius-row:8px}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body :is(
+  #trans .day-group,#analytics .day-group,
+  #analytics #repCatBreakdownList,#analytics #repChartPanel,
+  #analytics #catDetailBody .panel,#dailyTransactionsFeed > .panel,
+  #wallet .wallet-section-card,#commitments > .panel,
+  #settings .more-menu-row,#settings .c-list,#settings .dev-profile-card){
+  border-radius:8px!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet #accountsSectionCard{
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet #cardsSectionCard{
+  border-top-left-radius:0!important;border-top-right-radius:0!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:8px!important;border-top-right-radius:8px!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:8px!important;border-bottom-right-radius:8px!important}
+
+/* =========================================================
+   V15.3.183 — review fixes for 15.3.182: each wallet
+   section one contiguous-rows card, and the unified
+   8px corner, actually win now.
+   The 182 rules lost on specificity: the V15.3.176 corner
+   rule (three :not() plus an :is() whose most specific
+   argument is a wallet row) kept wallet rows at 14px, the
+   6px gap lived on the reorder wrappers the rows actually
+   sit in (not the outer lists), the 10px separator div
+   between the two wallet sections was still displayed,
+   and --radius-card stayed 12px under every theme rule.
+   Repeated IDs below are deliberate: they are what makes
+   these rules outrank the older ones. The stats strip and
+   its red arc are untouched.
+   ========================================================= */
+/* Wallet rows contiguous inside the one card, like the
+   analytics list: no gap on the lists or on the reorder
+   wrappers, no list inset, square rows with hairline
+   separators (the separators setting still shows/hides
+   them) and no per-row card shadow. Row background keeps
+   the shared colour cycle, exactly as analytics rows do.
+   Drag/reorder, hide, delete, edit, empty and all-hidden
+   states are markup, not touched here. */
+html body #wallet :is(#accountsList,#cardsList,#accountsNativeReorder,#cardsNativeReorder){
+  gap:0!important}
+html body #wallet :is(#accountsList,#cardsList){
+  padding-top:0!important;padding-bottom:0!important}
+html body #wallet #accountsList#accountsList .listitem,
+html body #wallet #cardsList#cardsList .listitem{
+  border-radius:0!important;margin:0!important;box-shadow:none!important}
+html body #wallet #accountsList#accountsList .listitem:last-child,
+html body #wallet #cardsList#cardsList .listitem:last-child{
+  border-bottom:0!important}
+html body #wallet#wallet#wallet .wallet-table-head{
+  border-radius:0!important}
+
+/* Accounts and cards stay two separate sections with
+   the usual space between them; each section on its own
+   is one card of contiguous rows, like the analytics
+   list, with the unified 8px corner on all four sides.
+   Item-style exceptions keep theirs: soft 16px,
+   frameless/underline square, group frames off square. */
+html body #wallet #accountsSectionCard#accountsSectionCard{
+  margin-bottom:0!important;overflow:hidden!important}
+html body #wallet #cardsSectionCard#cardsSectionCard{
+  margin-top:0!important;overflow:hidden!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  border-radius:8px!important}
+html[data-item-style="soft"]:not([data-group-frames="off"]) body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  border-radius:16px!important}
+/* The 182 joined-card top border on the cards section
+   only belongs where the section has a frame at all. */
+html[data-item-style="soft"] body #wallet #cardsSectionCard#cardsSectionCard,
+html[data-item-style="frameless"] body #wallet #cardsSectionCard#cardsSectionCard,
+html[data-item-style="underline"] body #wallet #cardsSectionCard#cardsSectionCard,
+html[data-group-frames="off"] body #wallet #cardsSectionCard#cardsSectionCard{
+  border-top:0!important}
+html[data-item-style="frameless"] body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard),
+html[data-item-style="underline"] body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard),
+html[data-group-frames="off"] body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  border-radius:0!important}
+
+/* More/settings: the stack and its rows take the same
+   unified 8px corner as the other cards, including when
+   group frames are off (rows fell back to the 14px rule
+   there, and the stack kept the themes' 12px token). */
+html body #settings#settings#settings .more-menu-stack{
+  border-radius:8px!important}
+html body #settings#settings#settings .more-menu-row{
+  border-radius:8px!important}
+
+/* Analytics list: first/last rows take the card's 8px
+   outer corners (the V15.3.176 rule kept them at 14px,
+   and frameless/underline kept the old 20px); square
+   when frameless/underline or group frames are off,
+   matching the container. */
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:8px!important;border-top-right-radius:8px!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:8px!important;border-bottom-right-radius:8px!important}
+html[data-item-style="frameless"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child,
+html[data-item-style="underline"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child,
+html[data-group-frames="off"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:0!important;border-top-right-radius:0!important}
+html[data-item-style="frameless"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child,
+html[data-item-style="underline"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child,
+html[data-group-frames="off"] body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+
+/* =========================================================
+   V15.3.184 — review fixes for 15.3.183: settings sub-page
+   cards on the unified 8px corner, and the 10px space
+   between the two wallet cards survives hidden horizontal
+   separators. Repeated IDs are deliberate, as in 183: they
+   outrank the older 14px rules (the set-sub-pane rule and
+   the field-style rules, whose :not(#quickModal) counts
+   as an ID). Wallet rows, the red arc and the default
+   10px separation are untouched.
+   ========================================================= */
+/* Settings sub-pages (general, appearance, appearance
+   shape, security, shortcuts, backup, updates, wipe):
+   their cards take the same 8px corner as every other
+   card instead of the old 14px. The user's own field
+   styles keep theirs (soft/frameless 14px, underline
+   square, framed rows unchanged), and group frames off
+   stays square like the More page list. */
+html:not([data-field-style="soft"]):not([data-field-style="frameless"]):not([data-field-style="underline"]):not([data-group-frames="off"]) body #settingsSubModal#settingsSubModal .set-sub-pane,
+html:not([data-field-style="soft"]):not([data-field-style="frameless"]):not([data-field-style="underline"]):not([data-group-frames="off"]) body #settingsSubModal#settingsSubModal .set-sub-pane .c-list,
+html:not([data-field-style="soft"]):not([data-field-style="frameless"]):not([data-field-style="underline"]):not([data-group-frames="off"]) body #settingsSubModal#settingsSubModal .xw-th-card,
+html:not([data-field-style="soft"]):not([data-field-style="frameless"]):not([data-field-style="underline"]):not([data-group-frames="off"]) body #settingsSubModal#settingsSubModal #setPane_updates .dev-profile-card.xw-id-big,
+html:not([data-field-style="soft"]):not([data-field-style="frameless"]):not([data-field-style="underline"]):not([data-group-frames="off"]) body #appearanceVisualPreview#appearanceVisualPreview{
+  border-radius:8px!important}
+html[data-group-frames="off"] body #settingsSubModal#settingsSubModal .set-sub-pane .c-list{
+  border:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* The spacer between the accounts card and the cards
+   card is spacing, not a separator line: it stays a
+   10px gap in every separators mode, including hidden.
+   Hiding horizontal separators still removes the row
+   dividers inside each card (the older rule above). */
+html body #wallet#wallet .wallet-horiz-sep{
+  display:block!important;height:10px!important;
+  margin:0!important;background:none!important}
