@@ -7219,3 +7219,99 @@ html[data-item-style="frameless"] body #wallet .wallet-section-card{
   html[data-theme] body #qmTimeM,
   html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeM{font-size:16px!important}
 }
+
+/* =========================================================
+   V15.3.176/177 — one side margin and one column line on every
+   page, like the log page; shorter stats strip; selected
+   arc raised clear of the divider.
+   ========================================================= */
+/* The day-group width setting now drives every main page, not
+   only the log: default card edge 18px, «frame» 14px, «full»
+   (and mizan default) 4px. Row inline padding compensates so
+   content columns stay on the log's line (22px from the screen
+   edge) in every mode, exactly as log rows already do. */
+html{--xw-edge-margin:0px;--xw-row-pad:4px}
+html[data-day-width="frame"]{--xw-edge-margin:-4px;--xw-row-pad:8px}
+html[data-day-width="full"],
+html[data-theme="mizan"]:not([data-day-width="frame"]){
+  --xw-edge-margin:-14px;--xw-row-pad:18px}
+html body #analytics :is(#repCatBreakdownList,#repChartPanel),
+html body #wallet .wallet-section-card,
+html body #commitments > .panel,
+html body #settings .more-menu-stack{
+  margin-inline:var(--xw-edge-margin)!important}
+/* Analytics rows are the visible cards: no extra panel inset,
+   so their edge is the page card edge like a day group, and
+   their amount column is the log's 98px on the same line. */
+html body #analytics #repCatBreakdownList{
+  padding-left:0!important;padding-right:0!important}
+html body #analytics #repCatBreakdownList > .listitem{
+  padding-left:calc(var(--xw-row-pad) - 1px)!important;
+  padding-right:calc(var(--xw-row-pad) - 1px)!important}
+html[data-theme][data-mode] body #analytics #repCatBreakdownList > .listitem > strong{
+  flex:0 0 98px!important;width:98px!important;
+  min-width:98px!important;max-width:98px!important}
+/* Wallet header/rows and More rows: same content line. */
+html[data-theme] body #wallet .wallet-table-head,
+html body #wallet :is(#accountsList,#cardsList) .listitem{
+  padding-left:calc(var(--xw-row-pad) - 1px)!important;
+  padding-right:calc(var(--xw-row-pad) - 1px)!important}
+html body #settings .more-menu-row{
+  padding-left:var(--xw-row-pad)!important;
+  padding-right:var(--xw-row-pad)!important}
+/* One corner size like the log day groups (14px) for the main
+   cards/rows. User item styles soft/frameless/underline keep
+   their own corners, and frames-off keeps square analytics. */
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]) body :is(#wallet .wallet-table-head,#wallet :is(#accountsList,#cardsList) .listitem,#settings .more-menu-row,#commitments > .panel){
+  border-radius:14px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics :is(#repCatBreakdownList,#repChartPanel){
+  border-radius:14px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:14px!important;border-top-right-radius:14px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:14px!important;border-bottom-right-radius:14px!important}
+/* Stats strip a little shorter (56 -> 52) in every theme, and
+   the More app-name row matches it. Commitments strip keeps
+   its own 48px. */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card{
+  min-height:52px!important;height:52px!important;
+  padding-top:4px!important;padding-bottom:4px!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box{
+  padding-top:3px!important;padding-bottom:3px!important}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box small{
+  margin-bottom:7px!important}
+html[data-theme][data-mode] body #settings .xw-more-app-strip{
+  height:52px!important;min-height:52px!important}
+/* Selected-stat arc raised in analytics only so it no longer
+   touches the divider under the strip (-9px -> -6px); the log
+   and wallet arc keeps its -5px (V15.3.177 review fix). */
+html[data-theme][data-mode] body #analytics .mm-stats-card .mm-stat-box.stat-selected b::after{
+  bottom:-6px!important}
+
+/* V15.3.178 — review fixes for 15.3.176/177: mizan wallet
+   section cards take the same 14px corners as their rows and
+   every other main card (frames-off stays square, user item
+   styles keep theirs), and the stats strip follows the same
+   side margin as the cards under it on every page instead of
+   staying at 18px while the cards move. The strip glass and
+   divider still reach the screen edges. */
+html[data-theme]:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet .wallet-section-card{
+  border-radius:14px!important}
+html body :is(#trans,#analytics,#wallet,#commitments) .mm-stats-card,
+html body #settings .xw-more-app-strip{
+  margin-inline:var(--xw-edge-margin)!important}
+html body :is(#trans,#analytics,#wallet) .mm-stats-card::before,
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet,#commitments) .mm-stats-card::after,
+html[data-theme][data-mode] body #settings .xw-more-app-strip::after{
+  left:calc(-18px - var(--xw-edge-margin))!important;
+  right:calc(-18px - var(--xw-edge-margin))!important}
+
+/* V15.3.179 — review fixes for 15.3.178: with a negative side
+   margin the strip must size auto, not 100%, or it only shifts
+   and falls short on the right; and the three stat cells keep
+   their screen-thirds line when the strip moves. */
+html body :is(#trans,#analytics,#wallet,#commitments) .mm-stats-card,
+html body #settings .xw-more-app-strip{
+  width:auto!important}
+html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats{
+  margin-inline:calc(-28px - var(--xw-edge-margin))!important}
