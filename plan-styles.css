@@ -1,0 +1,73 @@
+/* X-Wallet V15.3.25: Plan styles */
+/* V15.3.21: الخطة: هيدر صفين (رئيسي/فرعي)، شريط التحديد، فريم أوسع، شاشة البنود، الشريط السفلي ظاهر */
+.plan-sheet thead tr.plan-r1 th{top:0}
+.plan-sheet thead tr.plan-r2 th{top:33px}
+.plan-sheet thead th{height:33px;box-sizing:border-box}
+.plan-sheet th.plan-main.inc{color:#60a5fa}
+.plan-sheet th.plan-main.exp{color:#f87171}
+.plan-sheet th.plan-main.grp{border-bottom:1px solid var(--line2)}
+.plan-sheet th.plan-sub{font-weight:500;font-size:.7rem}
+.plan-sheet th.plan-year{vertical-align:middle}
+.plan-selbar{gap:6px;padding:7px 8px}
+.plan-selbar button{padding:5px 9px}
+.plan-selbar button.cancel{color:var(--muted)}
+.plan-scroll{max-height:calc(100vh - 190px)}
+html body #planModal,html body #planModal.financial-tool-child{z-index:92!important}
+html body #planItemsModal{z-index:93!important}
+html body:has(#planModal.show) nav.bottom,html body:has(#planItemsModal.show) nav.bottom{z-index:95!important}
+.plan-body>.panel{border-radius:6px!important}
+.plan-collapsed .plan-c,.plan-collapsed th.plan-main:not(.tot),.plan-collapsed th.plan-sub,.plan-collapsed tr.plan-r2{display:none!important}
+#planCollapseBtn.on{color:var(--mint)}
+#planItemsTree .cat-mode-reorder-el,#planItemsTree .cat-mode-del-el{display:none!important}
+#planItemsTree.cats-mode-reorder .cat-mode-reorder-el{display:inline-flex!important}
+#planItemsTree.cats-mode-delete .cat-mode-del-el{display:inline-grid!important;border-color:var(--red)!important;color:var(--red)!important}
+
+.plan-selbar button{flex:1}
+
+/* V15.3.23: الهيدر يفضل صفين وهو مطوي، وإجمالي على سطرين */
+.plan-sheet th.tot{white-space:normal;line-height:1.15;padding-top:2px;padding-bottom:2px}
+.plan-collapsed .plan-sheet thead th.tot,.plan-collapsed .plan-sheet thead th.diff,.plan-collapsed .plan-sheet thead th.plan-corner{height:66px}
+.plan-collapsed .plan-sheet tr.plan-yearrow th{height:66px;box-sizing:border-box}
+
+/* V15.3.25: كارت التعريف بنفس مقاس صفحة المزيد في كل الشاشات الفرعية */
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) {
+  height:48px!important;min-height:48px!important;max-height:48px!important;
+  padding:0 10px!important;margin:0 0 8px!important;
+  border:1px solid var(--line)!important;border-radius:14px!important;
+  background:linear-gradient(150deg, var(--panel2), var(--panel))!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  position:static!important;
+}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo {width:36px!important;height:36px!important;border-radius:11px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo img {width:28px!important;height:28px!important;border-radius:10px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-left {gap:12px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info b {font-size:.92rem!important;font-weight:700!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info span {font-size:.7rem!important;font-weight:400!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .tag {font-size:.74rem!important;}
+
+/* V15.3.25: عناوين إجمالي الدخل والمصاريف والفرق بالأخضر ومن غير بولد */
+.plan-sheet th.tot,.plan-sheet th.diff{color:var(--mint)!important;font-weight:400!important}
+
+/* V15.3.25: البنود الفرعية بنفس لون البنود الرئيسية */
+.plan-sheet th.plan-sub.inc{color:#60a5fa}
+.plan-sheet th.plan-sub.exp{color:#f87171}
+
+/* V15.3.25: identity card never shrinks or grows in any More sub-screen */
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal) .dev-profile-card:is(.compact-dev-card,.more-page-identity){flex:0 0 48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;overflow:hidden!important;align-self:stretch!important;}
+
+/* V15.3.25: the selection bar keeps its space so the grid never jumps under the finger */
+.plan-selbar[hidden]{display:flex!important;visibility:hidden}
+.plan-selbar{min-height:41px;box-sizing:border-box}
+
+/* V15.3.26: تحديد الخانة بلمسة واحدة من غير مؤشر كتابة */
+.plan-in[readonly]{caret-color:transparent;-webkit-user-select:none;user-select:none}
+.plan-in:not([readonly]){caret-color:auto}
+/* V15.3.26: مسافة أكبر بين إجمالي والكلمة اللي تحتها */
+.plan-sheet th.tot{line-height:1.6!important}
+
+/* V15.3.98: صفوف شهور الخطة بارتفاع ثابت 37 في الوضعين (عادي/مطوي) — الخطة بس */
+#planTableWrap table.plan-sheet tbody tr[data-row]>th,
+#planTableWrap table.plan-sheet tbody tr[data-row]>td{height:37px!important;min-height:37px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important}
+#planTableWrap table.plan-sheet tbody tr[data-row]>td.plan-c{padding:0!important}
+#planTableWrap table.plan-sheet tbody tr[data-row] input.plan-in{height:36px!important;box-sizing:border-box!important;padding:0 4px!important;line-height:normal!important;vertical-align:middle!important}
