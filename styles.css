@@ -7711,3 +7711,81 @@ html body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group
   border-radius:8px!important;overflow:hidden!important}
 html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group{
   border-radius:16px!important}
+
+/* =========================================================
+   V15.3.192 — wallet columns unified across themes and
+   gray divider lines (manager notes, channel 1670-1671):
+   1) The expenses/remaining columns in accounts and cards
+      sat wider in mizan (88px columns, 176px total, 9px
+      header side padding) than in every other theme
+      (82px / 164px / 10px). Mizan now uses the same
+      82px columns and 10px padding in the section header
+      and in the account/card rows, so the expenses column
+      is in the same place in all four themes.
+   2) In the calm (creamy) and sadeem (light) themes the
+      wallet frame and row divider lines read black/dark;
+      they are now a plain gray.
+   3) A gray divider line between the accounts section
+      and the cards section on the wallet page (the old
+      spacer was only an empty 10px gap).
+   ========================================================= */
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet .wallet-table-head{
+  padding-inline:10px!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols){
+  grid-template-columns:82px 82px!important;width:164px!important;
+  min-width:164px!important;max-width:164px!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{
+  width:82px!important;min-width:82px!important;max-width:82px!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet .xw-wcols{
+  grid-template-columns:82px 82px!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet .xw-wcols>*{
+  width:82px!important}
+html[data-theme="calm"][data-theme="calm"] body #wallet#wallet#wallet .wallet-table-head,
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head,
+html[data-theme="calm"][data-theme="calm"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body,
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-color:#9aa0a6!important}
+html[data-theme="calm"][data-theme="calm"] body #wallet#wallet :is(#accountsList,#cardsList) .listitem,
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet :is(#accountsList,#cardsList) .listitem{
+  border-bottom-color:#c4c9ce!important}
+html body #wallet#wallet#wallet .wallet-horiz-sep{
+  display:block!important;height:11px!important;margin:0!important;
+  background:linear-gradient(to bottom,transparent 5px,#9aa0a6 5px,#9aa0a6 6px,transparent 6px)!important}
+
+/* =========================================================
+   V15.3.193 — review fixes for 15.3.192 (channel
+   1682/1684/1686, measured at 390px):
+   1) Mizan: the section header sat 7px right of its rows.
+      The 192 rule forced 10px header side padding, but
+      mizan rows use calc(var(--xw-row-pad) - 1px) = 17px
+      (full-width edge), so the expenses/remaining header
+      columns no longer lined up with the row columns.
+      The header now takes the same row padding formula
+      in mizan, so header and rows share one column line
+      in every day-width mode, like the other themes.
+   2) Calm (creamy) and sadeem (light): the wallet header
+      border stayed creamy #d9c69c / bluish #d3dce5
+      instead of the neutral gray 192 intended, because
+      the older 185 header rules carry three :not()
+      attributes and outranked the 192 rule. Repeated
+      theme attributes below outrank those rules; the
+      creamy header background itself is unchanged.
+   ========================================================= */
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet .wallet-table-head{
+  padding-left:calc(var(--xw-row-pad) - 1px)!important;
+  padding-right:calc(var(--xw-row-pad) - 1px)!important}
+html[data-theme="calm"][data-theme="calm"][data-theme="calm"][data-theme="calm"][data-theme="calm"] body #wallet#wallet#wallet .wallet-table-head,
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head{
+  border-color:#9aa0a6!important}
+
+/* =========================================================
+   V15.3.194 — review fix for 15.3.192/193 (channel
+   1692/1694, measured at 393px): the gray divider
+   between the accounts and cards sections ignored the
+   hide-horizontal-separators setting and stayed visible
+   while row dividers disappeared. With separators
+   hidden it is now just the empty spacing it was in
+   15.3.191; with separators shown the gray line stays.
+   ========================================================= */
+html[data-separators-horizontal="hide"][data-separators-horizontal="hide"] body #wallet#wallet#wallet .wallet-horiz-sep{
+  background:none!important}
