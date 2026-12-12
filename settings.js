@@ -743,8 +743,8 @@ function renderSettingsCategories(){
                 <span class="cat-drag-handle sub-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span>
                 <span data-xw-raw style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sc)}</span>
               </div>
-              <button type="button" class="icon-act-btn subcat-move-icon-btn" title="نقل إلى قسم رئيسي آخر" onclick="openMoveSubCatModal('${escJs(mc)}','${escJs(sc)}','${isInc?'income':'expense'}')">⇄</button>
-              <button type="button" class="icon-act-btn" title="تعديل الفرعي" onclick="renameSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف الفرعي" onclick="deleteSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">🗑</button>
+              <button type="button" class="icon-act-btn subcat-move-icon-btn" title="نقل إلى قسم رئيسي آخر" aria-label="نقل إلى قسم رئيسي آخر" onclick="openMoveSubCatModal('${escJs(mc)}','${escJs(sc)}','${isInc?'income':'expense'}')">⇄</button>
+              <button type="button" class="icon-act-btn" title="تعديل الفرعي" aria-label="تعديل الفرعي" onclick="renameSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف الفرعي" aria-label="حذف الفرعي" onclick="deleteSubCategoryInSettings('${escJs(mc)}','${escJs(sc)}')">🗑</button>
             </div>
           `).join('')}
         </div>
@@ -759,9 +759,9 @@ function renderSettingsCategories(){
             <span class="cat-mgr-count-badge">${subs.length}</span>
           </div>
           <div class="cat-mgr-icons">
-            <button type="button" class="icon-act-btn" title="تعديل القسم الرئيسي" onclick="renameMainCategoryInSettings('${escJs(mc)}')">✎</button>
+            <button type="button" class="icon-act-btn" title="تعديل القسم الرئيسي" aria-label="تعديل القسم الرئيسي" onclick="renameMainCategoryInSettings('${escJs(mc)}')">✎</button>
             <span class="cat-drag-handle main-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span>
-            <button type="button" class="icon-act-btn cat-mode-del-el" title="حذف القسم" onclick="deleteMainCategoryInSettings('${escJs(mc)}')">🗑</button>
+            <button type="button" class="icon-act-btn cat-mode-del-el" title="حذف القسم" aria-label="حذف القسم" onclick="deleteMainCategoryInSettings('${escJs(mc)}')">🗑</button>
           </div>
         </div>
         ${subsHtml}
@@ -905,10 +905,10 @@ const XW_AR_TO_EN = {
 
 let _xwI18nObserver = null;
 const XW_AR_RUN_RE = /[\u0600-\u06FF](?:[\u0600-\u06FF\u200c\u200f\s،؛؟.!:\-/«»()%]*[\u0600-\u06FF])?/g;
-const XW_AR_TEST = /[\u0600-\u06FF]/;
+const XW_AR_RE = /[\u0600-\u06FF]/;
 /* Arabic -> English for one string: whole-string match first, then every Arabic run inside it. */
 function xwTr(s){
-  if(typeof s !== 'string' || !XW_AR_TEST.test(s)) return s;
+  if(typeof s !== 'string' || !XW_AR_RE.test(s)) return s;
   const t = s.trim();
   if(XW_AR_TO_EN[t]) return s.replace(t, XW_AR_TO_EN[t]);
   const out = s.replace(XW_AR_RUN_RE, r => {
@@ -934,7 +934,7 @@ function translateDomTreeToLang(root, lang){
     const cur = node.nodeValue;
     if(toEn){
       if(rec && cur === rec.en) continue;
-      if(!XW_AR_TEST.test(cur)) continue;
+      if(!XW_AR_RE.test(cur)) continue;
       const en = xwTr(cur);
       if(en !== cur){ _xwTextOrig.set(node, {ar:cur, en}); node.nodeValue = en; }
     } else if(rec){
@@ -952,7 +952,7 @@ function translateDomTreeToLang(root, lang){
       const r = rec && rec[at];
       if(toEn){
         if(r && cur === r.en) return;
-        if(!XW_AR_TEST.test(cur)) return;
+        if(!XW_AR_RE.test(cur)) return;
         const en = xwTr(cur);
         if(en !== cur){ if(!rec){ rec = {}; _xwAttrOrig.set(el, rec); } rec[at] = {ar:cur, en}; el.setAttribute(at, en); }
       } else if(r){
@@ -962,7 +962,7 @@ function translateDomTreeToLang(root, lang){
     });
   });
   if(root === document.body){
-    if(toEn){ if(XW_AR_TEST.test(document.title)){ window._xwTitleAr = document.title; document.title = xwTr(document.title); } }
+    if(toEn){ if(XW_AR_RE.test(document.title)){ window._xwTitleAr = document.title; document.title = xwTr(document.title); } }
     else if(window._xwTitleAr){ document.title = window._xwTitleAr; window._xwTitleAr = null; }
   }
 }

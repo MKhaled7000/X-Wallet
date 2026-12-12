@@ -2,7 +2,7 @@
    may still be encrypted independently by backup.js. */
 async function persistAutoSnapshotStore(){
   if(typeof saveAutoSnapshotsStore==='function') await saveAutoSnapshotsStore();
-  else if(typeof saveAutoSnapshotsSecurely==='function') await saveAutoSnapshotsSecurely(); // Legacy isolated test/compatibility context only.
+  else if(typeof saveAutoSnapshotsSecurely==='function') await saveAutoSnapshotsSecurely(); // Legacy isolated compatibility context only.
   return true;
 }
 async function persistCurrentStateStore(){

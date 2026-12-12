@@ -7172,3 +7172,26 @@ html[data-theme][data-mode] body #settings .xw-more-app-strip::after{
    on <html data-tab>, which is what this keys off. */
 html[data-tab="settings"] body #mainUnifiedHeader .xw-theme-cycle-btn{
   display:none!important}
+
+/* V15.3.168: empty wallet state with a clear add action + visible keyboard focus.
+   V15.3.168: stronger rule so the theme button reset cannot shrink the label,
+   and a darkened accent background with white text for >=4.5:1 contrast on every accent. */
+.xw-empty-state{padding:20px 14px}
+.xw-empty-state p{margin:0 0 12px;font-size:.85rem}
+html[data-theme] body button.primary.xw-empty-add-btn{min-height:48px;font-size:.95rem!important;font-weight:700!important;border-radius:14px;background:#175e4c!important;background:color-mix(in srgb,var(--mint) 60%,#000)!important;color:#fff!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+/* V15.3.168: iOS Safari auto-zooms focused fields under 16px now that pinch zoom is allowed */
+@supports (-webkit-touch-callout: none){
+  html[data-theme] body :is(input,select,textarea),
+  html[data-theme] body #qmScrollArea :is(input,select,textarea),
+  html[data-theme] body #qmScrollArea #qmUpperScroll :is(#qmTime,#qmAmount,#qmNote),
+  html[data-theme="mizan"] body #qmScrollArea #qmUpperScroll :is(#qmAmount,#qmNote),
+  html[data-theme] body #qmScrollArea #qmDesc,
+  html[data-theme] body #qmDesc#qmDesc,
+  html[data-theme] body table.plan-sheet input.plan-in,
+  html[data-theme] body #planTableWrap table.plan-sheet input.plan-in,
+  html[data-theme] body #trans .mm-inline-search-bar input#actSearch,
+  html[data-theme] body .mm-inline-search-bar input#actSearch,
+  html[data-theme] body #qmTimeM,
+  html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeM{font-size:16px!important}
+}

@@ -338,9 +338,9 @@ function renderCompactYMPicker(){
     : `<b>${ymPickerState.year}</b>`;
   document.getElementById('ymModalBody').innerHTML = `
     <div class="ym-year-bar">
-      <button type="button" onclick="ymPickerState.year--;renderCompactYMPicker()">‹</button>
+      <button type="button" onclick="ymPickerState.year--;renderCompactYMPicker()" aria-label="السنة السابقة">‹</button>
       ${yearCenterHtml}
-      <button type="button" onclick="ymPickerState.year++;renderCompactYMPicker()">›</button>
+      <button type="button" onclick="ymPickerState.year++;renderCompactYMPicker()" aria-label="السنة التالية">›</button>
     </div>
     <div class="ym-grid">${grid}</div>
     ${ymPickerState.allowClear?'<button type="button" class="secondary" style="width:100%;margin-top:8px" onclick="clearYMCell()">مفتوح (بدون نهاية)</button>':''}

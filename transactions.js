@@ -468,6 +468,12 @@ function selectMonthFromForecastTab(yr, mn){
   switchTransSubTab('daily');
 }
 
+function syncTransPeriodArrowLabels(){
+  const yearly = (activeTransSubTab === 'monthly' || homePeriodMode === 'yearly');
+  const arrows = document.querySelectorAll('#transNavStepper .step-arrow');
+  if(arrows[0]) arrows[0].setAttribute('aria-label', yearly ? 'السنة السابقة' : 'الشهر السابق');
+  if(arrows[1]) arrows[1].setAttribute('aria-label', yearly ? 'السنة التالية' : 'الشهر التالي');
+}
 function shiftTransPeriod(delta){
   if(activeTransSubTab === 'monthly'){
     activeYear += delta;
@@ -731,6 +737,7 @@ function renderTransactionsScreen(){
   // === MONTHLY SUMMARY TAB ===
   if(activeTransSubTab === 'monthly'){
     document.getElementById('homePeriodLabel').textContent = String(activeYear);
+    syncTransPeriodArrowLabels();
     let yrInc = 0, yrExp = 0;
     const monthRows = [];
     for(let mn = 12; mn >= 1; mn--){
@@ -775,6 +782,7 @@ function renderTransactionsScreen(){
   document.getElementById('homePeriodLabel').textContent = isHomeYearly
     ? (yStrHome)
     : (isEn ? `${monthNamesEn[activeMonth-1]} ${activeYear}` : formatYMArabic(m));
+  syncTransPeriodArrowLabels();
 
   const useGlobalDateRange = !!(transAdvFilter.dateFrom || transAdvFilter.dateTo);
   const rawTxSource = useGlobalDateRange

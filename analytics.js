@@ -207,6 +207,9 @@ function renderReportsScreen(){
   const { periodLabel, list } = isInc ? incData : expData;
   const repLblEl = document.getElementById('repPeriodLabel');
   if(repLblEl) repLblEl.textContent = (reportPeriodMode === 'yearly') ? String(reportYear) : formatYMArabic(selected());
+  const repArrows = document.querySelectorAll('#repStepperBox .step-arrow');
+  if(repArrows[0]) repArrows[0].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة السابقة' : 'الشهر السابق');
+  if(repArrows[1]) repArrows[1].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة التالية' : 'الشهر التالي');
 
   const byMain = {};
   let grandTotal = 0;

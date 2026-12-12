@@ -201,7 +201,7 @@ function planPaintSel(){
     else{
       const nr=planSelRows().length,nc=planSelCols().length;
       bar.hidden=false;
-      const more=_planSel.kind==='cells'?'':'<button type="button" onclick="planOpenMenu()">⋯</button>';
+      const more=_planSel.kind==='cells'?'':'<button type="button" onclick="planOpenMenu()" aria-label="خيارات الخطة">⋯</button>';
       bar.innerHTML=`<button type="button" onclick="planEditSel()">تعديل</button><button type="button" onclick="planCopySel()">نسخ</button><button type="button" onclick="planPasteSel()">لصق</button><button type="button" onclick="planClearVals()">مسح</button><button type="button" class="cancel" onclick="planClearSel()">إلغاء</button>`+more;
     }
   }
@@ -530,9 +530,9 @@ function renderPlanItems(){
     const open=_piOpen===m.id;
     const preview=subs.length?subs.slice(0,5).map(x=>esc(x.name)).join('، ')+(subs.length>5?'…':''):'لا توجد بنود فرعية';
     const subsHtml=open?`<div class="cat-mgr-subs"><div class="sub-drag-list" data-parent="${m.id}">`
-      +subs.map(c=>`<div class="cat-mgr-sub-row" data-cat-name="${c.id}" style="margin-bottom:4px"><div style="display:flex;align-items:center;min-width:0;flex:1"><span class="cat-drag-handle sub-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span></div><button type="button" class="icon-act-btn" title="تعديل" onclick="planRenameCol('${c.id}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" onclick="planItemDelete('${c.id}')">🗑</button></div>`).join('')
+      +subs.map(c=>`<div class="cat-mgr-sub-row" data-cat-name="${c.id}" style="margin-bottom:4px"><div style="display:flex;align-items:center;min-width:0;flex:1"><span class="cat-drag-handle sub-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span></div><button type="button" class="icon-act-btn" title="تعديل" aria-label="تعديل" onclick="planRenameCol('${c.id}')">✎</button><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" aria-label="حذف" onclick="planItemDelete('${c.id}')">🗑</button></div>`).join('')
       +`</div><button type="button" class="smallbtn" style="width:100%;margin-top:2px;border-color:var(--mint);color:var(--mint)" onclick="planItemAddSub('${m.id}')">＋ إضافة بند فرعي تحت «${esc(m.name)}»</button></div>`:'';
-    return `<div class="cat-mgr-row" data-cat-name="${m.id}"><div class="cat-mgr-main"><div class="cat-mgr-main-title cat-clean-title" onclick="planItemToggle('${m.id}')"><b>${esc(m.name)}</b><span class="cat-mgr-count-badge">${subs.length}</span></div><div class="cat-mgr-icons"><button type="button" class="icon-act-btn" title="تعديل" onclick="planRenameCol('${m.id}')">✎</button><span class="cat-drag-handle main-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" onclick="planItemDelete('${m.id}')">🗑</button></div></div>${subsHtml}</div>`;
+    return `<div class="cat-mgr-row" data-cat-name="${m.id}"><div class="cat-mgr-main"><div class="cat-mgr-main-title cat-clean-title" onclick="planItemToggle('${m.id}')"><b>${esc(m.name)}</b><span class="cat-mgr-count-badge">${subs.length}</span></div><div class="cat-mgr-icons"><button type="button" class="icon-act-btn" title="تعديل" aria-label="تعديل" onclick="planRenameCol('${m.id}')">✎</button><span class="cat-drag-handle main-drag-handle cat-mode-reorder-el" title="اسحب لإعادة الترتيب">☰</span><button type="button" class="icon-act-btn cat-mode-del-el" title="حذف" aria-label="حذف" onclick="planItemDelete('${m.id}')">🗑</button></div></div>${subsHtml}</div>`;
   }).join('');
   initDragReorderContainer(box,'.cat-mgr-row','.main-drag-handle',order=>planItemsReorder(_piKind,'',order));
   box.querySelectorAll('.sub-drag-list').forEach(l=>{

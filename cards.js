@@ -225,11 +225,11 @@ function renderAccountsAndCards(){
     const xwB = xwAccountBalanceAt(a, xwYM);
     const balCls = b < 0 ? 'red' : (b > 0 ? 'blue' : '');
     return `<div class="listitem wallet-order-row ${a.hidden?'is-hidden-item':''}" data-cat-name="${esc(a.id)}" onclick="${walletToolbarMode==='edit' ? `openEditAccountModal('${escJs(a.id)}')` : `openAccountStatement('${escJs(a.id)}')`}">
-      <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
+      <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب" aria-label="اسحب لإعادة الترتيب">☰</button>
       <div class="info" data-xw-raw><b>${esc(a.name)}</b></div>
       <div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwAccountMonthSpent(a,xwYM)))}</span><span class="${xwB<0?'red':'blue'}">${maskable(fmtNum(xwB))}</span></div>
-      <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('account','${escJs(a.id)}')" title="${a.hidden?'إظهار':'إخفاء'}">${a.hidden?'🙈':'👁'}</button>
-      <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteAccount('${escJs(a.id)}')" title="حذف">🗑</button>
+      <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('account','${escJs(a.id)}')" title="${a.hidden?'إظهار':'إخفاء'}" aria-label="${a.hidden?'إظهار الحساب':'إخفاء الحساب'}">${a.hidden?'🙈':'👁'}</button>
+      <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteAccount('${escJs(a.id)}')" title="حذف" aria-label="حذف الحساب">🗑</button>
     </div>`;
   };
 
@@ -237,7 +237,9 @@ function renderAccountsAndCards(){
   if(accList){
     accList.innerHTML = visibleAccounts.length
       ? `<div id="accountsNativeReorder">${visibleAccounts.map(renderAccountRow).join('')}</div>`
-      : '<div class="empty">لا توجد حسابات مسجلة.</div>';
+      : (allAccounts.length
+        ? '<div class="empty xw-empty-state"><p>كل الحسابات مخفية حالياً. لإظهارها افتح قائمة المحفظة واختار «إخفاء / إظهار».</p></div>'
+        : '<div class="empty xw-empty-state"><p>لا توجد حسابات مسجلة بعد.</p><button type="button" class="primary xw-empty-add-btn" onclick="openAddAccountFullModal()" aria-label="إضافة حساب">＋ إضافة حساب</button></div>');
     if(typeof initDragReorderContainer === 'function'){
       initDragReorderContainer(document.getElementById('accountsNativeReorder'), '.wallet-order-row', '.wallet-order-handle', ids => reorderWalletItems('account', ids));
     }
@@ -247,11 +249,11 @@ function renderAccountsAndCards(){
     const d = cardTotalOutstanding(c), av = cardCurrentAvailable(c), nx = cardNextMonthDue(c);
     const dueMode = walletDueMode();
     return `<div class="listitem wallet-order-row wallet-card-two-col ${c.hidden?'is-hidden-item':''}" data-cat-name="${esc(c.id)}" onclick="${walletToolbarMode==='edit' ? `openEditCardModal('${escJs(c.id)}')` : `openCardStatement('${escJs(c.id)}')`}">
-      <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب">☰</button>
+      <button type="button" class="cat-drag-handle wallet-order-handle wallet-left-drag" onclick="event.stopPropagation()" title="اسحب لإعادة الترتيب" aria-label="اسحب لإعادة الترتيب">☰</button>
       <div class="info" data-xw-raw><b>${esc(c.name)}</b></div>
       <div class="xw-wcols" dir="ltr"><span>${maskable(fmtNum(xwCardMonthSpent(c,xwYM)))}</span><span class="${c.limitUnknown?'':'blue'}">${(c.limitUnknown||!(Number(c.limit)>0))?'—':maskable(fmtNum(Math.max(0,round2(Number(c.limit)-xwCardOwedAt(c,xwYM)))))}</span></div>
-      <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}">${c.hidden?'🙈':'👁'}</button>
-      <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف">🗑</button>
+      <button type="button" class="wallet-row-mode-btn wallet-row-hide-btn" onclick="event.stopPropagation();toggleWalletItemHidden('card','${escJs(c.id)}')" title="${c.hidden?'إظهار':'إخفاء'}" aria-label="${c.hidden?'إظهار البطاقة':'إخفاء البطاقة'}">${c.hidden?'🙈':'👁'}</button>
+      <button type="button" class="wallet-row-mode-btn wallet-row-del-btn" onclick="event.stopPropagation();deleteCard('${escJs(c.id)}')" title="حذف" aria-label="حذف البطاقة">🗑</button>
     </div>`;
   };
 
@@ -259,7 +261,9 @@ function renderAccountsAndCards(){
   if(cardList){
     cardList.innerHTML = visibleCards.length
       ? `<div id="cardsNativeReorder">${visibleCards.map(renderCardRow).join('')}</div>`
-      : '<div class="empty">لا توجد بطاقات مسجلة.</div>';
+      : (allCards.length
+        ? '<div class="empty xw-empty-state"><p>كل البطاقات مخفية حالياً. لإظهارها افتح قائمة المحفظة واختار «إخفاء / إظهار».</p></div>'
+        : '<div class="empty xw-empty-state"><p>لا توجد بطاقات مسجلة بعد.</p><button type="button" class="primary xw-empty-add-btn" onclick="openAddCardFullModal()" aria-label="إضافة بطاقة">＋ إضافة بطاقة</button></div>');
     if(typeof initDragReorderContainer === 'function'){
       initDragReorderContainer(document.getElementById('cardsNativeReorder'), '.wallet-order-row', '.wallet-order-handle', ids => reorderWalletItems('card', ids));
     }
@@ -924,6 +928,9 @@ function renderPlanScreen(){
   if(sumTotalEl) sumTotalEl.textContent = dueText;
   const comMonthEl = document.getElementById('comMonthLabel');
   if(comMonthEl) comMonthEl.textContent = formatYMArabic(m);
+  const comArrows = document.querySelectorAll('#comNavStepper .step-arrow');
+  if(comArrows[0]) comArrows[0].setAttribute('aria-label', homePeriodMode === 'yearly' ? 'السنة السابقة' : 'الشهر السابق');
+  if(comArrows[1]) comArrows[1].setAttribute('aria-label', homePeriodMode === 'yearly' ? 'السنة التالية' : 'الشهر التالي');
 
   const comQ = (document.getElementById('comSearch')?.value || '').trim().toLowerCase();
   const clrComBtn = document.getElementById('btnClearComSearch');
