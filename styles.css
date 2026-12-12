@@ -5425,7 +5425,7 @@ html #wallet .mm-stats-card .mm-stat-box b {
 /* V15.3.12: one shared summary layout, independent of screen-specific rules. */
 html body :is(#trans,#analytics,#wallet) .mm-stats-card {
   box-sizing:border-box!important;
-  width:100%!important;
+  width:auto!important; /* V15.3.180: auto so the side margin widens it */
   padding-inline:10px!important;
 }
 html body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats {
@@ -6098,7 +6098,7 @@ html[data-theme="mizan"] body #trans .day-group::after{box-sizing:border-box!imp
 html body :is(#trans,#analytics) .day-group .tx-row{min-height:52px!important;box-sizing:border-box!important;align-items:center!important}
 /* 15.3.72 Mizan dark: clearer strip and headings (Money Manager) */
 /* 15.3.73 Mizan: strip columns at 1/6, 1/2, 5/6 of width (Money Manager) and label-number baseline gap 4.1vw */
-html[data-theme="mizan"] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats{margin-inline:-28px!important;width:100vw!important;flex:0 0 100vw!important;max-width:none!important}
+html[data-theme="mizan"] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats{margin-inline:calc(-28px - var(--xw-edge-margin,0px))!important;width:100vw!important;flex:0 0 100vw!important;max-width:none!important}
 html[data-theme="mizan"] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box small{margin-bottom:calc(4.1vw - 15.4px)!important}
 /* 15.3.74 Mizan: monochrome bottom nav (grey inactive, accent active) */
 html[data-theme="mizan"] body .nav svg :is([stroke]:not([stroke="none"])){stroke:currentColor!important}
@@ -6991,7 +6991,7 @@ html[data-group-frames="off"] body #analytics #repCatBreakdownList .listitem:las
    are equal thirds of the screen width everywhere. The glass
    ::before, sticky behaviour and height are unchanged. */
 html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats{
-  margin-inline:-28px!important;width:100vw!important;
+  margin-inline:calc(-28px - var(--xw-edge-margin,0px))!important;width:100vw!important;
   flex:0 0 100vw!important;max-width:none!important}
 /* Theme-cycle button sits immediately beside the search lens
    (8px gap) instead of floating mid-header. Anchored from the
@@ -7159,7 +7159,7 @@ html[data-theme][data-mode] body :is(#trans,#analytics,#wallet,#commitments) .mm
    same 6px gap under the header and the same divider
    underneath), so the page tops line up across tabs. */
 html[data-theme][data-mode] body #settings .xw-more-app-strip{
-  position:relative;width:100%;height:56px;min-height:56px;
+  position:relative;width:auto;height:56px;min-height:56px;
   box-sizing:border-box;margin-top:6px;margin-bottom:8px;
   display:flex;align-items:center;justify-content:center;
   background:transparent;color:var(--text);
@@ -7315,3 +7315,12 @@ html body #settings .xw-more-app-strip{
   width:auto!important}
 html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stats{
   margin-inline:calc(-28px - var(--xw-edge-margin))!important}
+
+/* V15.3.181 — review fix for 15.3.180: the empty-month panel
+   in the log feed (and the analytics drill-down panels) follow
+   the same side margin as the day groups and the strip. */
+html body #dailyTransactionsFeed > .panel,
+html body #analytics #catDetailBody .panel{
+  margin-inline:var(--xw-edge-margin)!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body :is(#dailyTransactionsFeed > .panel,#analytics #catDetailBody .panel){
+  border-radius:14px!important}
