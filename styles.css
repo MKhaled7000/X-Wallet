@@ -7789,3 +7789,169 @@ html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"][data-theme="
    ========================================================= */
 html[data-separators-horizontal="hide"][data-separators-horizontal="hide"] body #wallet#wallet#wallet .wallet-horiz-sep{
   background:none!important}
+
+/* =========================================================
+   V15.3.195 — approved wallet design + transparent tab bar
+   (channel 1754-1759, owner approved after a preview):
+   1) The accounts section is ONE card in one colour
+      (#DDEAF3 light blue, like a transactions day card)
+      and the cards section ONE card in one colour
+      (#F7E0EA pink). The header sits inside the same
+      card, a shade darker (#CADBE8 / #E8CEDC), not its
+      own separate frame with a gap (185-194).
+   2) Rows inside carry no colour of their own and no
+      coloured strip on the side. This removes the shared
+      colour cycle from wallet rows ONLY: transactions
+      and analytics day cards keep theirs untouched.
+   3) No divider line between the two cards; the empty
+      gap alone separates them, in both separators modes
+      (supersedes the 192 gray line).
+   4) Numbers keep their colours (red expenses, blue
+      balance); nothing here recolours text.
+   5) Dark and mizan themes use darker versions of the
+      same two hues, so light text stays readable; the
+      light themes (calm, sadeem) use the approved
+      colours as given.
+   6) The bottom tab bar is transparent: no solid
+      background, the page shows through and content
+      scrolls under it (body bottom padding already
+      leaves room so the last row is never covered).
+      The active tab reads clearly on any background:
+      accent icon and label on an accent capsule.
+   Repeated IDs/attributes outrank the 185-194 frame,
+   colour-cycle and solid-nav rules, in every item
+   style and with group frames on or off, like 189.
+   ========================================================= */
+/* One card per section, header inside it. */
+html body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  border:0!important;border-radius:8px!important;
+  box-shadow:none!important;overflow:hidden!important}
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  border-radius:16px!important}
+html body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#ddeaf3!important}
+html body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#f7e0ea!important}
+html body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#cadbe8!important}
+html body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#e8cedc!important}
+html body #wallet#wallet#wallet .wallet-table-head{
+  border:0!important;border-radius:0!important;
+  margin-bottom:0!important;box-shadow:none!important}
+html body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important}
+/* Rows: no own colour, no side strip (wallet only). */
+html body #wallet#wallet#wallet :is(#accountsList#accountsList,#cardsList#cardsList) .listitem{
+  background:transparent!important;
+  border-left:0!important;border-right:0!important;
+  box-shadow:none!important}
+html body #wallet#wallet#wallet :is(#accountsList#accountsList,#cardsList#cardsList) .listitem::before,
+html body #wallet#wallet#wallet :is(#accountsList#accountsList,#cardsList#cardsList) .listitem::after{
+  content:none!important;display:none!important}
+/* No line between the two cards; the gap alone separates. */
+html body #wallet#wallet#wallet .wallet-horiz-sep,
+html[data-separators-horizontal="show"][data-separators-horizontal="show"] body #wallet#wallet#wallet .wallet-horiz-sep,
+html[data-separators-horizontal="hide"][data-separators-horizontal="hide"] body #wallet#wallet#wallet .wallet-horiz-sep{
+  display:block!important;height:10px!important;
+  margin:0!important;background:none!important;border:0!important}
+/* Dark themes: darker versions of the same two hues. */
+html[data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#243a4f!important}
+html[data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#1c2f42!important}
+html[data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#3d2a38!important}
+html[data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#32222e!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#2b3644!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#232e3b!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#3a2e36!important}
+html[data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#31262e!important}
+/* Transparent bottom tab bar; page shows through. */
+html[data-theme][data-mode] body nav.bottom.bottom{
+  background:transparent!important;background-color:transparent!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.4)!important;
+  backdrop-filter:blur(14px) saturate(1.4)!important;
+  border:0!important;border-top:0!important;box-shadow:none!important}
+/* Active tab: accent icon and label on an accent capsule,
+   readable over any content scrolling underneath. */
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active{
+  background:color-mix(in srgb,var(--mint) 22%,transparent)!important;
+  color:var(--mint)!important;opacity:1!important;
+  border-radius:999px!important;font-weight:600!important}
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active svg *{
+  stroke:var(--mint)!important}
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active svg :is(rect,circle){
+  fill:color-mix(in srgb,var(--mint) 25%,transparent)!important}
+
+/* =========================================================
+   V15.3.196 — review fixes for 15.3.195 (channel
+   1795/1798, measured contrast):
+   1) Wallet row numbers (red expenses, blue balance)
+      sat at 2.4-3.3:1 on the new dark/mizan cards and
+      3.9-4.2:1 on the light cards. Wallet-scoped
+      --xw-red/--xw-blue now clear 4.5:1 on both card
+      colours and both header shades in every theme:
+      light #a61e1e/#1d4ed8 (min 5.06/4.56), dark and
+      mizan #fca5a5/#93c5fd (min 6.17/6.49). Other
+      pages keep the shared colours untouched.
+   2) The active bottom tab label/icon in the light
+      themes read 1.4-2.4:1 (accent on a pale 22%
+      capsule over a transparent bar). The capsule is
+      now the accent darkened with black (60% accent,
+      same recipe as the 166 add-account button) with
+      white icon and label, 4.85:1 or better for every
+      accent choice, in every theme, so the active tab
+      stays readable over any content scrolling under
+      the transparent bar. Fallback colour first for
+      browsers without color-mix.
+   ========================================================= */
+html[data-mode="light"][data-mode="light"] body #wallet#wallet{
+  --xw-red:#a61e1e;--xw-blue:#1d4ed8}
+html[data-mode="dark"][data-mode="dark"] body #wallet#wallet{
+  --xw-red:#fca5a5;--xw-blue:#93c5fd}
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active{
+  background:#175e4c!important;
+  background:color-mix(in srgb,var(--mint) 60%,black)!important;
+  color:#fff!important}
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active svg *{
+  stroke:#fff!important}
+html[data-theme][data-mode] body nav.bottom.bottom .nav.active svg :is(rect,circle){
+  fill:rgba(255,255,255,.25)!important}
+
+/* =========================================================
+   V15.3.197 — review fix for 15.3.195/196 (channel
+   1805/1806/1811/1812, measured at 393px in all four
+   themes, every item style, frames on or off): the
+   wallet header values ended 1px left of the row
+   values (header 289/371, rows 290/372) because the
+   195 rows lost their side borders and shifted 1px.
+   The two header column boxes move 1px right so the
+   header totals sit on the same column line as the
+   row numbers again, like before 195. Nothing else
+   moves: title, rows and card colours are unchanged.
+   ========================================================= */
+html[data-group-frames="on"]:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]) body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols){
+  transform:translateX(1px)!important}
+
+/* V15.3.198 — review fix for 15.3.197 (channel
+   1815/1816, measured): the 1px header shift above
+   is now scoped to the divider item style only.
+   In soft, frameless and underline the header and
+   rows already matched in 196, and the unscoped
+   197 shift put the header 1px past the rows
+   (291/373 vs 290/372). Those styles are untouched
+   again; divider keeps the 1px correction. */
+
+/* V15.3.199 — review fix for 15.3.198 (channel 1821,
+   measured): the divider 1px header shift is scoped
+   further to group frames ON. With frames off the
+   divider header and rows already matched, and the
+   198 shift put the header 1px past the rows
+   (291/373 vs 290/372) in all four themes. */
