@@ -7529,7 +7529,7 @@ html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([
   background:transparent!important;border:0!important;
   border-radius:0!important;box-shadow:none!important;
   overflow:visible!important}
-html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
   border:1px solid var(--line)!important;
   border-radius:10px!important;margin-bottom:8px!important;
   box-sizing:border-box!important}
@@ -7619,3 +7619,95 @@ html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] bo
 html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #wallet#wallet#wallet .wallet-table-head,
 html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
   border-radius:0!important}
+
+/* =========================================================
+   V15.3.189 — the gentle curve shows in wallet and
+   analytics in EVERY item style and with group frames
+   off too. Owner's final word after 15.3.188: the curve
+   is wanted, not square corners, even frameless,
+   underline and frames-off. So the wallet header stays
+   its own frame with a gap above the rows frame, and
+   analytics panels keep their curve, in all of those
+   states: 10px, soft keeps 16px, and the calm theme
+   header stays a distinct creamy bar. Other pages are
+   unchanged. Repeated IDs/attributes outrank the older
+   square-state rules (183-188).
+   ========================================================= */
+/* Wallet: the section container is not the card in any
+   state; header frame and rows frame are separate. */
+html body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+  overflow:visible!important}
+html body #wallet#wallet#wallet .wallet-table-head{
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;margin-bottom:8px!important;
+  box-sizing:border-box!important}
+html body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;overflow:hidden!important;
+  background:var(--panel)!important;box-sizing:border-box!important}
+/* Analytics: breakdown list, chart panel and drill-down
+   panels keep the same curve and frame in every state. */
+html body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel),
+html body #analytics#analytics#analytics #catDetailBody .panel{
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;overflow:hidden!important}
+html body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:10px!important;border-top-right-radius:10px!important}
+html body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:10px!important;border-bottom-right-radius:10px!important}
+/* Soft keeps its 16px corners in wallet and analytics,
+   with group frames on or off. */
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #wallet#wallet#wallet .wallet-table-head,
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-radius:16px!important}
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel),
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #catDetailBody .panel{
+  border-radius:16px!important}
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:16px!important;border-top-right-radius:16px!important}
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:16px!important;border-bottom-right-radius:16px!important}
+/* Calm (كريمي): distinct creamy header in every state. */
+html[data-theme="calm"][data-theme="calm"] body #wallet#wallet#wallet .wallet-table-head{
+  background:linear-gradient(150deg,#f4e8cd,#ecdab4)!important;
+  border-color:#d9c69c!important}
+/* Hiding horizontal separators removes row dividers, not
+   the header frame's own bottom edge. */
+html[data-separators-horizontal="hide"] body #wallet#wallet#wallet .wallet-table-head{
+  border-bottom:1px solid var(--line)!important}
+
+/* =========================================================
+   V15.3.190 — wallet and analytics corners are 8px, the
+   same simple curve as the log page, instead of 10px.
+   Soft keeps 16px; header frame and rows frame stay
+   separate and the calm header stays creamy, in every
+   item style and with group frames on or off.
+   ========================================================= */
+html body #wallet#wallet#wallet .wallet-table-head,
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
+  border-radius:8px!important}
+html body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-radius:8px!important}
+html body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel),
+html body #analytics#analytics#analytics #catDetailBody .panel{
+  border-radius:8px!important}
+html body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:8px!important;border-top-right-radius:8px!important}
+html body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:8px!important;border-bottom-right-radius:8px!important}
+
+/* =========================================================
+   V15.3.191 — day cards inside analytics category detail
+   were missed by the 189/190 curve rules: they stayed
+   14px (frameless/underline, frames on), 8px even in
+   soft, and square with group frames off. They now take
+   the same curve as the rest of analytics: 8px in every
+   item style with frames on or off, soft keeps 16px.
+   The log page day groups are unchanged.
+   ========================================================= */
+html body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group{
+  border-radius:8px!important;overflow:hidden!important}
+html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group{
+  border-radius:16px!important}
