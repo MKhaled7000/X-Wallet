@@ -7512,3 +7512,110 @@ html[data-group-frames="off"] body #settingsSubModal#settingsSubModal .set-sub-p
 html body #wallet#wallet .wallet-horiz-sep{
   display:block!important;height:10px!important;
   margin:0!important;background:none!important}
+
+/* =========================================================
+   V15.3.185 — wallet header and cards in separate frames,
+   a gentle 10px curve on wallet and analytics, a distinct
+   creamy header in the calm theme, and lighter dividers.
+   The section container itself stops being the card: the
+   accounts/cards header is its own framed bar and the rows
+   sit in their own framed body under it, with a small gap
+   between them, so the header no longer reads as just
+   another card merged with the rows. User choices keep
+   theirs: frameless/underline item styles and group
+   frames off stay square and unframed, soft keeps 16px.
+   ========================================================= */
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+  overflow:visible!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;margin-bottom:8px!important;
+  box-sizing:border-box!important}
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;overflow:hidden!important;
+  background:var(--panel)!important;box-sizing:border-box!important}
+html[data-item-style="soft"]:not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head,
+html[data-item-style="soft"]:not([data-group-frames="off"]) body #wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-radius:16px!important}
+/* Hiding horizontal separators removes row dividers, not
+   the header frame's own bottom edge. */
+html[data-separators-horizontal="hide"]:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
+  border-bottom:1px solid var(--line)!important}
+/* Calm (كريمي): the header is a distinct creamy bar, a
+   deeper cream than the pastel card rows under it, so it
+   does not blend into their colours. Title colours are
+   untouched. */
+html[data-theme="calm"]:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head{
+  background:linear-gradient(150deg,#f4e8cd,#ecdab4)!important;
+  border-color:#d9c69c!important}
+/* Analytics takes the same gentle 10px curve: container,
+   chart panel and the first/last breakdown rows. */
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel){
+  border-radius:10px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:10px!important;border-top-right-radius:10px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:10px!important;border-bottom-right-radius:10px!important}
+/* Divider lines one shade lighter in wallet and analytics
+   (the separators switch still shows/hides them, and the
+   last row still has none). */
+html[data-separators-horizontal="show"] body #wallet :is(#accountsList#accountsList,#cardsList#cardsList) .listitem,
+html[data-separators-horizontal="show"] body #analytics #repCatBreakdownList#repCatBreakdownList > .listitem{
+  border-bottom:1px solid color-mix(in srgb,var(--line2) 40%,transparent)!important}
+html[data-separators-horizontal="show"] body #wallet :is(#accountsList#accountsList,#cardsList#cardsList) .listitem:last-child,
+html[data-separators-horizontal="show"] body #analytics #repCatBreakdownList#repCatBreakdownList > .listitem:last-child{
+  border-bottom:0!important}
+
+/* =========================================================
+   V15.3.186 — review fix for 15.3.185: in the soft item
+   style the wallet header frame and the rows frame keep
+   their 16px corners. The 185 soft rule lost to the 10px
+   rule on specificity (three :not() attributes against
+   two), so these selectors repeat the wallet ID and the
+   soft attribute to outrank it. Rows stay square, group
+   frames off stays square, other item styles keep the
+   gentle 10px wallet curve from 185.
+   ========================================================= */
+html[data-item-style="soft"][data-item-style="soft"]:not([data-group-frames="off"]) body #wallet#wallet#wallet .wallet-table-head,
+html[data-item-style="soft"][data-item-style="soft"]:not([data-group-frames="off"]) body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-radius:16px!important}
+
+/* =========================================================
+   V15.3.187 — review fix for 15.3.186: the soft item
+   style also keeps its 16px corners in analytics. The
+   185 analytics 10px rule excludes soft, but the older
+   unified 8px rules do not, so the chart panel, the
+   breakdown container and its first/last rows fell back
+   to 8px. Repeated IDs/attributes outrank those rules.
+   Other item styles keep 10px, frameless/underline and
+   group frames off stay square.
+   ========================================================= */
+html[data-item-style="soft"][data-item-style="soft"]:not([data-group-frames="off"]) body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel){
+  border-radius:16px!important}
+html[data-item-style="soft"][data-item-style="soft"]:not([data-group-frames="off"]) body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:16px!important;border-top-right-radius:16px!important}
+html[data-item-style="soft"][data-item-style="soft"]:not([data-group-frames="off"]) body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:16px!important;border-bottom-right-radius:16px!important}
+
+/* =========================================================
+   V15.3.188 — review fix for 15.3.187: soft item style
+   with group frames off stays square. The old soft
+   analytics panel rule outranked the group-frames-off
+   rule, so the chart panel and breakdown list kept
+   16px corners with frames off. These selectors repeat
+   IDs/attributes to outrank it; the wallet header and
+   rows frame get the same explicit square state.
+   Soft with frames on keeps 16px from 186/187.
+   ========================================================= */
+html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel){
+  border-radius:0!important}
+html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:0!important;border-top-right-radius:0!important}
+html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #wallet#wallet#wallet .wallet-table-head,
+html[data-item-style="soft"][data-item-style="soft"][data-group-frames="off"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-section-body{
+  border-radius:0!important}
