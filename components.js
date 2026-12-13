@@ -647,53 +647,9 @@ function renderAppDatePicker(){
   grid.innerHTML = html;
 }
 
-/* 1-Step Back: Auto-close Search Bar the instant Android Virtual Keyboard is dismissed */
-(function initSingleStepKeyboardSearchClose(){
-  if(typeof window === 'undefined' || !window.visualViewport) return;
-  let maxH = window.visualViewport.height;
-  let kbOpenForSearch = false;
-  window.visualViewport.addEventListener('resize', () => {
-    const h = window.visualViewport.height;
-    if(h > maxH) maxH = h;
-    const ae = document.activeElement;
-    const isSearchFocused = !!(ae && (ae.id === 'actSearch' || ae.id === 'anaSearchInp' || ae.id === 'comSearch'));
-    if(isSearchFocused && h < maxH - 100){
-      kbOpenForSearch = ae.id;
-      return;
-    }
-    if(kbOpenForSearch && h >= maxH - 60){
-      const targetId = kbOpenForSearch;
-      kbOpenForSearch = false;
-      if(targetId === 'actSearch'){
-        const row = document.getElementById('transSearchRow');
-        const inp = document.getElementById('actSearch');
-        if(row && row.style.display !== 'none'){
-          row.style.display = 'none';
-          _transSearchActive = false;
-          if(inp){ inp.value = ''; inp.blur(); }
-          document.getElementById('btnToggleTransSearchHdr')?.classList.remove('active');
-          if(typeof clearTransactionsSearch === 'function') clearTransactionsSearch();
-          if(typeof updateFabVisibility === 'function') updateFabVisibility();
-        }
-      } else if(targetId === 'anaSearchInp'){
-        const row = document.getElementById('anaSearchRow');
-        const inp = document.getElementById('anaSearchInp');
-        if(row && row.style.display !== 'none'){
-          row.style.display = 'none';
-          if(inp){ inp.value = ''; inp.blur(); }
-          document.getElementById('btnToggleAnaSearchHdr')?.classList.remove('active');
-          if(typeof renderReportsScreen === 'function') renderReportsScreen();
-        }
-      } else if(targetId === 'comSearch'){
-        const wrap = document.getElementById('comSearchBarWrap');
-        const inp = document.getElementById('comSearch');
-        if(wrap && wrap.style.display !== 'none'){
-          wrap.style.display = 'none';
-          if(inp){ inp.value = ''; inp.blur(); }
-          document.getElementById('btnToggleComSearchHdr')?.classList.remove('active');
-          if(typeof renderPlanScreen === 'function') renderPlanScreen();
-        }
-      }
-    }
-  });
-})();
+/* V15.3.203 (channel 1883, owner edits): the keyboard-dismiss
+   auto-close of the search rows was removed. Opening the filter
+   inside a search box pulls focus and dismisses the keyboard, and
+   this handler then closed the search row and cleared its text on
+   all three searches (actSearch, anaSearchInp, comSearch). Search
+   now stays open until the user closes it himself. */

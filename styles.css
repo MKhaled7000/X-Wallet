@@ -8043,3 +8043,49 @@ html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .walle
    as specified in 1836, owner approved 1841/1845. Stroke colour is unchanged. */
 html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg *:not([fill="none"]){
   fill:transparent!important}
+
+/* =========================================================
+   V15.3.203 — owner edits on 15.3.202 (channel 1883,
+   measured there; 202 itself never shipped because its
+   sadeem header rule lost on specificity, 1884/1885):
+   1) Blue/pink wallet cards are calm-only now. Sadeem,
+      dark and mizan cards return to a shade lighter than
+      the page background, header darker than the card:
+      sadeem card #f7f9fb / header #e8eaec,
+      dark card #25313f / header #212c39,
+      mizan card #2f3037 / header #2a2b32.
+      Text, red and blue all clear 4.5:1 on card and
+      header in the three themes (measured in 1883).
+      Calm keeps its approved colours untouched.
+   2) Bottom bar: the active tab outline is gone, no
+      capsule and no frame. The active tab shows by the
+      accent colour of its icon and label only, keeping
+      the 200 mixed accent (6.94-8.16:1 on the page).
+   3) Sadeem header labels/totals unified on the normal
+      text colours like the other themes, repeating the
+      :first-child/:last-child of the 200 rules so this
+      later block wins on equal specificity. Row numbers
+      are untouched.
+   ========================================================= */
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  background:#f7f9fb!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-table-head{
+  background:#e8eaec!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  background:#25313f!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-table-head{
+  background:#212c39!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard){
+  background:#2f3037!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet :is(#accountsSectionCard#accountsSectionCard,#cardsSectionCard#cardsSectionCard) .wallet-table-head{
+  background:#2a2b32!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  color:var(--xw-nav-accent)!important;opacity:1!important;font-weight:600!important}
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:first-child :is(small),
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:last-child :is(small){
+  color:var(--text-sub)!important}
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:first-child :is(b),
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:last-child :is(b){
+  color:var(--text)!important}
