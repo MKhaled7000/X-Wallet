@@ -7955,3 +7955,91 @@ html[data-group-frames="on"]:not([data-item-style="soft"]):not([data-item-style=
    divider header and rows already matched, and the
    198 shift put the header 1px past the rows
    (291/373 vs 290/372) in all four themes. */
+
+/* =========================================================
+   V15.3.200 — wallet colours per theme + outlined active
+   tab (spec in channel 1836; owner approved it himself
+   in 1841 and confirmed in 1845):
+   1) Cream (calm) keeps the approved 195 colours.
+      Light (sadeem): accounts #CDD5DF / header #A7B5C5,
+      cards #EBDBD0 / header #DEBA9F.
+      Dark: accounts #2C415C / header #213145,
+      cards #393E5E / header #2B2E46.
+      Mizan: accounts #563233 / header #402626,
+      cards #304059 / header #243043.
+      Rows stay transparent inside the one-colour cards;
+      number colours from 196 already clear 4.5:1 on
+      these shades (measured in 1836).
+   2) Bottom bar stays transparent. The active tab is
+      now a 1.5px accent outline with no fill, icon and
+      label in the same accent. To read on the clear
+      background the accent is mixed toward black in the
+      light themes (53% accent) and toward white in the
+      dark themes (58% accent); measured over the page
+      colour, all ten accent choices clear 4.5:1 in all
+      four themes (weakest: gold on light, dark blue on
+      mizan). Fallback colour first without color-mix.
+   ========================================================= */
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#cdd5df!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#a7b5c5!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#ebdbd0!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#deba9f!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#2c415c!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#213145!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#393e5e!important}
+html[data-theme="dark"][data-theme="dark"][data-theme="dark"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#2b2e46!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard{
+  background:#563233!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #accountsSectionCard#accountsSectionCard .wallet-table-head{
+  background:#402626!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard{
+  background:#304059!important}
+html[data-theme="mizan"][data-theme="mizan"][data-theme="mizan"] body #wallet#wallet#wallet #cardsSectionCard#cardsSectionCard .wallet-table-head{
+  background:#243043!important}
+/* Active tab: accent outline, no fill, transparent bar. */
+html[data-theme][data-theme][data-mode="light"][data-mode="light"] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#175e4c;
+  --xw-nav-accent:color-mix(in srgb,var(--mint) 53%,black);
+  background:transparent!important;background-color:transparent!important;
+  border:1.5px solid var(--xw-nav-accent)!important;
+  color:var(--xw-nav-accent)!important;opacity:1!important;
+  border-radius:999px!important;font-weight:600!important}
+html[data-theme][data-theme][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#7fd8c4;
+  --xw-nav-accent:color-mix(in srgb,var(--mint) 58%,white);
+  background:transparent!important;background-color:transparent!important;
+  border:1.5px solid var(--xw-nav-accent)!important;
+  color:var(--xw-nav-accent)!important;opacity:1!important;
+  border-radius:999px!important;font-weight:600!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg *{
+  stroke:var(--xw-nav-accent)!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg :is(rect,circle){
+  fill:transparent!important}
+
+/* Sadeem header shades are darker than the cards, so the
+   header totals use deeper red/blue there to stay >=4.5:1
+   (#7f1d1d 4.8/5.55, #1e3a8a 4.96/5.74 on the two shades);
+   row numbers keep the 196 colours on the card colours. */
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:first-child :is(small,b){
+  color:#7f1d1d!important}
+html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:last-child :is(small,b){
+  color:#1e3a8a!important}
+
+/* V15.3.201 — review fix for 15.3.200 (channel 1855/1856,
+   measured): the analytics tab icon has a filled path
+   (#ffbd69 at 22%), and the 200 rule only cleared rect
+   and circle fills, so the active analytics tab kept a
+   yellow fill inside the accent outline in calm, sadeem
+   and dark. Every filled element of the active tab icon
+   is now transparent, so the outline has no fill at all
+   as specified in 1836, owner approved 1841/1845. Stroke colour is unchanged. */
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg *:not([fill="none"]){
+  fill:transparent!important}
