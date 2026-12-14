@@ -687,8 +687,8 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
             <span dir="ltr" style="font-size:.8rem;color:var(--text)">${formattedDayHeader}</span>
           </div>
           <div class="day-totals">
-            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))} EGP</span>
-            <span class="red">${maskable(fmt(dayExp))} EGP</span>
+            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))}</span>
+            <span class="red">${maskable(fmt(dayExp))}</span>
           </div>
         </div>
         ${rowsHtml}
