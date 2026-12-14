@@ -10,7 +10,7 @@ function isActualExpenseTx(t){
   if(!t || t.deletedAt) return false;
   /* Option B: a credit-card purchase counts as spending when it happens (Money Manager parity).
      The later card payment stays a transfer and is never counted again, so nothing is double counted. */
-  if(isCardPurchaseTx(t)) return document.documentElement.dataset.theme==='mizan';
+  if(isCardPurchaseTx(t)) return true; /* V15.3.208: theme changes display only, never whether a card purchase counts as spending. */
   if(t.type !== 'expense') return false;
   if(t.source === 'card-payment') return false;
   return true;

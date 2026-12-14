@@ -605,9 +605,9 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const accName = resolveAccountDisplayLabel(it, isEn);
       const _isMz = document.documentElement.dataset.theme === 'mizan';
       const isCardPayRow = String(it.source||'') === 'card-payment' || String(it.type||'') === 'credit_payment';
-      let amtClass = it.type==='income' ? 'blue' : (it.type==='transfer' ? 'mint' : ((isCardPurchaseTx(it) && !_isMz) ? 'orange' : 'red'));
+      let amtClass = it.type==='income' ? 'blue' : ((it.type==='transfer' || isCardPayRow) ? 'mint' : ((isCardPurchaseTx(it) && !_isMz) ? 'orange' : 'red')); /* V15.3.209: card payment is a transfer, not an expense */
       if(_isMz && (it.type==='transfer' || isCardPayRow)) amtClass += ' xw-amt-plain';
-      let amtPrefix = it.type==='income' ? '+' : (it.type==='transfer' ? '⇄ ' : (_isMz ? '' : '−'));
+      let amtPrefix = it.type==='income' ? '+' : ((it.type==='transfer' || isCardPayRow) ? '⇄ ' : '−'); /* V15.3.208/209: minus on expenses in every theme; card payment shows as transfer */
 
       let rawTitle = String(it.title || it.note || '').trim();
       rawTitle = rawTitle.replace(/^شراء بالبطاقة\s*-\s*/,'');
@@ -674,7 +674,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
               ${instBadge ? `<span class="tx-inst-badge" dir="ltr">${esc(instBadge)}</span>` : ''}
               ${accHtml}
             </div>
-            <div class="tx-amt-col ${amtClass}">${maskable(amtPrefix + fmt(Math.abs(Number(it.amount)||0)))}${(document.documentElement.dataset.theme==='mizan'&&itemCurrency==='EGP')?'':' '+esc(itemCurrency)}</div>
+            <div class="tx-amt-col ${amtClass}">${maskable(amtPrefix + fmt(Math.abs(Number(it.amount)||0)))}${itemCurrency==='EGP'?'':' '+esc(itemCurrency)}</div>
           </div>
         </div>
       `;
@@ -687,8 +687,8 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
             <span dir="ltr" style="font-size:.8rem;color:var(--text)">${formattedDayHeader}</span>
           </div>
           <div class="day-totals">
-            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))}${document.documentElement.dataset.theme==='mizan'?'':' EGP'}</span>
-            <span class="red">${maskable(fmt(dayExp))}${document.documentElement.dataset.theme==='mizan'?'':' EGP'}</span>
+            <span class="blue day-inc ${dayInc>0?'':'is-zero'}">${maskable(fmt(dayInc))} EGP</span>
+            <span class="red">${maskable(fmt(dayExp))} EGP</span>
           </div>
         </div>
         ${rowsHtml}
@@ -1179,17 +1179,8 @@ function alignTransactionAmountColumns(feed){
     const w=Math.ceil(range.getBoundingClientRect().width)+Math.max(8,parseFloat(cs.paddingLeft)||0)+Math.max(1,parseFloat(cs.borderLeftWidth)||0);
     if(w>width){ width=w; const t=el.textContent.trim(); widestHasSuffix=/\s[A-Z]{3}$/.test(t); widestHasPrefix=/^[+−⇄]/.test(t); }
   }
-  /* ميزان amounts carry no currency suffix, so the measured column came
-     out narrower than the other themes; add the suffix's real measured
-     width back (before the 98px floor) so the column width and its
-     x-position match across themes. */
-  if(document.documentElement.dataset.theme==='mizan' && amounts.length && !widestHasSuffix){
-    const cs=getComputedStyle(amounts[0]);
-    const ctx=document.createElement('canvas').getContext('2d');
-    ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    /* Other themes also prefix expenses with −, which ميزان omits. */
-    width+=Math.ceil(ctx.measureText((widestHasPrefix?'':'−')+' EGP').width);
-  }
+  /* V15.3.208: amount format (minus, no EGP suffix on rows) is identical
+     across themes, so no per-theme column-width compensation. */
   width=Math.max(98,width);
   const value=width+'px';if(feed.style.getPropertyValue('--tx-amount-width')!==value)feed.style.setProperty('--tx-amount-width',value);
   if(!feed._amountColumnObserver&&typeof ResizeObserver!=='undefined'){
