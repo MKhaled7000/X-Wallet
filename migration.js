@@ -15,9 +15,23 @@ function mmbakTimeOf(wdate,zdate,ds){
   }
   return fromW;
 }
+/* V15.3.206: a YYYY-MM-DD shape is not enough - the day must exist in the
+   calendar (2024-02-31 is invalid), otherwise the row is skipped and counted
+   in the out-of-period / invalid-date counter. */
+function mmIsValidCalendarDate(ds){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds||''));
+  if(!m)return false;
+  const y=+m[1],mo=+m[2],d=+m[3];
+  if(mo<1||mo>12||d<1)return false;
+  const leap=(y%4===0&&y%100!==0)||y%400===0;
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return d<=days[mo-1];
+}
 function mmDefaultType(name, currency, isCardGroup){
+  /* V15.3.204: card classification comes from the file (ZDATA1 limit / card
+     group), never from the account name — renaming a card must not turn it
+     into a bank account. The user can still override in the preview. */
   if(isCardGroup) return 'card';
-  if(/credit|valu|value|contact|sympl|souhoola|بطاق|فيزا|ماستر/i.test(String(name||''))) return 'card';
   if(/cash|كاش/i.test(String(name||''))) return 'cash';
   if(/vodafone|wallet|wechat|alipay|instapay|محفظ/i.test(String(name||''))) return 'wallet';
   return 'bank';
@@ -52,6 +66,7 @@ function resolveMmbakCard(asset, name, outstandingEgp, existingCards, newCards, 
       return 0;
     })(),
     terms: {},
+    hidden: !!asset?.[7],
     importSource: 'mmbak',
     importSourceId: sourceId,
     importSourceFingerprint: fingerprint
@@ -62,13 +77,20 @@ function resolveMmbakCard(asset, name, outstandingEgp, existingCards, newCards, 
 
 function detectCurrencyCodeAndRate(rawCurUid, currencyMap){
   const key = String(rawCurUid||'').trim();
-  if(!key) return { code:'EGP', rate:1, supported:true };
+  /* V15.3.205: an empty currencyUid is unknown, not EGP at 1:1 — the account
+     is skipped and reported like any other unknown currency. */
+  if(!key) return { code:'غير محددة', rate:0, supported:false };
   if(currencyMap[key]) return currencyMap[key];
   const up = key.toUpperCase();
-  if(up.includes('EGP')) return { code:'EGP', rate:1, supported:true };
-  if(up.includes('USD')) return currencyMap['__ISO_USD__'] || { code:'USD', rate:0, supported:false };
-  if(up.includes('CNY') || up.includes('RMB')) return currencyMap['__ISO_CNY__'] || { code:'CNY', rate:0, supported:false };
-  return { code:up, rate:1, supported:false };
+  /* V15.3.204: Money Manager uids look like "EGP_USD" — the currency is the
+     suffix, never the EGP prefix. Without the CURRENCY table such an account
+     is unsupported, not EGP at 1:1. */
+  const codePart = /^[A-Z]{3}(_[A-Z]{3})?$/.test(up) ? up.split('_').pop() : up;
+  if(codePart==='EGP' || (!up.includes('_') && up.includes('EGP'))) return { code:'EGP', rate:1, supported:true };
+  if(codePart==='USD' || up.includes('USD')) return currencyMap['__ISO_USD__'] || { code:'USD', rate:0, supported:false };
+  if(codePart==='CNY' || up.includes('CNY') || up.includes('RMB')) return currencyMap['__ISO_CNY__'] || { code:'CNY', rate:0, supported:false };
+  /* V15.3.204: an unknown currency is never converted 1:1 or treated as EGP. */
+  return { code:up, rate:0, supported:false };
 }
 
 function resolveMmbakTransactionCurrency(rawTransactionCurrency, currencyMap, assetCurrencyInfo){
@@ -110,7 +132,7 @@ function resolveMmbakAccount(asset, name, type, openingEgp, existingAccounts, ne
   }
 
   const account = {
-    id, name: displayName, type, opening: openingEgp, currency: 'EGP',
+    id, name: displayName, type, opening: openingEgp, currency: 'EGP', hidden: !!asset?.[7],
     importSource: 'mmbak', importSourceId: sourceId,
     ...(fingerprint?{importSourceFingerprint:fingerprint}:{})
   };
@@ -142,9 +164,11 @@ function readMmbak(ev){
 
       let currencyMap = {};
       let fxSummary = [];
+      let currencyTableWarning = '';
       try{
         const tables = (db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values||[]).map(x=>String(x[0]));
         const curTable = tables.find(tn=>/^CURRENCY$/i.test(tn)) || tables.find(tn=>/currency/i.test(tn));
+        if(!curTable){ currencyTableWarning = 'تعذّرت قراءة جدول العملات (CURRENCY) من الملف؛ الحسابات بعملة غير معروفة ستُستبعد ولن تُحوَّل ١:١ إلى جنيه.'; }
         if(curTable){
           const pragma = db.exec(`PRAGMA table_info("${curTable}")`)[0]?.values || [];
           const cols = pragma.map(x=>String(x[1]));
@@ -184,7 +208,7 @@ function readMmbak(ev){
             }
           }
         }
-      }catch(err){ console.warn('MM CURRENCY parse:', err); }
+      }catch(err){ console.warn('MM CURRENCY parse:', err); currencyTableWarning = 'تعذّرت قراءة جدول العملات (CURRENCY) من الملف؛ الحسابات بعملة غير معروفة ستُستبعد ولن تُحوَّل ١:١ إلى جنيه.'; }
 
       let cardGroupIds = new Set();
       try{
@@ -199,9 +223,11 @@ function readMmbak(ev){
           const gRows = db.exec(`SELECT "${gIdCol}", ${gNameCol?`"${gNameCol}"`:"''"}, ${gTypeCol?`"${gTypeCol}"`:'0'} FROM "${grpTable}"`)[0]?.values || [];
           for(const gr of gRows){
             const gid = String(gr[0]??'').trim();
-            const gnm = String(gr[1]??'').toLowerCase();
             const gtp = Number(gr[2]);
-            if(gid && (gtp === 2 || /card|credit|بطاق/i.test(gnm))) cardGroupIds.add(gid);
+            /* V15.3.205: a card group is TYPE=2 in the file only — never the
+               group name, so a TYPE=3 group with "card" in its name does not
+               turn its accounts into credit cards. */
+            if(gid && gtp === 2) cardGroupIds.add(gid);
           }
         }
       }catch(_){}
@@ -220,6 +246,7 @@ function readMmbak(ev){
         const zdataCol = aCols.find(c=>/^ZDATA$/i.test(c));
         const zdata1Col = aCols.find(c=>/^ZDATA1$/i.test(c));
         const delAssetCol = aCols.find(c=>/^(IS_DEL|A_IS_DEL|DELETED)$/i.test(c));
+        const hideAssetCol = aCols.find(c=>/^(IS_HIDE|A_IS_HIDE|IS_HIDDEN|HIDE|HIDDEN)$/i.test(c)) || aCols.find(c=>/hide|hidden/i.test(c));
         const ordCol = aCols.find(c=>/^ORDERSEQ$/i.test(c));
         /* V15.3.143: import ALL real accounts. The old ZDATA='0' filter dropped the 2 foreign-currency
            accounts that DO have transactions. ZDATA='2' rows are ignored instead: in a real import
@@ -231,15 +258,18 @@ function readMmbak(ev){
         if(delAssetCol) whereParts.push(`COALESCE("${delAssetCol}",0)=0`);
         const whereSql = whereParts.length ? (' WHERE ' + whereParts.join(' AND ')) : '';
         const ordSql = ordCol ? ` ORDER BY COALESCE("${ordCol}",0) ASC` : '';
-        const qA = `SELECT uid,NIC_NAME,currencyUid,${balCol?`IFNULL("${balCol}",0)`:'0'},${grpCol?`"${grpCol}"`:"''"},${isCardCol?`IFNULL("${isCardCol}",0)`:'0'},${payDayCol?`IFNULL("${payDayCol}",3)`:'3'},${limCol?`IFNULL("${limCol}",0)`:'0'},${zdata1Col?`COALESCE("${zdata1Col}",'')`:"''"},${zdataCol?`COALESCE("${zdataCol}",'')`:"''"} FROM ASSETS${whereSql}${ordSql}`;
+        const qA = `SELECT uid,NIC_NAME,currencyUid,${balCol?`IFNULL("${balCol}",0)`:'0'},${grpCol?`"${grpCol}"`:"''"},${isCardCol?`IFNULL("${isCardCol}",0)`:'0'},${payDayCol?`IFNULL("${payDayCol}",3)`:'3'},${limCol?`IFNULL("${limCol}",0)`:'0'},${zdata1Col?`COALESCE("${zdata1Col}",'')`:"''"},${zdataCol?`COALESCE("${zdataCol}",'')`:"''"},${hideAssetCol?`COALESCE("${hideAssetCol}",0)`:'0'} FROM ASSETS${whereSql}${ordSql}`;
         const rawAssets = db.exec(qA)[0]?.values || [];
         /* V15.3.143: ZDATA='2' rows with no transactions anywhere are ignored (reported, not shown as
            accounts): group headings plus empty accounts. Foreign ZDATA='3' rows that do have
            transactions are imported, converted to EGP at the file's own rate. */
         let _referencedAssetUids = new Set();
         try{
-          for(const _rr of (db.exec(`SELECT assetUid FROM INOUTCOME GROUP BY assetUid`)[0]?.values||[])) _referencedAssetUids.add(String(_rr[0]??'').trim());
-          for(const _rr of (db.exec(`SELECT toAssetUid FROM INOUTCOME WHERE toAssetUid IS NOT NULL AND toAssetUid<>'' GROUP BY toAssetUid`)[0]?.values||[])) _referencedAssetUids.add(String(_rr[0]??'').trim());
+          /* V15.3.204: deleted rows do not make an account "used". */
+          const _ioCols = (db.exec('PRAGMA table_info("INOUTCOME")')[0]?.values||[]).map(x=>String(x[1]));
+          const _delCond = _ioCols.some(c=>/^IS_DEL$/i.test(c)) ? 'COALESCE(IS_DEL,0)=0' : '1=1';
+          for(const _rr of (db.exec(`SELECT assetUid FROM INOUTCOME WHERE ${_delCond} GROUP BY assetUid`)[0]?.values||[])) _referencedAssetUids.add(String(_rr[0]??'').trim());
+          for(const _rr of (db.exec(`SELECT toAssetUid FROM INOUTCOME WHERE ${_delCond} AND toAssetUid IS NOT NULL AND toAssetUid<>'' GROUP BY toAssetUid`)[0]?.values||[])) _referencedAssetUids.add(String(_rr[0]??'').trim());
         }catch(_){}
         const _usableAssets = rawAssets.filter(r=>{
           const _uid=String(r[0]??'').trim(), _nm=String(r[1]||'').trim();
@@ -250,16 +280,24 @@ function readMmbak(ev){
           return true;
         });
         assets = _usableAssets.map(r => {
-          const isCardGrp = cardGroupIds.has(String(r[4]??'').trim()) || Number(r[5]) === 1 || Number(r[5]) === 2;
           let parsedLim = Number(r[7]) || 0;
           if(!parsedLim && r[8]){
             const lm = String(r[8]).match(/limit\s*=\s*([\d,]+(?:\.\d+)?)/i);
             if(lm) parsedLim = Number(lm[1].replace(/,/g,'')) || 0;
           }
-          return [r[0], String(r[1]||'').trim(), r[2], Number(r[3])||0, isCardGrp, Number(r[6])||3, parsedLim];
+          /* V15.3.204: a ZDATA1 "Limit = ..." entry (or a parsed limit) marks a
+             credit card in the file itself. ZDATA2 is not a card flag.
+             V15.3.207: card-group membership alone never classifies an account
+             as a credit card - accounts with no limit signal stay accounts, so
+             their income is not dropped as card income. The user can still
+             override the type manually in the preview. */
+          const hasLimitSignal = parsedLim > 0 || /limit\s*=/i.test(String(r[8]||''));
+          const isCardGrp = hasLimitSignal || Number(r[5]) === 1 || Number(r[5]) === 2;
+          const isHiddenAsset = [1,'1','Y','YES','TRUE'].includes(typeof r[10]==='string'?r[10].trim().toUpperCase():r[10]);
+          return [r[0], String(r[1]||'').trim(), r[2], Number(r[3])||0, isCardGrp, Number(r[6])||3, parsedLim, isHiddenAsset];
         });
       }catch(_){
-        assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0]);
+        assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0,false]);
       }
 
       let catInfoMap = {};
@@ -370,12 +408,13 @@ function readMmbak(ev){
         const computedBal = _mmHasBalCol
           ? round2(Number(a[3])||0)
           : round2((Number(a[3])||0) + (assetNetRaw[a[0]]||0));
-        return [a[0], a[1], a[2], computedBal, a[4], a[5], a[6]];
+        return [a[0], a[1], a[2], computedBal, a[4], a[5], a[6], !!a[7]];
       });
-      mmPending = {assets, tx, catInfoMap, expTree, incTree, currencyMap, skippedAssets, sourceFingerprint,fileName:String(file.name||'Money Manager backup').slice(0,160)};
+      mmPending = {assets, tx, catInfoMap, expTree, incTree, currencyMap, currencyTableWarning, skippedAssets, sourceFingerprint,fileName:String(file.name||'Money Manager backup').slice(0,160)};
 
       const totalCats = Object.keys(expTree).length + Object.keys(incTree).length;
       const totalSubs = Object.values(expTree).reduce((s,a)=>s+a.length,0) + Object.values(incTree).reduce((s,a)=>s+a.length,0);
+      const currencyWarningNote = currencyTableWarning ? `<div class="hint" style="color:var(--red)">⚠ ${esc(currencyTableWarning)}</div>` : '';
       const fxNote = fxSummary.length ? `<div class="hint" style="color:var(--blue)">أسعار الصرف المسجلة: <b>${esc(fxSummary.join(' | '))}</b></div>` : '';
       const skippedNote = skippedAssets.length ? `<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--muted);cursor:pointer">تم تجاهل ${skippedAssets.length} صفوف ليست حسابات مستخدمة</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(skippedAssets.map(s=>s.name+' ('+s.reason+')').join('، '))}</div></details>` : '';
       /* V15.3.146: an account whose currency has no exchange rate in the file was marked for
@@ -383,14 +422,14 @@ function readMmbak(ev){
          itself and in a summary line, the same way skipped rows are reported. */
       const noRateAssets = assets.filter(a=>!detectCurrencyCodeAndRate(a[2], currencyMap).supported)
         .map(a=>({name:String(a[1]||'حساب'), code:detectCurrencyCodeAndRate(a[2], currencyMap).code}));
-      const noRateNote = noRateAssets.length ? `<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--red);cursor:pointer">تم استبعاد ${noRateAssets.length} حساب لعملة من غير سعر صرف في الملف</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(noRateAssets.map(x=>x.name+' (عملة '+x.code+' من غير سعر صرف في الملف — مستبعد)').join('، '))}</div></details>` : '';
+      const noRateNote = noRateAssets.length ? `<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--red);cursor:pointer">تم استبعاد ${noRateAssets.length} حساب لعملة غير معروفة أو من غير سعر صرف في الملف</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(noRateAssets.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)').join('، '))}</div></details>` : '';
       const accListHtml = assets.map((a,i)=>{
           const cInfo = detectCurrencyCodeAndRate(a[2], currencyMap);
-          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':'disabled'}><div><b style="font-size:.78rem">${esc(a[1]||'حساب')}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · رصيد: ${esc(String(a[3]??0))}</small>${cInfo.supported?'':`<small style="display:block;color:var(--red);font-size:.66rem">عملة ${esc(cInfo.code)} من غير سعر صرف في الملف — مستبعد من الاستيراد</small>`}${a[4]?`<small style="display:block;color:var(--muted);font-size:.66rem">بطاقة ائتمان · الحد من الملف: ${(Number(a[6])||0)>0?esc(String(a[6])):'غير موجود في الملف'} · المديونية: ${esc(String(Math.abs(Number(a[3])||0)))}</small>`:''}${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4]) : 'skip')}</div></div>`;
+          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':'disabled'}><div><b style="font-size:.78rem">${esc(a[1]||'حساب')}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · رصيد: ${esc(String(a[3]??0))}</small>${cInfo.supported?'':`<small style="display:block;color:var(--red);font-size:.66rem">عملة ${esc(cInfo.code)} غير معروفة أو من غير سعر صرف في الملف — مستبعد من الاستيراد</small>`}${a[7]?`<small style="display:block;color:var(--muted);font-size:.66rem">مخفي في Money Manager — سيُستورد مخفياً</small>`:''}${a[4]?`<small style="display:block;color:var(--muted);font-size:.66rem">بطاقة ائتمان · الحد من الملف: ${(Number(a[6])||0)>0?esc(String(a[6])):'غير موجود في الملف'} · المديونية: ${esc(String(Math.abs(Number(a[3])||0)))}</small>`:''}${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4]) : 'skip')}</div></div>`;
         }).join('');
 
       out.innerHTML = `<p class="hint">تم العثور على <b>${assets.length}</b> حساب وبطاقة، <b>${tx.length}</b> حركة، <b>${totalCats}</b> قسم رئيسي، و<b>${totalSubs}</b> قسم فرعي</p>` +
-        fxNote + skippedNote + noRateNote +
+        currencyWarningNote + fxNote + skippedNote + noRateNote +
         `<label style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mint);margin:8px 0;cursor:pointer;direction:rtl;text-align:right"><input type="checkbox" id="mmReplaceCatsChk" checked><span>مطابقة واستبدال الأقسام بأقسام Money Manager وتحديث المعاملات</span></label>` +
         `<details class="fold" style="margin:8px 0"><summary><span class="ic-txt"><i>☑</i><span>تحديد الحسابات (${assets.length})</span></span><span class="fold-arrow">▼</span></summary><div class="fold-body" style="padding:4px 10px">${accListHtml}</div></details>` +
         `<button type="button" class="mm-import-outline-btn" onclick="commitMmbakDirect()">استيراد</button>`;
@@ -447,7 +486,7 @@ async function commitMmbakDirect(){
 
     const map=new Map(),cardMap=new Map(),assetCurMap=new Map(),newAccounts=[],newCards=[];
     for(const i of chosen){
-      const a=currentPending.assets[i],name=String(a[1]||'حساب').trim(),currency=String(a[2]||'EGP_EGP');
+      const a=currentPending.assets[i],name=String(a[1]||'حساب').trim(),currency=String(a[2]||'');
       const cInfo=detectCurrencyCodeAndRate(currency,currentPending.currencyMap||{});if(!cInfo.supported)continue;
       const type=document.querySelector(`.mmtype[data-index="${i}"]`)?.value||mmDefaultType(name,currency,!!a[4]);if(type==='skip')continue;
       const openingEgp=round2((Number(a[3])||0)*cInfo.rate);
@@ -465,10 +504,11 @@ async function commitMmbakDirect(){
     const existingTxById=new Map(state.transactions.map(x=>[String(x.id),x]));
     const seen=new Set([...state.transactions,...state.ledger].map(x=>String(x.id)));
     let fxConvertedCount=0,duplicateCount=0,unsupportedCount=0,skippedCardCardCount=0,skippedCardIncomeCount=0,adjustCount=0;
+    let skippedZeroAmountCount=0,skippedUnknownTypeCount=0,skippedNonImportedAccountCount=0,skippedOutOfPeriodCount=0;
     for(const r of currentPending.tx){
       const [uid,asset,to,date,kind,money,content,cat,currency,wdate,txUidTrans,subCtgRaw,catNameRaw,descRaw,tagRaw,amtAccRaw]=r;
-      const isFromCard=cardMap.has(asset);const isToCard=cardMap.has(to);if(!map.has(asset)&&!isFromCard)continue;
-      const rawMoney=Math.abs(Number(money)||0);if(!rawMoney)continue;
+      const isFromCard=cardMap.has(asset);const isToCard=cardMap.has(to);if(!map.has(asset)&&!isFromCard){skippedNonImportedAccountCount++;continue;}
+      const rawMoney=Math.abs(Number(money)||0);if(!rawMoney){skippedZeroAmountCount++;continue;}
       const assetCurInfo=assetCurMap.get(asset)||{code:'EGP',rate:1,supported:true};
       const effCur=resolveMmbakTransactionCurrency(currency,currentPending.currencyMap||{},assetCurInfo);
       if(!effCur.supported){unsupportedCount++;continue;}
@@ -499,10 +539,10 @@ async function commitMmbakDirect(){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)){
         const raw=Number(date);ds=Number.isFinite(raw)&&raw>100000000000?localDateISO(new Date(raw)):String(date).slice(0,10);
       }
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)||ds<from||ds>dateTo)continue;
+      if(!mmIsValidCalendarDate(ds)||ds<from||ds>dateTo){skippedOutOfPeriodCount++;continue;}
       const mmTm=mmbakTimeOf(wdate,date,ds);
       const t=String(kind)==='1'?'expense':String(kind)==='0'?'income':(String(kind)==='3'||String(kind)==='4')?'transfer':(String(kind)==='7'||String(kind)==='8')?'adjust':null;
-      if(!t)continue;
+      if(!t){skippedUnknownTypeCount++;continue;}
       const transferKey=t==='transfer'?String(txUidTrans||uid):'';
       if(t==='transfer'&&seenTransferKeys.has(transferKey))continue;
       /* V15.3.143: a transfer is only marked processed AFTER it is actually recorded (below).
@@ -594,7 +634,7 @@ async function commitMmbakDirect(){
        reported after import too (count in the summary, names+reason on expand), not silently. */
     const noRateExcluded = (currentPending.assets||[]).filter(a=>!detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).supported)
       .map(a=>({name:String(a[1]||'حساب'), code:detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).code}));
-    const batch={id:uid('import-batch'),source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
+    const batch={id:uid('import-batch'),source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,skippedZeroAmountCount,skippedUnknownTypeCount,skippedNonImportedAccountCount,skippedOutOfPeriodCount,currencyTableWarning:currentPending.currencyTableWarning||'',dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
     state.importBatches.unshift(batch);state.importBatches=state.importBatches.slice(0,100);
     if(typeof auditRecord==='function')auditRecord('استيراد','Money Manager',batch.id,null,{fileName:batch.fileName,accountCount:batch.accountCount,transactionCount:batch.transactionCount,duplicateCount,unsupportedCount,sourceFingerprint:fingerprint});
     if(typeof commitCriticalWalletState==='function') await commitCriticalWalletState(previousState,rollbackSnapshots,'استيراد Money Manager');
@@ -602,7 +642,7 @@ async function commitMmbakDirect(){
     mmPending=null;
     if(typeof applyPreferences==='function')applyPreferences();if(typeof renderAll==='function')renderAll();
     const preview=document.getElementById('mmbakPreview');
-    if(preview)preview.innerHTML=`<div class="hint" style="color:var(--mint)">✓ تم استيراد <b>${newAccounts.length}</b> حساب و<b>${newCards.length}</b> بطاقة: <b>${txs.filter(x=>x.type!=='transfer').length}</b> معاملة و<b>${txs.filter(x=>x.type==='transfer').length}</b> تحويل و<b>${adjustCount}</b> تسوية رصيد، وتجاوز <b>${duplicateCount}</b> مكررة، منها <b>${fxConvertedCount}</b> محولة من USD/CNY إلى EGP.</div>` + ((currentPending.skippedAssets||[]).length?`<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--muted);cursor:pointer">تم تجاهل ${(currentPending.skippedAssets||[]).length} صفوف ليست حسابات مستخدمة</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc((currentPending.skippedAssets||[]).map(s=>s.name).join('، '))}</div></details>`:'') + (noRateExcluded.length?`<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--red);cursor:pointer">تم استبعاد ${noRateExcluded.length} حساب لعملة من غير سعر صرف في الملف</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(noRateExcluded.map(x=>x.name+' (عملة '+x.code+' من غير سعر صرف في الملف — مستبعد)').join('، '))}</div></details>`:'') + (skippedTransferCount?`<div class="hint">تحويلات لم تُسجَّل لأن وجهتها ليست حساباً مستورداً: <b>${skippedTransferCount}</b></div>`:'') + (skippedCardCardCount?`<div class="hint">تحويلات بين بطاقتين لم تُسجَّل كحركة (رصيد البطاقتين يشملها أصلاً): <b>${skippedCardCardCount}</b></div>`:'') + (skippedCardIncomeCount?`<div class="hint">دخل على بطاقة لم يُسجَّل كحركة (رصيد البطاقة يشمله أصلاً): <b>${skippedCardIncomeCount}</b></div>`:'');
+    if(preview)preview.innerHTML=`<div class="hint" style="color:var(--mint)">✓ تم استيراد <b>${newAccounts.length}</b> حساب و<b>${newCards.length}</b> بطاقة: <b>${txs.filter(x=>x.type!=='transfer').length}</b> معاملة و<b>${txs.filter(x=>x.type==='transfer').length}</b> تحويل و<b>${adjustCount}</b> تسوية رصيد، وتجاوز <b>${duplicateCount}</b> مكررة، منها <b>${fxConvertedCount}</b> محولة من USD/CNY إلى EGP.</div>` + ((currentPending.skippedAssets||[]).length?`<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--muted);cursor:pointer">تم تجاهل ${(currentPending.skippedAssets||[]).length} صفوف ليست حسابات مستخدمة</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc((currentPending.skippedAssets||[]).map(s=>s.name).join('، '))}</div></details>`:'') + (noRateExcluded.length?`<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--red);cursor:pointer">تم استبعاد ${noRateExcluded.length} حساب لعملة غير معروفة أو من غير سعر صرف في الملف</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)').join('، '))}</div></details>`:'') + (skippedTransferCount?`<div class="hint">تحويلات لم تُسجَّل لأن وجهتها ليست حساباً مستورداً: <b>${skippedTransferCount}</b></div>`:'') + (skippedCardCardCount?`<div class="hint">تحويلات بين بطاقتين لم تُسجَّل كحركة (رصيد البطاقتين يشملها أصلاً): <b>${skippedCardCardCount}</b></div>`:'') + (skippedCardIncomeCount?`<div class="hint">دخل على بطاقة لم يُسجَّل كحركة (رصيد البطاقة يشمله أصلاً): <b>${skippedCardIncomeCount}</b></div>`:'') + (currentPending.currencyTableWarning?`<div class="hint" style="color:var(--red)">⚠ ${esc(currentPending.currencyTableWarning)}</div>`:'') + (unsupportedCount?`<div class="hint">صفوف بعملة غير معروفة أو من غير سعر صرف لم تُستورد: <b>${unsupportedCount}</b></div>`:'') + `<div class="hint">صفوف متخطاة: مبلغ صفر <b>${skippedZeroAmountCount}</b> · نوع حركة (DO_TYPE) غير معروف <b>${skippedUnknownTypeCount}</b> · على حساب غير مستورد <b>${skippedNonImportedAccountCount}</b> · بره فترة الاستيراد أو بتاريخ غير صالح <b>${skippedOutOfPeriodCount}</b></div>`;
     toast('تم الاستيراد وحفظه والتحقق منه محلياً ✓');
   }catch(err){
     if(previousState){if(typeof restoreWalletStateAfterCriticalFailure==='function')restoreWalletStateAfterCriticalFailure(previousState);else state=previousState;}
