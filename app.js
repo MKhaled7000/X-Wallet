@@ -66,6 +66,7 @@ document.documentElement.classList.add('xwallet-boot-loading');
   try{await migrateLegacyPlainPin();}catch(err){console.warn('Legacy PIN migration deferred:',err);}
   /* V15.3.146: recurring rules were removed from financial tools; existing rules stay in data but no longer auto-create transactions. */
   checkAppLockOnBoot();
+  runXWalletReminders();
   try{await checkScheduledDriveBackupOnBoot();}catch(err){console.warn('Scheduled local backup failed:',err);}
 })();
 

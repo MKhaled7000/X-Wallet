@@ -211,20 +211,22 @@ function renderReportsScreen(){
   if(repArrows[0]) repArrows[0].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة السابقة' : 'الشهر السابق');
   if(repArrows[1]) repArrows[1].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة التالية' : 'الشهر التالي');
 
-  const byMain = {};
+  /* 15.3.215: totals keyed by category name must use a Map — a plain object
+     miscounts or drops names like __proto__/constructor/toString. */
+  const byMain = new Map();
   let grandTotal = 0;
   for(const t of list){
     const amt = analyticsBaseAmount(t);
     if(amt <= 0) continue;
     const cat = String(t.category||'أخرى').trim() || 'أخرى';
-    byMain[cat] = round2((byMain[cat]||0) + amt);
+    byMain.set(cat, round2((byMain.get(cat)||0) + amt));
     grandTotal = round2(grandTotal + amt);
   }
 
   const anaQ = (document.getElementById('anaSearchInp')?.value || '').trim().toLowerCase();
   const clrAna = document.getElementById('btnClearAnaSearch');
   if(clrAna) clrAna.style.display = anaQ ? 'block' : 'none';
-  const entries = Object.entries(byMain)
+  const entries = [...byMain.entries()]
     .filter(([cat]) => !anaQ || cat.toLowerCase().includes(anaQ))
     .sort((a,b)=>b[1]-a[1]);
   const donutWrap = document.getElementById('repDonutWrap');
@@ -277,7 +279,7 @@ function renderReportsScreen(){
     const _pr = Math.round((amt / grandTotal) * 100);
     const pct = _pr < 1 ? '<1' : _pr;
     return `
-      <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown(${JSON.stringify(cat).replace(/"/g,'&quot;')}, '${repTypeStr}')" title="اضغط لتحليل تفاصيل البند">
+      <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown('${escJs(cat)}', '${escJs(repTypeStr)}')" title="اضغط لتحليل تفاصيل البند">
         <span style="background:${color};color:#08121e;font-weight:400;font-size:.72rem;padding:3px 8px;border-radius:8px;min-width:44px;text-align:center">${pct}%</span>
         <div class="info" data-xw-raw style="padding:0 6px">
           <b>${esc(cat)}</b>
@@ -388,17 +390,17 @@ function renderCategoryDrillDownContent(){
   const totalCatAmt = round2(allMainCatTxs.reduce((s,t)=>s+analyticsBaseAmount(t), 0));
 
   // 1) Subcategory Breakdown Table (Clickable rows to filter Chart & Daily Report! 3.2)
-  const bySub = {};
+  const bySub = new Map(); /* 15.3.215: see byMain — subcategory names too */
   for(const t of allMainCatTxs){
     const sub = String(t.subCategory||'').trim() || catName;
-    bySub[sub] = round2((bySub[sub]||0) + analyticsBaseAmount(t));
+    bySub.set(sub, round2((bySub.get(sub)||0) + analyticsBaseAmount(t)));
   }
-  const subEntries = Object.entries(bySub).sort((a,b)=>b[1]-a[1]);
+  const subEntries = [...bySub.entries()].sort((a,b)=>b[1]-a[1]);
   const subRowsHtml = subEntries.map(([sub, amt])=>{
     const pct = totalCatAmt > 0 ? Math.round((amt / totalCatAmt) * 100) : 0;
     const isSel = (subFilter === sub);
     return `
-      <tr class="${isSel?'selected-sub':''}" onclick="selectSubcategoryInDrillDown(${JSON.stringify(sub).replace(/"/g,'&quot;')})">
+      <tr class="${isSel?'selected-sub':''}" onclick="selectSubcategoryInDrillDown('${escJs(sub)}')">
         <td><b>${esc(sub)}</b></td>
         <td>${pct}%</td>
         <td class="num ${isInc?'blue':'red'}"><b>${maskable(fmtNum(amt))}</b></td>

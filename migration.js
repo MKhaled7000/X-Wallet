@@ -162,7 +162,7 @@ function readMmbak(ev){
       let SQL = await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f});
       db = new SQL.Database(new Uint8Array(buffer));
 
-      let currencyMap = {};
+      let currencyMap = Object.create(null); /* 15.3.217: keyed by currency uid/code from file */
       let fxSummary = [];
       let currencyTableWarning = '';
       try{
@@ -300,9 +300,9 @@ function readMmbak(ev){
         assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0,false]);
       }
 
-      let catInfoMap = {};
-      let expTree = {};
-      let incTree = {};
+      let catInfoMap = Object.create(null); /* 15.3.215: keyed by uid/category name — no prototype */
+      let expTree = Object.create(null);
+      let incTree = Object.create(null);
       try{
         const tables = (db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values||[]).map(x=>String(x[0]));
         const catTable = tables.find(tn=>/^ZCATEGORY$/i.test(tn)) || tables.find(tn=>/^(CATEGORY|CTG)$/i.test(tn));
@@ -320,7 +320,7 @@ function readMmbak(ev){
 
           const qSql = `SELECT ${idCol?`"${idCol}"`:'0'}, "${uidCol}", "${nameCol}", ${typeCol?`"${typeCol}"`:'1'}, ${pUidCol?`"${pUidCol}"`:"'0'"}, ${delCol?`COALESCE("${delCol}",0)`:'0'}, ${statusCol?`COALESCE("${statusCol}",0)`:'0'} FROM "${catTable}" ORDER BY ${ordCol?`COALESCE("${ordCol}",0) ASC, `:''}${idCol?`"${idCol}"`:'1'} ASC`;
           const rows = db.exec(qSql)[0]?.values || [];
-          const byKey = {};
+          const byKey = Object.create(null);
           const allObjs = [];
           for(const r of rows){
             const rawId = String(r[0]??'').trim();
@@ -384,7 +384,7 @@ function readMmbak(ev){
       const _amtAccSel = ioCols.some(c=>/^AMOUNT_ACCOUNT$/i.test(c)) ? '"AMOUNT_ACCOUNT"' : "''";
       let tx = db.exec(`SELECT uid,assetUid,toAssetUid,ZDATE,DO_TYPE,ZMONEY,ZCONTENT,ctgUid,currencyUid,WDATE,txUidTrans,${extraSel},${_amtAccSel} FROM INOUTCOME WHERE COALESCE(IS_DEL,0)=0 ORDER BY CASE WHEN DO_TYPE='3' THEN 0 ELSE 1 END`)[0]?.values || [];
       // Compute real balance per active asset from INOUTCOME (including DO_TYPE 0,1,3,4,7,8)
-      const assetNetRaw = {};
+      const assetNetRaw = new Map(); /* 15.3.215: keyed totals use a Map, not a plain object */
       try{
         const hasAmtAcc = ioCols.some(c=>/^AMOUNT_ACCOUNT$/i.test(c));
         const hasCdm = ioCols.some(c=>/^CARDDIVIDMONTH$/i.test(c));
@@ -395,9 +395,10 @@ function readMmbak(ev){
           if(cardUidSet.has(String(aUid)) && String(br[4]||'') === '10001') continue;
           const k = String(br[1]);
           const rawV = Number(br[3] !== null && br[3] !== '' ? br[3] : br[2]) || 0;
-          if(k === '0') assetNetRaw[aUid] = (assetNetRaw[aUid]||0) + rawV;
-          else if(k === '4' || k === '7') assetNetRaw[aUid] = (assetNetRaw[aUid]||0) + Math.abs(rawV);
-          else if(k === '1' || k === '3' || k === '8') assetNetRaw[aUid] = (assetNetRaw[aUid]||0) - Math.abs(rawV);
+          const _netKey = String(aUid);
+          if(k === '0') assetNetRaw.set(_netKey, (assetNetRaw.get(_netKey)||0) + rawV);
+          else if(k === '4' || k === '7') assetNetRaw.set(_netKey, (assetNetRaw.get(_netKey)||0) + Math.abs(rawV));
+          else if(k === '1' || k === '3' || k === '8') assetNetRaw.set(_netKey, (assetNetRaw.get(_netKey)||0) - Math.abs(rawV));
         }
       }catch(_){}
       assets = assets.map(a => {
@@ -407,7 +408,7 @@ function readMmbak(ev){
            carry no stored balance, so the target is the movements' net. */
         const computedBal = _mmHasBalCol
           ? round2(Number(a[3])||0)
-          : round2((Number(a[3])||0) + (assetNetRaw[a[0]]||0));
+          : round2((Number(a[3])||0) + (assetNetRaw.get(String(a[0]))||0));
         return [a[0], a[1], a[2], computedBal, a[4], a[5], a[6], !!a[7]];
       });
       mmPending = {assets, tx, catInfoMap, expTree, incTree, currencyMap, currencyTableWarning, skippedAssets, sourceFingerprint,fileName:String(file.name||'Money Manager backup').slice(0,160)};
@@ -469,9 +470,10 @@ async function commitMmbakDirect(){
     state.importBatches=Array.isArray(state.importBatches)?state.importBatches:[];
 
     if(replaceCats&&(Object.keys(currentPending.expTree||{}).length||Object.keys(currentPending.incTree||{}).length)){
-      state.categoryTree={expense:JSON.parse(JSON.stringify(currentPending.expTree||{})),income:JSON.parse(JSON.stringify(currentPending.incTree||{}))};
+      state.categoryTree={expense:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.expTree||{}))),income:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.incTree||{})))};
       state.categories=Object.keys(state.categoryTree.expense);
       state.incomeCategories=Object.keys(state.categoryTree.income);
+      syncCategoryTrees(); /* 15.3.218: replaced tree must respect category tombstones */
     }else{
       syncCategoryTrees();
       for(const [main,subs] of Object.entries(currentPending.expTree||{})){
@@ -636,6 +638,10 @@ async function commitMmbakDirect(){
       .map(a=>({name:String(a[1]||'حساب'), code:detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).code}));
     const batch={id:uid('import-batch'),source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,skippedZeroAmountCount,skippedUnknownTypeCount,skippedNonImportedAccountCount,skippedOutOfPeriodCount,currencyTableWarning:currentPending.currencyTableWarning||'',dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
     state.importBatches.unshift(batch);state.importBatches=state.importBatches.slice(0,100);
+    /* 15.3.218: sync again after imported transactions are in, before persisting,
+       so a tombstoned category re-added by the import tree/tx loop does not
+       reappear in the saved state until the next reload. */
+    syncCategoryTrees();
     if(typeof auditRecord==='function')auditRecord('استيراد','Money Manager',batch.id,null,{fileName:batch.fileName,accountCount:batch.accountCount,transactionCount:batch.transactionCount,duplicateCount,unsupportedCount,sourceFingerprint:fingerprint});
     if(typeof commitCriticalWalletState==='function') await commitCriticalWalletState(previousState,rollbackSnapshots,'استيراد Money Manager');
     else if(typeof persist==='function') persist();

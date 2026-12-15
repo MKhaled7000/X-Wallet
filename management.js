@@ -185,3 +185,183 @@ if(typeof persist==='function'&&!persist.__auditWrapped){
   wrappedPersist.__auditWrapped=true;persist=wrappedPersist;_auditSnapshot=_auditFingerprint();
 }
 
+
+/* V15.3.211: due reminders, recurring transactions, backup-export reminder, error log view.
+   Reminders are in-app on open, plus a system notification only if the user already
+   granted permission (no push server exists, so nothing fires while the app is closed). */
+function xwDueReminderItems(){
+  const items = [];
+  const todayStr = today();
+  const tomorrow = localDateISO(new Date(Date.now() + 86400000));
+  const horizon = localDateISO(new Date(Date.now() + 86400000));
+  for(const c of (state.commitments||[])){
+    if(c.cardOpId) continue;
+    let dueDate = '';
+    if(c.freq === 'once'){
+      dueDate = String(c.dueDate || (c.start ? c.start + '-01' : '')).slice(0, 10);
+      const paid = round2((state.commitmentPayments||[]).filter(p=>String(p.commitmentId)===String(c.id)).reduce((s,p)=>s+(Number(p.amount)||0),0));
+      if(dueDate && dueDate <= horizon && round2((Number(c.amount)||0) - paid) > 0)
+        items.push({ key:'com:'+c.id+':'+dueDate, title:c.title || 'التزام', dueDate });
+    } else {
+      const month = todayStr.slice(0, 7);
+      const nextMonth = tomorrow.slice(0, 7);
+      for(const m of [...new Set([month, nextMonth])]){
+        if(typeof commitmentDue==='function' && !commitmentDue(c, m)) continue;
+        const lastDay = new Date(Number(m.slice(0,4)), Number(m.slice(5,7)), 0).getDate();
+        const day = Math.min(lastDay, Math.max(1, Number(c.day) || 1));
+        dueDate = m + '-' + String(day).padStart(2, '0');
+        const paid = round2((state.commitmentPayments||[]).filter(p=>String(p.commitmentId)===String(c.id) && p.month===m).reduce((s,p)=>s+(Number(p.amount)||0),0));
+        if(dueDate <= horizon && round2((Number(c.amount)||0) - paid) > 0)
+          items.push({ key:'com:'+c.id+':'+dueDate, title:c.title || 'التزام شهري', dueDate });
+      }
+    }
+  }
+  for(const op of (state.cardOps||[])){
+    if(op.type === 'swipe' && op.dueDate){
+      const dueDate = String(op.dueDate).slice(0, 10);
+      if(dueDate <= horizon && round2((Number(op.amount)||0) - (Number(op.paid)||0)) > 0)
+        items.push({ key:'card:'+op.id+':'+dueDate, title:op.title || 'مستحق بطاقة', dueDate });
+    }
+    if(op.type === 'installment'){
+      for(const sc of (op.schedules||[])){
+        const dueDate = String(sc.month || '') + '-01';
+        if(sc.month && dueDate <= horizon && round2((Number(sc.amount)||0) - (Number(sc.paid)||0)) > 0)
+          items.push({ key:'inst:'+op.id+':'+sc.month, title:op.title || 'قسط بطاقة', dueDate });
+      }
+    }
+  }
+  return items.sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+}
+function xwGenerateRecurringTransactions(){
+  ensureManagementState();
+  const todayStr = today();
+  const curMonth = todayStr.slice(0, 7);
+  const curDay = Number(todayStr.slice(8, 10));
+  let created = 0;
+  for(const rule of state.recurringRules){
+    if(!rule || rule.active === false || rule.enabled === false) continue;
+    if(rule.freq && rule.freq !== 'monthly') continue;
+    const amount = round2(Number(rule.amount) || 0);
+    const type = rule.type === 'income' ? 'income' : 'expense';
+    if(amount <= 0 || !(state.accounts||[]).some(a=>String(a.id)===String(rule.accountId))) continue;
+    const dayWanted = Math.min(31, Math.max(1, Number(rule.dayOfMonth || rule.day) || 1));
+    let month = String(rule.lastGeneratedMonth || '').slice(0, 7);
+    month = /^\d{4}-\d{2}$/.test(month) ? addMonthsYM(month, 1) : (String(rule.startMonth || rule.start || curMonth).slice(0, 7));
+    if(!/^\d{4}-\d{2}$/.test(month)) month = curMonth;
+    let guard = 0;
+    while(month <= curMonth && guard++ < 36){
+      if(rule.endMonth && month > String(rule.endMonth).slice(0, 7)) break;
+      const day = Math.min(dayWanted, new Date(Number(month.slice(0,4)), Number(month.slice(5,7)), 0).getDate());
+      if(month === curMonth && day > curDay) break;
+      const txId = 'rec-' + String(rule.id) + '-' + month;
+      if(!(state.transactions||[]).some(t=>String(t.id)===txId)){
+        state.transactions.push({
+          id: txId, type,
+          title: String(rule.title || rule.note || rule.category || 'معاملة متكررة'),
+          description: String(rule.description || ''),
+          category: String(rule.category || 'أخرى'), subCategory: String(rule.subCategory || ''),
+          amount, date: month + '-' + String(day).padStart(2, '0'), time: '09:00',
+          accountId: rule.accountId, currency: 'EGP', exchangeRateAtCreation: 1, baseAmount: amount,
+          source: 'recurring-rule', recurringRuleId: String(rule.id), createdAt: Date.now()
+        });
+        created++;
+      }
+      rule.lastGeneratedMonth = month;
+      month = addMonthsYM(month, 1);
+    }
+  }
+  return created;
+}
+let _xwRemindersRan = false;
+function runXWalletReminders(){
+  if(_xwRemindersRan) return;
+  const lock = document.getElementById('appLockScreen');
+  if(lock && lock.classList.contains('show')){ setTimeout(runXWalletReminders, 1500); return; }
+  _xwRemindersRan = true;
+  try{
+    ensureManagementState();
+    state.prefs = state.prefs || {};
+    const created = xwGenerateRecurringTransactions();
+    const todayStr = today();
+    const lines = [];
+    if(created) lines.push('اتسجلت ' + created + ' معاملة متكررة مستحقة ✓');
+    if(state.prefs.dueRemindersEnabled !== false){
+      const seen = state.prefs.dueReminderSeenDate === todayStr ? (state.prefs.dueReminderSeenKeys || []) : [];
+      const fresh = xwDueReminderItems().filter(it=>!seen.includes(it.key));
+      if(fresh.length){
+        const first = fresh[0];
+        const when = first.dueDate < todayStr ? 'فات ميعاده' : (first.dueDate === todayStr ? 'مستحق النهاردة' : 'مستحق بكرة');
+        lines.push('تذكير: «' + first.title + '» ' + when + (fresh.length > 1 ? '، وفيه ' + (fresh.length - 1) + ' مستحق تاني قريب' : ''));
+        state.prefs.dueReminderSeenDate = todayStr;
+        state.prefs.dueReminderSeenKeys = [...new Set([...seen, ...fresh.map(it=>it.key)])].slice(-100);
+        if('Notification' in window && Notification.permission === 'granted'){
+          try{ new Notification('X-Wallet — مستحق قريب', { body: first.title + ' — ' + when }); }catch(_){}
+        }
+      }
+    }
+    const lastBackup = String(state.prefs.lastBackupDate || '');
+    const backupStale = !lastBackup || (Date.parse(todayStr) - Date.parse(lastBackup)) > 30 * 86400000;
+    if(backupStale && (state.transactions||[]).length && state.prefs.backupReminderDate !== todayStr){
+      lines.push(lastBackup ? 'عدى أكتر من شهر على آخر نسخة احتياطية مصدّرة، صدّر نسخة جديدة' : 'لسه ما صدّرتش نسخة احتياطية، صدّر نسخة من الإعدادات');
+      state.prefs.backupReminderDate = todayStr;
+    }
+    if(created || lines.length) persist();
+    if(lines.length) setTimeout(()=>toast(lines.join(' — ')), 600);
+  }catch(err){ console.warn('X-Wallet reminders failed:', err); }
+}
+async function enableDueNotifications(){
+  state.prefs = state.prefs || {};
+  state.prefs.dueRemindersEnabled = true;
+  persist();
+  if(!('Notification' in window)){ toast('المتصفح ده مش بيدعم إشعارات النظام، التذكير هيظهر جوه التطبيق عند الفتح'); return; }
+  try{
+    const perm = await Notification.requestPermission();
+    toast(perm === 'granted' ? 'اتفعّلت إشعارات المستحقات عند فتح التطبيق ✓' : 'التذكير هيظهر جوه التطبيق عند الفتح');
+  }catch(_){ toast('التذكير هيظهر جوه التطبيق عند الفتح'); }
+}
+function openRecurringRulesModal(){
+  ensureManagementState();
+  const accOptions = (state.accounts||[]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  const rows = state.recurringRules.map(r=>`
+    <div class="c-row"><span>${esc(r.title || r.category || 'معاملة متكررة')} — ${esc(fmtNum(r.amount))} — يوم ${esc(r.dayOfMonth || r.day || 1)}${r.active === false ? ' (متوقفة)' : ''}</span>
+    <span><button type="button" class="smallbtn" onclick="toggleRecurringRule('${escJs(r.id)}')">${r.active === false ? 'تشغيل' : 'إيقاف'}</button>
+    <button type="button" class="smallbtn danger" onclick="deleteRecurringRule('${escJs(r.id)}')">حذف</button></span></div>`).join('');
+  const html = `<div class="c-list aligned-settings-list">${rows || '<div class="empty">لا توجد معاملات متكررة بعد</div>'}</div>
+    <div class="c-list aligned-settings-list" style="margin-top:8px">
+      <div class="c-row"><label>الاسم</label><input id="rrTitle" type="text" placeholder="إيجار / مرتب / اشتراك"></div>
+      <div class="c-row"><label>المبلغ</label><input id="rrAmount" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="c-row"><label>النوع</label><select id="rrType"><option value="expense">مصروف</option><option value="income">دخل</option></select></div>
+      <div class="c-row"><label>الحساب</label><select id="rrAccount">${accOptions}</select></div>
+      <div class="c-row"><label>القسم</label><input id="rrCategory" type="text" placeholder="سكن"></div>
+      <div class="c-row"><label>يوم التكرار</label><input id="rrDay" type="number" min="1" max="28" value="1"></div>
+    </div>
+    <p class="hint">المعاملة بتتسجل تلقائياً كل شهر في يومها عند فتح التطبيق، من غير تكرار لنفس الشهر.</p>`;
+  showAppCustomForm('المعاملات المتكررة', html, ()=>{
+    const title = val('rrTitle').trim(), amount = round2(num('rrAmount'));
+    const accountId = val('rrAccount'), category = val('rrCategory').trim();
+    if(!title || amount <= 0 || !accountId || !category){ toast('اكتب الاسم والمبلغ والحساب والقسم'); return false; }
+    state.recurringRules.push({ id: uid('rule'), title, amount, type: val('rrType') === 'income' ? 'income' : 'expense',
+      accountId, category, subCategory: '', dayOfMonth: Math.min(28, Math.max(1, num('rrDay') || 1)),
+      freq: 'monthly', active: true, startMonth: today().slice(0, 7), createdAt: Date.now() });
+    const created = xwGenerateRecurringTransactions();
+    persist(); renderAll();
+    toast(created ? 'اتضافت واتسجلت معاملة الشهر ده ✓' : 'اتضافت، وهتتسجل في يومها ✓');
+  });
+}
+function toggleRecurringRule(id){
+  const rule = (state.recurringRules||[]).find(r=>String(r.id)===String(id));
+  if(!rule) return;
+  rule.active = rule.active === false;
+  if(rule.active) xwGenerateRecurringTransactions();
+  persist(); renderAll(); closeAppDialog(); openRecurringRulesModal();
+}
+function deleteRecurringRule(id){
+  state.recurringRules = (state.recurringRules||[]).filter(r=>String(r.id)!==String(id));
+  persist(); closeAppDialog(); openRecurringRulesModal();
+  toast('اتحذفت القاعدة، والمعاملات اللي اتسجلت قبل كده زي ما هي');
+}
+function showErrorLogModal(){
+  const log = typeof xwReadErrorLog==='function' ? xwReadErrorLog() : [];
+  const rows = log.map(e=>`<div class="c-row"><span>${esc(String(e.at||'').slice(0,16).replace('T',' '))} — ${esc(e.message)}${e.line ? ' (سطر ' + esc(e.line) + ')' : ''}</span></div>`).join('');
+  showAppCustomForm('سجل آخر أخطاء التطبيق', `<div class="c-list aligned-settings-list">${rows || '<div class="empty">مفيش أخطاء مسجلة ✓</div>'}</div><p class="hint">آخر 20 خطأ بيتحفظوا على الجهاز وبيطلعوا مع النسخة الاحتياطية المصدّرة للتشخيص.</p>`, null, true);
+}

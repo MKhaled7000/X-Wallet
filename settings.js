@@ -14,6 +14,8 @@ function deleteMainCategoryInSettings(mc){
     syncCategoryTrees();
     const isInc = (settingsCatMode === 'income');
     const tree = isInc ? state.categoryTree.income : state.categoryTree.expense;
+    const tomb = categoryTombstone(isInc ? 'income' : 'expense');
+    if(!tomb.main.includes(mc)) tomb.main.push(mc);
     delete tree[mc];
     if(isInc) state.incomeCategories = (state.incomeCategories||[]).filter(x=>x!==mc);
     else state.categories = (state.categories||[]).filter(x=>x!==mc);
@@ -27,6 +29,8 @@ function deleteSubCategoryInSettings(mc, sc){
     syncCategoryTrees();
     const isInc = (settingsCatMode === 'income');
     const tree = isInc ? state.categoryTree.income : state.categoryTree.expense;
+    const tomb = categoryTombstone(isInc ? 'income' : 'expense');
+    tomb.sub[mc] = [...new Set([...(tomb.sub[mc]||[]), sc])];
     if(tree[mc]) tree[mc] = tree[mc].filter(x=>x!==sc);
     persist();
     renderSettingsCategories();
@@ -619,7 +623,7 @@ function togglePrivacyMode(){
 
 /* ---- Original app.js lines 4142-4356 ---- */
 let settingsCatMode = 'income';
-let expandedSettingsMainCats = {};
+let expandedSettingsMainCats = Object.create(null); /* 15.3.215: keyed by category name */
 
 
 function setSettingsCatTab(mode){
@@ -634,6 +638,8 @@ function addMainCategoryInSettings(){
   showAppPrompt(title, 'اكتب اسم القسم الرئيسي...', '', (n)=>{
     if(!n || !n.trim()) return;
     const clean = n.trim();
+    const tombAdd = categoryTombstone(settingsCatMode==='income' ? 'income' : 'expense');
+    tombAdd.main = tombAdd.main.filter(x=>x!==clean);
     syncCategoryTrees();
     const tree = settingsCatMode==='income' ? state.categoryTree.income : state.categoryTree.expense;
     if(!tree[clean]) tree[clean] = [];
@@ -668,6 +674,8 @@ function addSubCategoryInSettings(mainName){
   showAppPrompt(`إضافة فرعي داخل «${mainName}»`, 'اكتب اسم القسم الفرعي...', '', (n)=>{
     if(!n || !n.trim()) return;
     const clean = n.trim();
+    const tombSub = categoryTombstone(settingsCatMode==='income' ? 'income' : 'expense');
+    if(tombSub.sub[mainName]) tombSub.sub[mainName] = tombSub.sub[mainName].filter(x=>x!==clean);
     syncCategoryTrees();
     const tree = settingsCatMode==='income' ? state.categoryTree.income : state.categoryTree.expense;
     tree[mainName] = [...new Set([...(tree[mainName]||[]), clean])];
@@ -703,7 +711,7 @@ function moveSubCategoryToMainCategory(fromMain, subName, toMain, mode=settingsC
   (state.transactions||[]).forEach(t=>{
     if(t.type===(isIncome?'income':'expense') && String(t.category||'')===fromMain && String(t.subCategory||'')===subName) t.category=toMain;
   });
-  expandedSettingsMainCats={}; expandedSettingsMainCats[toMain]=true;
+  expandedSettingsMainCats=Object.create(null); expandedSettingsMainCats[toMain]=true;
   persist(); renderSettingsCategories();
   toast('تم نقل القسم الفرعي ومعاملاته إلى القسم الرئيسي الجديد ✓');
   return true;
@@ -711,7 +719,7 @@ function moveSubCategoryToMainCategory(fromMain, subName, toMain, mode=settingsC
 
 function toggleSettingsMainCatExpand(mainName){
   const was = !!expandedSettingsMainCats[mainName];
-  expandedSettingsMainCats = {};
+  expandedSettingsMainCats = Object.create(null);
   if(!was) expandedSettingsMainCats[mainName] = true;
   renderSettingsCategories();
 }
@@ -772,7 +780,7 @@ function renderSettingsCategories(){
   // Attach Touch/Pointer Drag-to-Reorder for Main Categories & Open Subcategory Lists
   initDragReorderContainer(container, '.cat-mgr-row', '.main-drag-handle', (newOrder)=>{
     const curTree = isInc ? state.categoryTree.income : state.categoryTree.expense;
-    const rebuilt = {};
+    const rebuilt = Object.create(null); /* 15.3.215: keyed by category name */
     newOrder.forEach(k => { if(curTree[k] !== undefined) rebuilt[k] = curTree[k]; });
     Object.keys(curTree).forEach(k => { if(rebuilt[k] === undefined) rebuilt[k] = curTree[k]; });
     if(isInc){

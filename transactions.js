@@ -151,7 +151,7 @@ function renderFilterCatColumnsModal(){
   const matchingTxs = hasDateOrAmt ? getTransactionsMatchingDateAndAmount() : null;
 
   let mainCats = [];
-  let subMap = {};
+  let subMap = Object.create(null); /* 15.3.217: keyed by category name — no prototype */
 
   if(matchingTxs){
     // 2.9 Show ONLY categories & subcategories that match the active Date / Amount filter!
@@ -579,7 +579,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
   if(!itemsList || !itemsList.length){
     return `<div class="panel"><div class="empty">${emptyMsg || (isEn ? 'No transactions found.' : 'لا توجد معاملات مسجلة.')}</div></div>`;
   }
-  const byDay = {};
+  const byDay = Object.create(null); /* 15.3.217: keyed by date string from data */
   for(const it of itemsList){
     const dStr = String(it.date||'').slice(0,10);
     if(!byDay[dStr]) byDay[dStr] = [];
@@ -664,7 +664,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
         accHtml = `<span class="tx-acc-line" dir="ltr">${esc(accName)} → ${esc(_toName)}</span>`;
       }
       return `
-        <div class="tx-wrap" onclick="openEditAnyItem('${esc(it.id)}','${itemKind}')">
+        <div class="tx-wrap" onclick="openEditAnyItem('${escJs(it.id)}','${escJs(itemKind)}')">
           <div class="tx-row${isCardPayRow?' tx-row-xfer':''}">
             <div class="tx-cat-col" data-xw-raw>
               <b>${esc(catLabel)}</b>

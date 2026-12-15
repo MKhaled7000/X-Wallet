@@ -6,8 +6,8 @@
    - Separate IndexedDB Store for Auto-Snapshots (Fixes 8.2MB vs 3MB backup size)
    - Selective Screen Rendering on Persist (Instant Save Speed)
    ========================================================= */
-const APP_VERSION = '15.3.210';
-const APP_BUILD = '2026-11-30';
+const APP_VERSION = '15.3.218';
+const APP_BUILD = '2026-12-15';
 const KEY = 'raseed_mobile_v2';
 const SNAP_KEY = 'raseed_auto_snapshots_v1';
 
@@ -35,12 +35,42 @@ function esc(s){
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function escJs(s){
+  /* V15.3.214: preserve line-break characters as JS escapes instead of spaces,
+     so a stored category/subcategory name still matches exactly when clicked. */
+  /* V15.3.214: escape & first — an imported id containing &#39; was entity-decoded
+     by the browser before the inline handler ran, breaking out of the JS string (XSS). */
   return String(s ?? '')
+    .replace(/&/g, '&amp;')
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'")
     .replace(/"/g, '&quot;')
-    .replace(/\r?\n/g, ' ');
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
+/* V15.3.214: keep the last 20 JS errors locally; they ride along in exported backups
+   so a failure on the user's device can be diagnosed. No amounts or names are added. */
+const XW_ERROR_LOG_KEY = 'xw_error_log_v1';
+let _xwErrorLogMemory = null;
+function xwReadErrorLog(){
+  if(Array.isArray(_xwErrorLogMemory)) return _xwErrorLogMemory;
+  try{ const parsed = JSON.parse(localStorage.getItem(XW_ERROR_LOG_KEY) || '[]'); _xwErrorLogMemory = Array.isArray(parsed) ? parsed : []; }
+  catch(_){ _xwErrorLogMemory = []; }
+  return _xwErrorLogMemory;
+}
+function xwRecordError(message, source, line){
+  try{
+    const log = xwReadErrorLog();
+    log.unshift({ at: new Date().toISOString(), message: String(message || 'خطأ غير معروف').slice(0, 300), source: String(source || '').slice(0, 200), line: Number(line) || 0, version: APP_VERSION });
+    _xwErrorLogMemory = log.slice(0, 20);
+    try{ localStorage.setItem(XW_ERROR_LOG_KEY, JSON.stringify(_xwErrorLogMemory)); }catch(_){}
+  }catch(_){}
+}
+window.addEventListener('error', e=>{ xwRecordError(e.message, e.filename, e.lineno); });
+window.addEventListener('unhandledrejection', e=>{ xwRecordError(e.reason?.message || e.reason, 'promise', 0); });
 
 /* 6. VisualViewport Native Keyboard Guard (Prevents In-App Calculator from EVER overlapping Mobile Keyboard) */
 (function initMobileKeyboardGuard(){

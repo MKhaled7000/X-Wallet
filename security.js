@@ -59,12 +59,22 @@ async function hashPinPBKDF2(pinStr, saltHex){
   }
 }
 
-let _pinFailCount = Number(localStorage.getItem(PIN_FAIL_KEY) || 0);
-let _pinLockUntil = Number(localStorage.getItem(PIN_LOCK_KEY) || 0);
+/* V15.3.211: localStorage itself can throw (blocked cookies/private mode); PIN init must not die with it. */
+function pinStorageGet(key){ try{ return localStorage.getItem(key); }catch(_){ return null; } }
+let _pinFailCount = Number(pinStorageGet(PIN_FAIL_KEY) || 0);
+let _pinLockUntil = Number(pinStorageGet(PIN_LOCK_KEY) || 0);
 
+function pinPrefs(){ try{ return (typeof state!=='undefined' && state && state.prefs) ? state.prefs : null; }catch(_){ return null; } }
+function pinStateSave(){
+  const p = pinPrefs();
+  if(p){ p.pinFailCount = _pinFailCount; p.pinLockUntil = _pinLockUntil;
+    if(typeof persistStorageOnly==='function') persistStorageOnly().catch(()=>{}); }
+}
 function checkPinRateLimit(){
   const now = Date.now();
-  _pinLockUntil = Number(localStorage.getItem(PIN_LOCK_KEY) || _pinLockUntil || 0);
+  const p = pinPrefs();
+  _pinLockUntil = Math.max(Number(pinStorageGet(PIN_LOCK_KEY) || 0), Number(p?.pinLockUntil || 0), _pinLockUntil || 0);
+  _pinFailCount = Math.max(Number(pinStorageGet(PIN_FAIL_KEY) || 0), Number(p?.pinFailCount || 0), _pinFailCount || 0);
   if(_pinLockUntil > now){
     const sec = Math.ceil((_pinLockUntil - now) / 1000);
     toast(`تم قفل المحاولات مؤقتاً للأمان. حاول بعد ${sec} ثانية ⏳`);
@@ -81,15 +91,18 @@ function recordPinAttemptResult(success){
       localStorage.removeItem(PIN_FAIL_KEY);
       localStorage.removeItem(PIN_LOCK_KEY);
     }catch(_){}
+    pinStateSave();
   } else {
-    _pinFailCount = Number(localStorage.getItem(PIN_FAIL_KEY) || _pinFailCount || 0) + 1;
+    _pinFailCount = Math.max(Number(pinStorageGet(PIN_FAIL_KEY) || 0), Number(pinPrefs()?.pinFailCount || 0), _pinFailCount || 0) + 1;
     try{ localStorage.setItem(PIN_FAIL_KEY, String(_pinFailCount)); }catch(_){}
     if(_pinFailCount >= 3){
       const lockSec = Math.min(300, 30 * Math.pow(2, _pinFailCount - 3));
       _pinLockUntil = Date.now() + (lockSec * 1000);
       try{ localStorage.setItem(PIN_LOCK_KEY, String(_pinLockUntil)); }catch(_){}
+      pinStateSave();
       toast(`محاولات خاطئة متكررة! تم القفل لمدة ${lockSec} ثانية 🔒`);
     } else {
+      pinStateSave();
       toast(`رمز المرور غير صحيح (محاولة ${_pinFailCount} من 3)`);
     }
   }

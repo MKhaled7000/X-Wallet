@@ -348,7 +348,7 @@ function openEditCardModal(cardId){ if(typeof openEditCardFullModal==='function'
       <div class="c-row"><label>الرصيد المتاح (EGP)</label><input id="edCardAvail" type="number" step="0.01" value="${curAvail}"></div>
       <div class="c-row"><label>يوم السداد</label><input id="edCardPayDay" type="number" min="1" max="28" value="${card.payDay||3}"></div>
     </div>
-    <div style="margin-top:8px"><button type="button" class="smallbtn" style="width:100%;height:34px;border-color:var(--blue);color:var(--blue)" onclick="openConvertCardToAccountModal('${card.id}')">🏦 تحويل هذه البطاقة إلى حساب عادي</button></div>
+    <div style="margin-top:8px"><button type="button" class="smallbtn" style="width:100%;height:34px;border-color:var(--blue);color:var(--blue)" onclick="openConvertCardToAccountModal('${escJs(card.id)}')">🏦 تحويل هذه البطاقة إلى حساب عادي</button></div>
     <details class="fold" style="margin-top:8px" open>
       <summary><span class="ic-txt"><i>%</i><span>تعديل نظام التقسيط للبطاقة</span></span><span>▼</span></summary>
       <div class="fold-body">
@@ -397,8 +397,8 @@ function openEditCardModal(cardId){ if(typeof openEditCardFullModal==='function'
         const askHtml = `
           <p class="hint" style="margin:0 0 12px;font-size:.8rem;color:var(--text)">تم تغيير نظام التقسيط للبطاقة. هل تريد تطبيق التعديل على:</p>
           <div style="display:flex;flex-direction:column;gap:8px">
-            <button type="button" class="primary" onclick="applyCardTermsScope('${card.id}', 'new_only')">المعاملات الجديدة فقط</button>
-            <button type="button" class="secondary" style="border-color:var(--mint);color:var(--mint)" onclick="applyCardTermsScope('${card.id}', 'all')">الجديدة والحالية غير المسددة فقط</button>
+            <button type="button" class="primary" onclick="applyCardTermsScope('${escJs(card.id)}', 'new_only')">المعاملات الجديدة فقط</button>
+            <button type="button" class="secondary" style="border-color:var(--mint);color:var(--mint)" onclick="applyCardTermsScope('${escJs(card.id)}', 'all')">الجديدة والحالية غير المسددة فقط</button>
             <small class="hint">لن يعاد احتساب أي عملية عليها سداد سابق؛ حفاظاً على سجل المبالغ المسددة.</small>
           </div>
         `;

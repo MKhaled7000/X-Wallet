@@ -152,7 +152,7 @@ function openEditAnnualPlanItem(id){
       <div class="c-row"><label>المدة بالأشهر</label><input id="edAnnDur" type="number" min="1" max="120" value="${Number(item.durationMonths)||12}"></div>
     </div>
     <div style="margin-top:10px">
-      <button type="button" class="smallbtn danger" style="width:100%;padding:8px" onclick="deleteAnnualPlanItem('${item.id}')">حذف هذا البند من الجدول السنوي</button>
+      <button type="button" class="smallbtn danger" style="width:100%;padding:8px" onclick="deleteAnnualPlanItem('${escJs(item.id)}')">حذف هذا البند من الجدول السنوي</button>
     </div>
   `;
   showAppCustomForm('تعديل بند التقرير السنوي', formHtml, ()=>{
@@ -197,7 +197,7 @@ function renderYearlyExcelReport(){
       listContainer.innerHTML = '<div class="empty" style="padding:12px">لا توجد بنود مضافة بعد. افتح «إضافة بند للتقرير السنوي» بالأعلى لإضافة بنود الدخل أو المصروفات.</div>';
     } else {
       listContainer.innerHTML = items.map(it=>`
-        <div class="listitem" style="padding:9px 4px;cursor:pointer" onclick="openEditAnnualPlanItem('${it.id}')">
+        <div class="listitem" style="padding:9px 4px;cursor:pointer" onclick="openEditAnnualPlanItem('${escJs(it.id)}')">
           <div class="info">
             <b>${esc(it.title)} <span class="tag" style="color:${it.type==='income'?'var(--blue)':'var(--orange)'}">${it.type==='income'?'دخل':'صرف'}</span></b>
             <small>${formatYMArabic(it.start)} ← ${formatYMArabic(it.end)} (${it.durationMonths||12} شهر)</small>
@@ -216,15 +216,17 @@ function renderYearlyExcelReport(){
   const monthData = [];
   for(let m=1; m<=12; m++){
     const mk = y + '-' + String(m).padStart(2,'0');
-    const incByCol = {};
-    const expByCol = {};
+    /* 15.3.215: column totals keyed by item title use Maps — a plain object
+       drops/miscounts titles like __proto__/constructor/toString. */
+    const incByCol = new Map();
+    const expByCol = new Map();
     let totInc = 0, totExp = 0;
 
     incCols.forEach(col => {
       const valSum = incItems
         .filter(it => it.title === col && mk >= it.start && mk <= it.end)
         .reduce((s, it) => s + (Number(it.amount)||0), 0);
-      incByCol[col] = round2(valSum);
+      incByCol.set(col, round2(valSum));
       totInc = round2(totInc + valSum);
     });
 
@@ -232,7 +234,7 @@ function renderYearlyExcelReport(){
       const valSum = expItems
         .filter(it => it.title === col && mk >= it.start && mk <= it.end)
         .reduce((s, it) => s + (Number(it.amount)||0), 0);
-      expByCol[col] = round2(valSum);
+      expByCol.set(col, round2(valSum));
       totExp = round2(totExp + valSum);
     });
 
@@ -252,15 +254,15 @@ function renderYearlyExcelReport(){
   `;
 
   const colSums = {
-    inc: Object.fromEntries(incCols.map(c=>[c,0])),
-    exp: Object.fromEntries(expCols.map(c=>[c,0])),
+    inc: new Map(incCols.map(c=>[c,0])),
+    exp: new Map(expCols.map(c=>[c,0])),
     totInc: 0, totExp: 0, net: 0
   };
 
   let rowsHtml = '';
   for(const md of monthData){
-    incCols.forEach(c => { colSums.inc[c] = round2(colSums.inc[c] + (md.incByCol[c]||0)); });
-    expCols.forEach(c => { colSums.exp[c] = round2(colSums.exp[c] + (md.expByCol[c]||0)); });
+    incCols.forEach(c => { colSums.inc.set(c, round2(colSums.inc.get(c) + (md.incByCol.get(c)||0))); });
+    expCols.forEach(c => { colSums.exp.set(c, round2(colSums.exp.get(c) + (md.expByCol.get(c)||0))); });
     colSums.totInc = round2(colSums.totInc + md.totInc);
     colSums.totExp = round2(colSums.totExp + md.totExp);
     colSums.net = round2(colSums.net + md.net);
@@ -268,8 +270,8 @@ function renderYearlyExcelReport(){
     rowsHtml += `
       <tr class="${md.mk===curYM?'cur-row':''}">
         <td class="sticky-col"><b>${monthNamesAr[md.m-1]}</b></td>
-        ${incCols.map(c=>`<td>${maskable(fmtInt(md.incByCol[c]||0))}</td>`).join('')}
-        ${expCols.map(c=>`<td>${maskable(fmtInt(md.expByCol[c]||0))}</td>`).join('')}
+        ${incCols.map(c=>`<td>${maskable(fmtInt(md.incByCol.get(c)||0))}</td>`).join('')}
+        ${expCols.map(c=>`<td>${maskable(fmtInt(md.expByCol.get(c)||0))}</td>`).join('')}
         <td class="blue"><b>${maskable(fmtInt(md.totInc))}</b></td>
         <td class="red"><b>${maskable(fmtInt(md.totExp))}</b></td>
         <td class="${md.net>=0?'mint':'red'}"><b>${maskable((md.net>0?'+':'')+fmtInt(md.net))}</b></td>
@@ -280,8 +282,8 @@ function renderYearlyExcelReport(){
   rowsHtml += `
     <tr class="sum-row">
       <td class="sticky-col"><b>الإجمالي</b></td>
-      ${incCols.map(c=>`<td class="blue"><b>${maskable(fmtInt(colSums.inc[c]||0))}</b></td>`).join('')}
-      ${expCols.map(c=>`<td class="orange"><b>${maskable(fmtInt(colSums.exp[c]||0))}</b></td>`).join('')}
+      ${incCols.map(c=>`<td class="blue"><b>${maskable(fmtInt(colSums.inc.get(c)||0))}</b></td>`).join('')}
+      ${expCols.map(c=>`<td class="orange"><b>${maskable(fmtInt(colSums.exp.get(c)||0))}</b></td>`).join('')}
       <td class="blue"><b>${maskable(fmtInt(colSums.totInc))}</b></td>
       <td class="red"><b>${maskable(fmtInt(colSums.totExp))}</b></td>
       <td class="${colSums.net>=0?'mint':'red'}"><b>${maskable((colSums.net>0?'+':'')+fmtInt(colSums.net))}</b></td>

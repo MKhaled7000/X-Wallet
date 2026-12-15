@@ -26,6 +26,7 @@ function normalizePersistedState(input){
   next.categories=Array.isArray(next.categories)?next.categories:[];
   next.incomeCategories=Array.isArray(next.incomeCategories)?next.incomeCategories:[];
   next.categoryTree=next.categoryTree||{expense:{},income:{}};
+  next.categoryTombstones=next.categoryTombstones&&typeof next.categoryTombstones==='object'?next.categoryTombstones:{expense:{main:[],sub:{}},income:{main:[],sub:{}}};
   /* V15.3.143: a brand-new profile had no ready categories, so no transaction could be
      added before creating a category by hand. Seed a standard set only for a truly fresh profile
      (no categories, no transactions, no accounts, no cards, no ledger) — never for an existing one. */
@@ -52,10 +53,41 @@ try{
 }catch(e){state=null;}
 state=normalizePersistedState(state);
 
+/* 15.3.215: objects keyed by category name must have no prototype, or a
+   category named __proto__/constructor/toString is dropped, miscounted or
+   crashes sync (tomb.sub[mc] resolving to Object.prototype). JSON round-trips
+   restore a plain object, so convert on every sync/tombstone access. */
+function nullProtoCopy(obj){
+  const out = Object.create(null);
+  if(obj && typeof obj==='object' && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)) out[k] = v;
+  }
+  return out;
+}
+function categoryTombstone(kind){
+  state.categoryTombstones = state.categoryTombstones && typeof state.categoryTombstones==='object' ? state.categoryTombstones : {};
+  const t = state.categoryTombstones[kind] = state.categoryTombstones[kind] && typeof state.categoryTombstones[kind]==='object' ? state.categoryTombstones[kind] : {};
+  t.main = Array.isArray(t.main) ? t.main : [];
+  t.sub = nullProtoCopy(t.sub);
+  for(const mc of Object.keys(t.sub)) if(!Array.isArray(t.sub[mc])) t.sub[mc] = [];
+  return t;
+}
 function syncCategoryTrees(){
   state.categoryTree = state.categoryTree || {expense:{}, income:{}};
-  state.categoryTree.expense = state.categoryTree.expense || {};
-  state.categoryTree.income = state.categoryTree.income || {};
+  state.categoryTree.expense = nullProtoCopy(state.categoryTree.expense);
+  state.categoryTree.income = nullProtoCopy(state.categoryTree.income);
+  for(const tree of [state.categoryTree.expense, state.categoryTree.income]){
+    for(const mc of Object.keys(tree)) if(!Array.isArray(tree[mc])) tree[mc] = [];
+  }
+  /* V15.3.211: a deleted category must stay deleted even if old transactions still
+     reference it; tombstones stop sync from resurrecting it (and its subcategories). */
+  const tombExp = categoryTombstone('expense'), tombInc = categoryTombstone('income');
+  for(const mc of tombExp.main) delete state.categoryTree.expense[mc];
+  for(const mc of tombInc.main) delete state.categoryTree.income[mc];
+  state.categories = (state.categories||[]).filter(c=>!tombExp.main.includes(c));
+  state.incomeCategories = (state.incomeCategories||[]).filter(c=>!tombInc.main.includes(c));
+  for(const [mc, subs] of Object.entries(tombExp.sub)) if(state.categoryTree.expense[mc]) state.categoryTree.expense[mc] = state.categoryTree.expense[mc].filter(sc=>!subs.includes(sc));
+  for(const [mc, subs] of Object.entries(tombInc.sub)) if(state.categoryTree.income[mc]) state.categoryTree.income[mc] = state.categoryTree.income[mc].filter(sc=>!subs.includes(sc));
   const expSubsSet = new Set(Object.values(state.categoryTree.expense).flat());
   const incSubsSet = new Set(Object.values(state.categoryTree.income).flat());
   for(const c of (state.categories||[])){
@@ -74,10 +106,11 @@ function syncCategoryTrees(){
     const catList = tx.type === 'income' ? state.incomeCategories : state.categories;
     const mc = String(tx.category||'').trim();
     const sc = String(tx.subCategory||'').trim();
-    if(mc){
+    const tomb = tx.type === 'income' ? tombInc : tombExp;
+    if(mc && !tomb.main.includes(mc)){
       if(!tree[mc]) tree[mc] = [];
       if(!catList.includes(mc)) catList.push(mc);
-      if(sc && !tree[mc].includes(sc)) tree[mc].push(sc);
+      if(sc && !(tomb.sub[mc]||[]).includes(sc) && !tree[mc].includes(sc)) tree[mc].push(sc);
     }
   }
 }

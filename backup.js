@@ -1,12 +1,15 @@
 /* X-Wallet V14.2 — Backup format, sanitization and integrity verification */
 function getSanitizedStateForBackup(rawState){
   const copy = cleanWalletCopy(rawState || {});
+  if(typeof xwReadErrorLog==='function') copy.errorLog = xwReadErrorLog().slice(0, 20);
   delete copy.autoSnapshots;
   delete copy.storageRevision; // Per-device persistence ordering is not portable backup data.
   if(copy.prefs){
     delete copy.prefs.secPin;
     delete copy.prefs.secPinHash;
     delete copy.prefs.secPinSalt;
+    delete copy.prefs.pinFailCount;
+    delete copy.prefs.pinLockUntil;
     delete copy.prefs.bioEnabled;
     delete copy.prefs.bioCredentialId;
     delete copy.prefs.driveEmail;
