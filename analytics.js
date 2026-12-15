@@ -261,7 +261,7 @@ function renderReportsScreen(){
   donutWrap.innerHTML = `
     <div style="position:relative;width:164px;height:164px;display:grid;place-items:center">
       <svg viewBox="0 0 164 164" width="164" height="164" style="transform:rotate(-90deg);overflow:visible">${segsHtml}</svg>
-      <div id="repDonutCenter" onclick="onDonutCenterTap()" style="position:absolute;width:96px;height:96px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;cursor:pointer;box-shadow:0 4px 14px #0003">
+      <div id="repDonutCenter" onclick="onDonutCenterTap()" style="position:absolute;width:96px;height:96px;border-radius:50%;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;cursor:pointer">
         <small id="repDonutCenterLbl" style="font-size:.62rem;color:var(--muted);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${isInc?'الدخل':'المصروفات'}</small>
         <b id="repDonutCenterVal" style="font-size:.76rem;direction:ltr">${maskable(fmtInt(grandTotal))}</b>
         <span id="repDonutCenterPct" style="font-size:.62rem;color:var(--mint);display:none"></span>

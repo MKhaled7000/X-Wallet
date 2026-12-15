@@ -8089,3 +8089,50 @@ html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .walle
 html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:first-child :is(b),
 html[data-theme="sadeem"][data-theme="sadeem"] body #wallet#wallet#wallet .wallet-table-head :is(#accountsHeadBox#accountsHeadBox,#cardsHeadCols#cardsHeadCols) > .wth-col-box:last-child :is(b){
   color:var(--text)!important}
+
+/* =========================================================
+   V15.3.219 — UI notes (channel 2301, team check
+   2304/2305):
+   1) Bottom bar: the active tab icon and label use the
+      pure accent colour in every theme. The 200 mix
+      (53% accent + black in light themes) read as
+      blackened during use; mizan already looked coloured
+      because its mix is toward white. No capsule, frame
+      or fill returns; icon fills stay transparent.
+   2) Expense red numbers use the same red as the
+      "expenses" amount in the top strip (--xw-red:
+      #dc2626 light, #ef4444 dark). The wallet-scoped
+      override from 196 (#a61e1e / #fca5a5) is reset to
+      the strip values, and expense amount numbers in
+      the log and analytics follow it too. Chart colours
+      and alert/danger reds are untouched.
+   ========================================================= */
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:var(--mint);
+  color:var(--mint)!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg *{
+  stroke:var(--mint)!important}
+html[data-mode="light"][data-mode="light"] body #wallet#wallet{
+  --xw-red:#dc2626}
+html[data-mode="dark"][data-mode="dark"] body #wallet#wallet{
+  --xw-red:#ef4444}
+html[data-theme][data-mode] body :is(#trans,#analytics) :is(.tx-amt-col.red,.day-totals .red,.num.red){
+  color:var(--xw-red)!important}
+
+/* V15.3.220 — review fix for 15.3.219 (channel
+   2310/2311): the expense-red unification missed the
+   annual report window (outside analytics) and the
+   wallet card "next due" total, which is a red number
+   in the wallet. Both now use the top-strip expense
+   red; chart and alert reds stay untouched. */
+html[data-theme][data-mode] body #annualReportModal .red{
+  color:var(--xw-red)!important}
+
+/* V15.3.221 — review fix for 15.3.220 (channel
+   2315/2316): the annual report header now uses the
+   strip expense red in reports.js. The 220 rule for
+   the wallet card "next due" total is removed: that
+   element is replaced when the wallet header renders
+   (spent/left columns), so no such red number is on
+   screen to unify. Restoring it is a design decision,
+   not part of this colour fix. */
