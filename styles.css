@@ -8363,3 +8363,16 @@ html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode="dark"][dat
 .xw-tabcolor-row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .xw-tabcolor-row button.xw-tabcolor-auto{width:auto!important;height:22px!important;border-radius:11px!important;padding:0 9px!important;font-size:.6rem!important;color:var(--text)!important;background:transparent!important}
 .xw-tabcolor-row button.xw-tabcolor-auto.active{background:color-mix(in srgb,var(--mint) 18%,transparent)!important;border-color:var(--mint)!important}
+
+/* V15.3.238 fix: the shared accent-row fills only cover the accent hexes,
+   so the new tab-colour swatches paint their own fill (blue/red/green were
+   rendering as empty circles). */
+.xw-tabcolor-row button[data-accent="#2563eb"]{background:#2563eb!important}
+.xw-tabcolor-row button[data-accent="#dc2626"]{background:#dc2626!important}
+.xw-tabcolor-row button[data-accent="#0b7a52"]{background:#0b7a52!important}
+.xw-tabcolor-row button[data-accent="#f06a12"]{background:#f06a12!important}
+.xw-tabcolor-row button[data-accent="#a582ff"]{background:#a582ff!important}
+.xw-tabcolor-row button[data-accent]{
+  border:2px solid var(--line);padding:0;width:22px;height:22px;border-radius:50%;cursor:pointer}
+.xw-tabcolor-row button[data-accent].active{
+  border-color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}
