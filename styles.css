@@ -8136,3 +8136,71 @@ html[data-theme][data-mode] body #annualReportModal .red{
    (spent/left columns), so no such red number is on
    screen to unify. Restoring it is a design decision,
    not part of this colour fix. */
+
+/* V15.3.223 — bottom bar tabs (owner request, channel
+   2357; code check 2366): inactive tabs stay neutral
+   (muted), only the selected tab is coloured, and its
+   colour is fixed per theme instead of following the
+   user-chosen accent (--mint). Theme colours: calm
+   green #0f7a5f (5.2:1 on its bar), sadeem navy
+   #24466e (8.58:1), dark blue #569aff (5.37:1), mizan
+   coral lightened 15% toward white #f26a59 (4.89:1 on
+   the composited bar #262830; pure coral #f0503c was
+   4.14:1). Selected label stays weight 600, no
+   capsule, frame or fill. Accent colour elsewhere in
+   the app is untouched. */
+html[data-theme="calm"][data-theme="calm"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#0e6e56;color:#0e6e56!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#24466e;color:#24466e!important}
+html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#80b3ff;color:#80b3ff!important}
+html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#f48476;color:#f48476!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active svg *{
+  stroke:var(--xw-nav-accent)!important}
+
+/* V15.3.224 — review fix for 15.3.223 (channel 2371):
+   inactive tab icons kept their hard-coded colours
+   (orange analytics, blue wallet, blue-grey more) in
+   calm, sadeem and dark; only mizan mapped them to
+   currentColor. Inactive icons now use the same neutral
+   colour as their label in every theme. The selected
+   tab keeps its per-theme colour from 223, icon fill
+   stays transparent. */
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active) svg :is([stroke]:not([stroke="none"])){
+  stroke:currentColor!important}
+html[data-theme][data-theme][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active) svg :is([fill]:not([fill="none"])){
+  fill:currentColor!important}
+
+/* V15.3.224 (cont.) — blue unification, mirroring the
+   expense-red unification of 219-221 (owner request,
+   channel 2373): income/balance blue numbers use the
+   top-strip blue (--xw-blue: #2563eb light, #3b82f6
+   dark) in the wallet, log, analytics and annual
+   report, instead of the wallet-scoped #1d4ed8/#93c5fd
+   from 196 and the per-theme --blue. Chart colours and
+   alert blues are untouched. Selected-tab theme colours
+   above are also adjusted a step (calm green darkened
+   10%, dark blue and mizan coral lightened) so the
+   selected label clears 4.5:1 even over the lightest
+   card/surface scrolling under the transparent bar
+   (channel 2374). */
+html[data-mode="light"][data-mode="light"] body #wallet#wallet{
+  --xw-blue:#2563eb}
+html[data-mode="dark"][data-mode="dark"] body #wallet#wallet{
+  --xw-blue:#3b82f6}
+html[data-theme][data-mode] body :is(#trans,#analytics) :is(.tx-amt-col.blue,.day-totals .blue,.num.blue){
+  color:var(--xw-blue)!important}
+html[data-theme][data-mode] body #annualReportModal .blue{
+  color:var(--xw-blue)!important}
+
+/* V15.3.225 — review fixes for 15.3.224 (channel
+   2382/2383): statement modal income total and income
+   rows join the unified strip blue; annual report
+   income column headers and the income tag do too
+   (reports.js). Selected-tab dark blue and mizan coral
+   lightened one more step (#80b3ff, #f48476) to clear
+   4.5:1 over the lightest card under the bar. */
+html[data-theme][data-mode] body #statementFullModal :is(#stmtIncomeHero,.tx-amt-col.blue,.day-totals .blue,.num.blue){
+  color:var(--xw-blue)!important}

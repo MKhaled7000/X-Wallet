@@ -199,7 +199,7 @@ function renderYearlyExcelReport(){
       listContainer.innerHTML = items.map(it=>`
         <div class="listitem" style="padding:9px 4px;cursor:pointer" onclick="openEditAnnualPlanItem('${escJs(it.id)}')">
           <div class="info">
-            <b>${esc(it.title)} <span class="tag" style="color:${it.type==='income'?'var(--blue)':'var(--orange)'}">${it.type==='income'?'دخل':'صرف'}</span></b>
+            <b>${esc(it.title)} <span class="tag" style="color:${it.type==='income'?'var(--xw-blue)':'var(--orange)'}">${it.type==='income'?'دخل':'صرف'}</span></b>
             <small>${formatYMArabic(it.start)} ← ${formatYMArabic(it.end)} (${it.durationMonths||12} شهر)</small>
           </div>
           <strong class="${it.type==='income'?'blue':'orange'}">${maskable(egpSmart(it.amount))} ✎</strong>
@@ -245,9 +245,9 @@ function renderYearlyExcelReport(){
   headEl.innerHTML = `
     <tr>
       <th class="sticky-col">الشهر</th>
-      ${incCols.map(c=>`<th style="color:var(--blue)">${esc(c)}</th>`).join('')}
+      ${incCols.map(c=>`<th style="color:var(--xw-blue)">${esc(c)}</th>`).join('')}
       ${expCols.map(c=>`<th style="color:var(--orange)">${esc(c)}</th>`).join('')}
-      <th style="color:var(--blue);background:var(--surface)">إجمالي الدخل</th>
+      <th style="color:var(--xw-blue);background:var(--surface)">إجمالي الدخل</th>
       <th style="color:var(--xw-red);background:var(--surface)">إجمالي المصروفات</th>
       <th style="color:var(--xw-net,var(--orange));background:var(--surface)">الصافي</th>
     </tr>
