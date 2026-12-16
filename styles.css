@@ -8227,3 +8227,52 @@ html[data-theme][data-mode] body #analytics .tx-acc-col span.tx-acc-line{font-si
    ordinary commitments stay orange. */
 html[data-theme][data-mode] body #commitmentsList .commitment-compact-due.red,
 html[data-theme][data-mode] body #commitmentsList .commitment-amounts > span.red{color:var(--xw-red)!important}
+
+
+/* =========================================================
+   V15.3.235 — bottom tab bar (owner note, Dec 16, chat
+   147255007: the selected tab was hard to tell apart
+   because its colour sat close to the other tabs' grey;
+   he chose to open the rest rather than change the
+   selected colour). The three unselected tabs step back
+   to a faint grey and the selected tab keeps its
+   per-theme colour from 223/224, so the difference is
+   colour and weight only: no capsule, frame or fill.
+   Measured on each theme's own bar: calm #8a958d 3.03:1,
+   sadeem #7d90a3 2.90:1, dark #7a8794 4.11:1,
+   mizan #7a7b80 3.86:1, against the selected tab's
+   6.05 / 8.50 / 7.06 / 6.52:1. Light themes take a
+   lighter grey, dark themes a dimmer one, so the
+   selected tab stands out either way.
+   ========================================================= */
+html[data-theme="calm"][data-theme="calm"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#8a958d!important;opacity:1!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#7d90a3!important;opacity:1!important}
+html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#7a8794!important;opacity:1!important}
+html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#7a7b80!important;opacity:1!important}
+
+/* =========================================================
+   V15.3.235 — analysis page joins the app's income blue and
+   expense red (owner note, Dec 16, screenshots 10:33/10:35:
+   in the analysis page the income number was the theme blue
+   (a lighter #5aa2ff in the dark themes) and the expense
+   number the theme red (#ff6155, salmon), while the log uses
+   --xw-blue / --xw-red). Every blue and red amount on the
+   analysis page, its day headers and the drill-down table now
+   use the same two colours as the transactions page in both
+   modes: #2563eb / #dc2626 light, #3b82f6 / #ef4444 dark.
+   Nothing outside #analytics changes.
+   ========================================================= */
+html[data-theme][data-mode] body #analytics .blue{color:var(--xw-blue)!important}
+html[data-theme][data-mode] body #analytics .red{color:var(--xw-red)!important}
+
+/* V15.3.235 — theme-cycle icon: shown again in the unified
+   header on the main screens (234 removed it from every
+   screen), and hidden only on the category detail page inside
+   the analysis page (owner's screenshots, chat 147272124:
+   "هنا عشان كان فوق الشهر"). The header already carries
+   data-drill="1" on that page, set by updateTopTabTitle. */
+html body #mainUnifiedHeader[data-drill="1"] .xw-theme-cycle-btn{display:none!important}

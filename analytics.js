@@ -297,7 +297,7 @@ function buildSvgLineChartWithYAxis(monthTotals, isInc){
   const padL = 48, padR = 14, padT = 16, padB = 26;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
-  const strokeColor = isInc ? 'var(--blue)' : 'var(--mint)';
+  const strokeColor = isInc ? 'var(--xw-blue)' : 'var(--xw-red)';
 
   const ticks = [0, Math.round(niceMax * 0.33), Math.round(niceMax * 0.66), niceMax];
   const gridHtml = ticks.map(tv => {
