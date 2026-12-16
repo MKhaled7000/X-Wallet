@@ -8361,8 +8361,20 @@ html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode="dark"][dat
   --xw-nav-accent:#a78bfa;color:#a78bfa!important}
 /* Swatch row for the new option (same shape as the accent row). */
 .xw-tabcolor-row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
-.xw-tabcolor-row button.xw-tabcolor-auto{width:auto!important;height:22px!important;border-radius:11px!important;padding:0 9px!important;font-size:.6rem!important;color:var(--text)!important;background:transparent!important}
-.xw-tabcolor-row button.xw-tabcolor-auto.active{background:color-mix(in srgb,var(--mint) 18%,transparent)!important;border-color:var(--mint)!important}
+/* V15.3.239: the row is plain colour circles like the accent row - no text, no names. */
+.xw-tabcolor-row button{width:22px!important;height:22px!important;border-radius:50%!important;padding:0!important;border:2px solid var(--line)!important;background-clip:padding-box!important}
+/* First circle = this theme's default selected-tab colour (the 237 colours). */
+html[data-theme="sadeem"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#2563eb!important}
+html[data-theme="calm"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#0b7a52!important}
+html[data-theme="dark"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#3b82f6!important}
+html[data-theme="mizan"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#ef4444!important}
+.xw-tabcolor-row button.active{border-color:var(--mint)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)!important}
+/* In the dark themes the tab uses the brighter pair, so the circle shows that exact colour. */
+html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#2563eb"]{background:#3b82f6!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#dc2626"]{background:#ef4444!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#0b7a52"]{background:#34d399!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#f06a12"]{background:#fbbf24!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#a582ff"]{background:#a78bfa!important}
 
 /* V15.3.238 fix: the shared accent-row fills only cover the accent hexes,
    so the new tab-colour swatches paint their own fill (blue/red/green were
@@ -8374,5 +8386,4 @@ html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode="dark"][dat
 .xw-tabcolor-row button[data-accent="#a582ff"]{background:#a582ff!important}
 .xw-tabcolor-row button[data-accent]{
   border:2px solid var(--line);padding:0;width:22px;height:22px;border-radius:50%;cursor:pointer}
-.xw-tabcolor-row button[data-accent].active{
-  border-color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb,var(--text) 28%,transparent)}
+

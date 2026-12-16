@@ -128,7 +128,6 @@ function selectTabColor(key){
   try{ state.prefs = state.prefs || {}; state.prefs.tabColor = key; }catch(_){}
   applyTabColor();
   try{ if(typeof persist==='function') persist(); }catch(_){}
-  if(typeof toast==='function') toast('لون التاب: ' + TABCOLOR_NAMES[key]);
 }
 function applyThemeSelection(identity, mode, opts){
   /* V15.3.147: mode is fixed per identity (sadeem/calm=light, dark/mizan=dark); the mode argument is ignored */
