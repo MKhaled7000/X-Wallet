@@ -8312,3 +8312,54 @@ html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom
   --xw-nav-accent:#3b82f6;color:#3b82f6!important}
 html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
   --xw-nav-accent:#ef4444;color:#ef4444!important}
+
+/* =========================================================
+   V15.3.238 — bottom bar visibility + selected-tab colour
+   option (owner notes, Dec 16 12:23: on the cream theme the
+   bar and its unselected tabs were nearly invisible; and he
+   wants a colour picker for the selected tab in Appearance).
+   1) The bar gets its theme surface back (--nav-bg) with a
+      hairline top border, so it reads as a bar over content.
+   2) Unselected tabs step up from the 235 greys to ~4.7:1 on
+      that surface: calm #6b756e 4.66, sadeem #5a6c7d 4.77,
+      dark #8293a3 4.78, mizan #8a8b91 4.80.
+   3) data-xw-tabcolor (set from Appearance, "auto" = the 237
+      per-theme colours) overrides the selected tab colour:
+      blue = the log income blue, red = the log expense red,
+      plus green, orange and purple with a light/dark pair.
+   ========================================================= */
+html[data-theme][data-mode] body nav.bottom.bottom.bottom{
+  background:var(--nav-bg)!important;background-color:var(--nav-bg)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2)!important;
+  backdrop-filter:blur(14px) saturate(1.2)!important;
+  border-top:1px solid var(--line)!important;
+  box-shadow:0 -6px 18px rgba(0,0,0,.07)!important}
+html[data-theme="calm"][data-theme="calm"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#6b756e!important;opacity:1!important}
+html[data-theme="sadeem"][data-theme="sadeem"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#5a6c7d!important;opacity:1!important}
+html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#8293a3!important;opacity:1!important}
+html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
+  color:#8a8b91!important;opacity:1!important}
+/* Selected-tab colour chosen in Appearance. */
+html[data-xw-tabcolor="blue"][data-xw-tabcolor="blue"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:var(--xw-blue);color:var(--xw-blue)!important}
+html[data-xw-tabcolor="red"][data-xw-tabcolor="red"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:var(--xw-red);color:var(--xw-red)!important}
+html[data-xw-tabcolor="green"][data-xw-tabcolor="green"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#0b7a52;color:#0b7a52!important}
+html[data-xw-tabcolor="green"][data-xw-tabcolor="green"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#34d399;color:#34d399!important}
+html[data-xw-tabcolor="orange"][data-xw-tabcolor="orange"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#b4530a;color:#b4530a!important}
+html[data-xw-tabcolor="orange"][data-xw-tabcolor="orange"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#fbbf24;color:#fbbf24!important}
+html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#7c3aed;color:#7c3aed!important}
+html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#a78bfa;color:#a78bfa!important}
+/* Swatch row for the new option (same shape as the accent row). */
+.xw-tabcolor-row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.xw-tabcolor-row button.xw-tabcolor-auto{width:auto!important;height:22px!important;border-radius:11px!important;padding:0 9px!important;font-size:.6rem!important;color:var(--text)!important;background:transparent!important}
+.xw-tabcolor-row button.xw-tabcolor-auto.active{background:color-mix(in srgb,var(--mint) 18%,transparent)!important;border-color:var(--mint)!important}

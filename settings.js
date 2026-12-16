@@ -108,6 +108,27 @@ function xwSyncAppearance(){
   document.querySelectorAll('.xw-th-card').forEach(b=>b.classList.toggle('active', b.dataset.xwth===identity));
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--mint').trim().toLowerCase();
   document.querySelectorAll('#xwAccRow button').forEach(b=>b.classList.toggle('active', (b.dataset.accent||'').toLowerCase()===accent));
+  try{ applyTabColor(); }catch(_){}
+}
+/* V15.3.238: لون أيقونة التاب المختارة في الشريط السفلي — اختيار من صفحة المظهر.
+   تلقائي = ألوان الثيمات (237)، أو لون ثابت يشتغل في الفاتح والغامق. */
+const TABCOLOR_NAMES = {auto:'تلقائي', blue:'أزرق السجل', red:'أحمر السجل', green:'أخضر', orange:'برتقالي', purple:'بنفسجي'};
+function xwTabColorOf(){
+  try{ return (state && state.prefs && state.prefs.tabColor) || 'auto'; }catch(_){ return 'auto'; }
+}
+function applyTabColor(){
+  const key = xwTabColorOf();
+  const root = document.documentElement;
+  if(!key || key === 'auto') root.removeAttribute('data-xw-tabcolor');
+  else root.setAttribute('data-xw-tabcolor', key);
+  document.querySelectorAll('#xwTabColorRow [data-tabcolor]').forEach(b=>b.classList.toggle('active', b.dataset.tabcolor===key));
+}
+function selectTabColor(key){
+  key = TABCOLOR_NAMES[key] ? key : 'auto';
+  try{ state.prefs = state.prefs || {}; state.prefs.tabColor = key; }catch(_){}
+  applyTabColor();
+  try{ if(typeof persist==='function') persist(); }catch(_){}
+  if(typeof toast==='function') toast('لون التاب: ' + TABCOLOR_NAMES[key]);
 }
 function applyThemeSelection(identity, mode, opts){
   /* V15.3.147: mode is fixed per identity (sadeem/calm=light, dark/mizan=dark); the mode argument is ignored */
