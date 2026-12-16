@@ -8376,7 +8376,10 @@ html[data-xw-tabcolor="rose"][data-xw-tabcolor="rose"][data-mode="dark"][data-mo
    background-clip:text, icon strokes and fills through the SVG gradient. */
 html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
   --xw-nav-accent:#a78bfa;
-  background-image:linear-gradient(135deg,#ef4444 0%,#d4af37 26%,#34d399 52%,#3b82f6 76%,#a78bfa 100%)!important;
+  -webkit-text-fill-color:transparent!important;color:transparent!important}
+/* the label carries its own gradient so the whole rainbow maps onto the word */
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active span{
+  background-image:linear-gradient(90deg,#ef4444 0%,#d4af37 25%,#34d399 50%,#3b82f6 75%,#a78bfa 100%)!important;
   -webkit-background-clip:text!important;background-clip:text!important;
   -webkit-text-fill-color:transparent!important;color:transparent!important}
 html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg,
