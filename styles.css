@@ -8291,3 +8291,24 @@ html[data-theme][data-mode] body #analytics #repCatBreakdownList .listitem stron
   color:var(--xw-red)!important}
 html[data-theme][data-mode] body #analytics:has(#repStatBoxInc.stat-selected) #repCatBreakdownList .listitem strong{
   color:var(--xw-blue)!important}
+
+/* V15.3.237 — selected bottom-tab colour per theme, as the
+   owner listed it (chat 147373342, Dec 16 10:51):
+   فاتح blue, كريمي a more vivid green, دارك the log income
+   blue, ميزان the log expense red. Only the selected tab's
+   colour changes; the unselected greys from 235 stay.
+   Measured on each theme's own bar: sadeem #2563eb 4.55:1,
+   calm #0b7a52 5.23:1, dark #3b82f6 4.11:1 (the exact log
+   income blue he named), mizan #ef4444 4.33:1 (the exact log
+   expense red he named). The two exact-shade values sit just
+   under 4.5:1 at this 10px bold label; the shade was his
+   request, so the exact value stays.
+   ========================================================= */
+html[data-theme="sadeem"][data-theme="sadeem"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#2563eb;color:#2563eb!important}
+html[data-theme="calm"][data-theme="calm"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#0b7a52;color:#0b7a52!important}
+html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#3b82f6;color:#3b82f6!important}
+html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#ef4444;color:#ef4444!important}
