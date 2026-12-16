@@ -8276,3 +8276,18 @@ html[data-theme][data-mode] body #analytics .red{color:var(--xw-red)!important}
    "هنا عشان كان فوق الشهر"). The header already carries
    data-drill="1" on that page, set by updateTopTabTitle. */
 html body #mainUnifiedHeader[data-drill="1"] .xw-theme-cycle-btn{display:none!important}
+
+/* V15.3.236 — analysis category amounts join the log colours
+   (owner note, Dec 16 10:48: in the dark themes the red and
+   blue of the analysis page still did not match the log).
+   Measured on 235: the category list amount in the analysis
+   page was the theme red #ff6155 (and the theme blue #5aa2ff
+   in the income view) while the log used --xw-red #ef4444 and
+   --xw-blue #3b82f6. These two rules replace the theme values
+   with the same tokens the log uses, so both pages match in
+   every theme and both modes. Nothing else changes.
+   ========================================================= */
+html[data-theme][data-mode] body #analytics #repCatBreakdownList .listitem strong{
+  color:var(--xw-red)!important}
+html[data-theme][data-mode] body #analytics:has(#repStatBoxInc.stat-selected) #repCatBreakdownList .listitem strong{
+  color:var(--xw-blue)!important}
