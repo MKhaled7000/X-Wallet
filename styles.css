@@ -8379,9 +8379,18 @@ html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-m
   -webkit-text-fill-color:transparent!important;color:transparent!important}
 /* the label carries its own gradient so the whole rainbow maps onto the word */
 html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active span{
-  background-image:linear-gradient(90deg,#ef4444 0%,#d4af37 25%,#34d399 50%,#3b82f6 75%,#a78bfa 100%)!important;
+  background-image:linear-gradient(90deg,#be123c 0%,#82650c 25%,#0b7a52 50%,#2563eb 75%,#7c3aed 100%)!important;
   -webkit-background-clip:text!important;background-clip:text!important;
   -webkit-text-fill-color:transparent!important;color:transparent!important}
+/* dark mode keeps the bright rainbow: every stop stays above 5.5:1 on the dark bar */
+html[data-mode="dark"][data-mode="dark"][data-xw-tabcolor="cocktail"] body nav.bottom.bottom.bottom.bottom .nav.active span{
+  background-image:linear-gradient(90deg,#f87171 0%,#e6c15a 25%,#34d399 50%,#60a5fa 75%,#a78bfa 100%)!important}
+/* the SVG gradient behind the icon follows the same two sets */
+html[data-mode="light"] #xwCocktailGrad stop:nth-of-type(1){stop-color:#be123c!important}
+html[data-mode="light"] #xwCocktailGrad stop:nth-of-type(2){stop-color:#82650c!important}
+html[data-mode="light"] #xwCocktailGrad stop:nth-of-type(3){stop-color:#0b7a52!important}
+html[data-mode="light"] #xwCocktailGrad stop:nth-of-type(4){stop-color:#2563eb!important}
+html[data-mode="light"] #xwCocktailGrad stop:nth-of-type(5){stop-color:#7c3aed!important}
 html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg,
 html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg *{
   stroke:url(#xwCocktailGrad)!important}
@@ -8412,6 +8421,7 @@ html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="purple"]{backgroun
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="gold"]{background:#e6c15a!important}
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="teal"]{background:#2dd4bf!important}
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="rose"]{background:#fb7185!important}
-.xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#ef4444 0%,#d4af37 26%,#34d399 52%,#3b82f6 76%,#a78bfa 100%)!important}
+.xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#be123c 0%,#82650c 26%,#0b7a52 52%,#2563eb 76%,#7c3aed 100%)!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#f87171 0%,#e6c15a 26%,#34d399 52%,#60a5fa 76%,#a78bfa 100%)!important}
 .xw-tabcolor-row button.active{border-color:var(--mint)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)!important}
 
