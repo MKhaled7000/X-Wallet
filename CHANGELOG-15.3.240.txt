@@ -1,0 +1,7 @@
+X-Wallet 15.3.240 - 2026-12-16
+- Appearance > Selected tab color: more colours (10 circles, 5 per line, same size and grid as the accent row): theme default, log blue, log red, green, orange, purple, gold, teal, rose, and a cocktail gradient. No text in the row.
+- Each circle shows the exact colour that gets applied in the current mode (light/dark pairs), so the circle always matches the result.
+- Cocktail: the selected tab paints the full gradient - label via background-clip:text, icon strokes/fills via an inline SVG gradient (#xwCocktailGrad).
+- Accent color: the gold accent is now a true gold #d4af37 (was the amber #f5b041), so the accent row's gold reads as gold.
+- Unselected tab contrast from 15.3.239 is unchanged.
+- Everything else is 15.3.239 unchanged.

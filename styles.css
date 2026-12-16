@@ -5888,7 +5888,7 @@ html body #quickModal .qm-row,html body #quickModal .qm-line{min-height:42px}
 .xw-acc-row button[data-accent="#a582ff"]{background:#a582ff}
 .xw-acc-row button[data-accent="#fb7185"]{background:#fb7185}
 .xw-acc-row button[data-accent="#14b8a6"]{background:#14b8a6}
-.xw-acc-row button[data-accent="#f5b041"]{background:#f5b041}
+.xw-acc-row button[data-accent="#d4af37"]{background:#d4af37}
 .xw-acc-row button[data-accent="#f06a12"]{background:#f06a12}
 .xw-acc-row button[data-accent="#f0503c"]{background:#f0503c}
 .xw-acc-row button[data-accent="#6d4aff"]{background:#6d4aff}
@@ -8360,31 +8360,55 @@ html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode][data-mode]
   --xw-nav-accent:#7c3aed;color:#7c3aed!important}
 html[data-xw-tabcolor="purple"][data-xw-tabcolor="purple"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
   --xw-nav-accent:#a78bfa;color:#a78bfa!important}
-/* Swatch row for the new option (same shape as the accent row). */
-.xw-tabcolor-row{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
-/* V15.3.239: the row is plain colour circles like the accent row - no text, no names. */
-.xw-tabcolor-row button{width:22px!important;height:22px!important;border-radius:50%!important;padding:0!important;border:2px solid var(--line)!important;background-clip:padding-box!important}
-/* First circle = this theme's default selected-tab colour (the 237 colours). */
+html[data-xw-tabcolor="gold"][data-xw-tabcolor="gold"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#82650c;color:#82650c!important}
+html[data-xw-tabcolor="gold"][data-xw-tabcolor="gold"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#e6c15a;color:#e6c15a!important}
+html[data-xw-tabcolor="teal"][data-xw-tabcolor="teal"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#0d7a70;color:#0d7a70!important}
+html[data-xw-tabcolor="teal"][data-xw-tabcolor="teal"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#2dd4bf;color:#2dd4bf!important}
+html[data-xw-tabcolor="rose"][data-xw-tabcolor="rose"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#be123c;color:#be123c!important}
+html[data-xw-tabcolor="rose"][data-xw-tabcolor="rose"][data-mode="dark"][data-mode="dark"] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#fb7185;color:#fb7185!important}
+/* Cocktail: the selected tab paints the whole gradient - label through
+   background-clip:text, icon strokes and fills through the SVG gradient. */
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
+  --xw-nav-accent:#a78bfa;
+  background-image:linear-gradient(135deg,#ef4444 0%,#d4af37 26%,#34d399 52%,#3b82f6 76%,#a78bfa 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:transparent!important}
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg,
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg *{
+  stroke:url(#xwCocktailGrad)!important}
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg :is([fill]:not([fill="none"])){
+  fill:url(#xwCocktailGrad)!important}
+/* Swatch row for the tab-colour option: same circles and grid as the accent row.
+   V15.3.240: ten circles - theme default, the log pair, green/orange/purple,
+   gold/teal/rose, and a cocktail gradient. Each circle shows the exact colour
+   that is applied in the current mode. */
+.xw-tabcolor-row button{width:22px!important;height:22px!important;border-radius:50%!important;padding:0!important;border:2px solid var(--line)!important;background-clip:padding-box!important;cursor:pointer}
 html[data-theme="sadeem"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#2563eb!important}
 html[data-theme="calm"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#0b7a52!important}
 html[data-theme="dark"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#3b82f6!important}
 html[data-theme="mizan"] .xw-tabcolor-row button[data-tabcolor="auto"]{background:#ef4444!important}
+.xw-tabcolor-row button[data-tabcolor="blue"]{background:#2563eb!important}
+.xw-tabcolor-row button[data-tabcolor="red"]{background:#dc2626!important}
+.xw-tabcolor-row button[data-tabcolor="green"]{background:#0b7a52!important}
+.xw-tabcolor-row button[data-tabcolor="orange"]{background:#b4530a!important}
+.xw-tabcolor-row button[data-tabcolor="purple"]{background:#7c3aed!important}
+.xw-tabcolor-row button[data-tabcolor="gold"]{background:#82650c!important}
+.xw-tabcolor-row button[data-tabcolor="teal"]{background:#0d7a70!important}
+.xw-tabcolor-row button[data-tabcolor="rose"]{background:#be123c!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="blue"]{background:#3b82f6!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="red"]{background:#ef4444!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="green"]{background:#34d399!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="orange"]{background:#fbbf24!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="purple"]{background:#a78bfa!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="gold"]{background:#e6c15a!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="teal"]{background:#2dd4bf!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="rose"]{background:#fb7185!important}
+.xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#ef4444 0%,#d4af37 26%,#34d399 52%,#3b82f6 76%,#a78bfa 100%)!important}
 .xw-tabcolor-row button.active{border-color:var(--mint)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)!important}
-/* In the dark themes the tab uses the brighter pair, so the circle shows that exact colour. */
-html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#2563eb"]{background:#3b82f6!important}
-html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#dc2626"]{background:#ef4444!important}
-html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#0b7a52"]{background:#34d399!important}
-html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#f06a12"]{background:#fbbf24!important}
-html[data-mode="dark"] .xw-tabcolor-row button[data-accent="#a582ff"]{background:#a78bfa!important}
-
-/* V15.3.238 fix: the shared accent-row fills only cover the accent hexes,
-   so the new tab-colour swatches paint their own fill (blue/red/green were
-   rendering as empty circles). */
-.xw-tabcolor-row button[data-accent="#2563eb"]{background:#2563eb!important}
-.xw-tabcolor-row button[data-accent="#dc2626"]{background:#dc2626!important}
-.xw-tabcolor-row button[data-accent="#0b7a52"]{background:#0b7a52!important}
-.xw-tabcolor-row button[data-accent="#f06a12"]{background:#f06a12!important}
-.xw-tabcolor-row button[data-accent="#a582ff"]{background:#a582ff!important}
-.xw-tabcolor-row button[data-accent]{
-  border:2px solid var(--line);padding:0;width:22px;height:22px;border-radius:50%;cursor:pointer}
 

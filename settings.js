@@ -88,7 +88,7 @@ const ACCENTS = {
   purple:{mint:'#a582ff',mint2:'#6b46c1',h1:'#6b46c1',h2:'#44337a',h3:'#322659'},
   rose:  {mint:'#fb7185',mint2:'#be123c',h1:'#e11d48',h2:'#9f1239',h3:'#881337'},
   teal:  {mint:'#14b8a6',mint2:'#0f766e',h1:'#0d9488',h2:'#115e59',h3:'#134e4a'},
-  gold:  {mint:'#f5b041',mint2:'#b9770e',h1:'#b7791f',h2:'#744210',h3:'#5f370e'},
+  gold:  {mint:'#d4af37',mint2:'#a8862a',h1:'#b7791f',h2:'#744210',h3:'#5f370e'},
   orange:{mint:'#f06a12',mint2:'#c2540a',h1:'#f06a12',h2:'#b8480a',h3:'#7a3008'},
   coral: {mint:'#f0503c',mint2:'#c93b29',h1:'#f0503c',h2:'#d6402d',h3:'#b0301f'},
   violet:{mint:'#6d4aff',mint2:'#5e3de2',h1:'#5e3de2',h2:'#4a2fc4',h3:'#3b239e'},
@@ -112,7 +112,7 @@ function xwSyncAppearance(){
 }
 /* V15.3.238: لون أيقونة التاب المختارة في الشريط السفلي — اختيار من صفحة المظهر.
    تلقائي = ألوان الثيمات (237)، أو لون ثابت يشتغل في الفاتح والغامق. */
-const TABCOLOR_NAMES = {auto:'تلقائي', blue:'أزرق السجل', red:'أحمر السجل', green:'أخضر', orange:'برتقالي', purple:'بنفسجي'};
+const TABCOLOR_NAMES = {auto:'تلقائي', blue:'أزرق السجل', red:'أحمر السجل', green:'أخضر', orange:'برتقالي', purple:'بنفسجي', gold:'ذهبي', teal:'تركوازي', rose:'وردي', cocktail:'كوكتيل'};
 function xwTabColorOf(){
   try{ return (state && state.prefs && state.prefs.tabColor) || 'auto'; }catch(_){ return 'auto'; }
 }
