@@ -135,8 +135,6 @@ window.addEventListener('popstate', function(){
   /* V15.3.101: child tools are checked before the financial-tools list so back closes the child first */
   const salm = document.getElementById('salaryModal');
   if(salm && salm.classList.contains('show')){ closeSalaryModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
-  const anm = document.getElementById('annualReportModal');
-  if(anm && anm.classList.contains('show')){ closeAnnualReportModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const ft = document.getElementById('financialToolsModal');
   if(ft && ft.classList.contains('show')){ backFinancialTools(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const am = document.getElementById('accountModal');
@@ -257,8 +255,7 @@ function handleFabClick(){
     return;
   }
   if(activePage === 'plan'){
-    const isYrTab = document.getElementById('tabBtnYr')?.classList.contains('active');
-    const foldId = isYrTab ? 'addManualAnnualFold' : 'addCommitmentFold';
+    const foldId = 'addCommitmentFold';
     const fold = document.getElementById(foldId);
     if(fold){
       fold.open = !fold.open;
@@ -439,7 +436,6 @@ const UI_TEXT_PAIRS = [
   ['إجمالي أرصدة البطاقات', 'Total Cards Balance'],
   ['إضافة بطاقة', 'Add Card'],
   ['البطاقات المسجلة', 'Registered Cards'],
-  ['التقرير المالي السنوي', 'Yearly Financial Report'],
   ['إضافة معاملة', 'Add Transaction'],
   ['مدفوعات مستحقة', 'Due Payments'],
   ['التزامات شهرية', 'Monthly Commitments'],
@@ -479,7 +475,6 @@ const UI_TEXT_PAIRS = [
   ['حاسبة المرتب', 'Salary Calculator'],
   ['مدخلات الشهر', 'Monthly Inputs'],
   ['إعدادات مرتب السنة', 'Annual Salary Settings'],
-  ['التقرير السنوي', 'Annual Report'],
   ['تخصيص الأقسام', 'Categories Manager'],
   ['النسخ الاحتياطي والمزامنة', 'Backup & Sync'],
   ['التحديثات', 'Updates'],

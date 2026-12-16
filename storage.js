@@ -6,6 +6,7 @@
 function createEmptyPersistedState(){
   return {transactions:[],paid:0,savings:0,debtTotal:0};
 }
+let _annualReportDataRemoved=false;
 function normalizePersistedState(input){
   let next=input && typeof input==='object' && !Array.isArray(input) && Array.isArray(input.transactions) ? input : createEmptyPersistedState();
   next.salaryConfig=next.salaryConfig||{};
@@ -22,7 +23,8 @@ function normalizePersistedState(input){
   const loadedRevision=Number(next.storageRevision);
   next.storageRevision=Number.isSafeInteger(loadedRevision)&&loadedRevision>=0?loadedRevision:0;
   next.reportDefaults=next.reportDefaults||{};
-  next.annualPlanItems=Array.isArray(next.annualPlanItems)?next.annualPlanItems:[];
+  if('annualPlanItems' in next)_annualReportDataRemoved=true;
+  delete next.annualPlanItems; /* 15.3.228: annual report removed */
   next.categories=Array.isArray(next.categories)?next.categories:[];
   next.incomeCategories=Array.isArray(next.incomeCategories)?next.incomeCategories:[];
   next.categoryTree=next.categoryTree||{expense:{},income:{}};
@@ -248,10 +250,39 @@ function stripRetiredAttachments(value){
   if(!value||typeof value!=='object')return value;
   if(Array.isArray(value)){value.forEach(stripRetiredAttachments);return value;}
   delete value.receipts;delete value.receipt;delete value.receiptIds;delete value.receiptRefs;delete value.blobRef;
+  if('annualPlanItems' in value){_annualReportDataRemoved=true;delete value.annualPlanItems;} /* 15.3.229: also clean old auto-snapshots */
   for(const child of Object.values(value))stripRetiredAttachments(child);
   return value;
 }
 function cleanWalletCopy(value){return stripRetiredAttachments(JSON.parse(JSON.stringify(value)));}
+
+/* 15.3.230: strip annual-report data from a stored copy, including the
+   raw JSON strings kept inside migration_original. */
+function cleanStoredCopyValue(value){
+  if(typeof value==='string'){
+    if(!value.includes('annualPlanItems'))return value;
+    try{return JSON.stringify(cleanStoredCopyValue(JSON.parse(value)));}catch(_){return value;}
+  }
+  if(!value||typeof value!=='object')return value;
+  const copy=cleanWalletCopy(value);
+  for(const key of Object.keys(copy))copy[key]=cleanStoredCopyValue(copy[key]);
+  return copy;
+}
+async function cleanAnnualReportFromStoredCopies(){
+  let changed=false;
+  for(const key of ['previous_state','migration_original']){
+    const stored=await readIDBValue(WALLET_STORE,key);
+    if(!stored||!JSON.stringify(stored).includes('annualPlanItems'))continue;
+    const cleaned=cleanStoredCopyValue(stored);
+    const db=await openSafeIDB();
+    try{await new Promise((resolve,reject)=>{
+      const tx=db.transaction([WALLET_STORE],'readwrite');tx.objectStore(WALLET_STORE).put(cleaned,key);
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    });}finally{db.close();}
+    changed=true;
+  }
+  return changed;
+}
 async function cleanStoredSnapshots(snapshots){
   const cleaned=[];
   for(const original of Array.isArray(snapshots)?snapshots:[]){
@@ -292,8 +323,8 @@ async function writeWalletPrimary(input,legacyCopy){
       if(_lastCommittedRevision!==null&&actual!==_lastCommittedRevision){
         conflict=new Error('تغيرت المحفظة في تبويب آخر. لم يتم استبدال بياناته. أعد تحميل التطبيق قبل المتابعة.');tx.abort();return;
       }
-      if(previous)store.put(previous,'previous_state');
-      if(legacyCopy){store.put(legacyCopy,'migration_original');store.put(_autoSnapshotsMemory,SNAP_KEY);}
+      if(previous)store.put(cleanWalletCopy(previous),'previous_state'); /* 15.3.230: no annual-report data in the previous copy */
+      if(legacyCopy){store.put(cleanStoredCopyValue(legacyCopy),'migration_original');store.put(_autoSnapshotsMemory,SNAP_KEY);}
       store.put(compact,KEY);
     };
     tx.oncomplete=resolve;tx.onerror=()=>reject(conflict||tx.error);tx.onabort=()=>reject(conflict||tx.error||new Error('ألغيت كتابة المحفظة'));

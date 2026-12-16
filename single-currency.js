@@ -142,7 +142,6 @@ function buildSingleCurrencyState(source){
   for(const g of next.goals||[])convertEntity(g,[['target','currency','exchangeRateAtCreation','baseTarget'],['saved','currency','exchangeRateAtCreation','baseSaved']]);
   for(const m of next.goalMovements||[])convertEntity(m,[['amount','currency','exchangeRateAtCreation','baseAmount']]);
   for(const r of next.recurringRules||[])convertEntity(r,[['amount','currency','exchangeRateAtCreation','baseAmount']]);
-  for(const a of next.annualPlanItems||[])convertEntity(a,[['amount','currency','exchangeRateAtCreation','baseAmount'],['paid','currency','exchangeRateAtCreation','paidBaseAmount'],['monthlyAmount','currency','exchangeRateAtCreation','monthlyBaseAmount']]);
   // Keep the cancellable transaction and related financial snapshots in EGP too,
   // otherwise restoring one later could reintroduce a foreign-currency record.
   for(const archive of next.cancelledTransactions||[]){

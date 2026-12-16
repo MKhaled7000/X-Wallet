@@ -461,7 +461,7 @@ function renderFullStatementModalContent(){
   document.getElementById('stmtExpenseHero').textContent = maskable(fmtSum(stmtExp));
   const netEl = document.getElementById('stmtNetHero');
   netEl.textContent = maskable(fmtSum(stmtNet));
-  netEl.className = stmtNet >= 0 ? 'mint' : 'red';
+  netEl.className = stmtNet >= 0 ? 'blue' : 'red';
 
   document.getElementById('stmtTransactionsFeed').innerHTML = buildDailyGroupedFeedHtml(
     combined,

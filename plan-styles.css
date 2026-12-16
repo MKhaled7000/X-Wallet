@@ -30,7 +30,7 @@ html body:has(#planModal.show) nav.bottom,html body:has(#planItemsModal.show) na
 .plan-collapsed .plan-sheet tr.plan-yearrow th{height:66px;box-sizing:border-box}
 
 /* V15.3.25: كارت التعريف بنفس مقاس صفحة المزيد في كل الشاشات الفرعية */
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) {
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) {
   height:48px!important;min-height:48px!important;max-height:48px!important;
   padding:0 10px!important;margin:0 0 8px!important;
   border:1px solid var(--line)!important;border-radius:14px!important;
@@ -39,12 +39,12 @@ html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#ann
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   position:static!important;
 }
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo {width:36px!important;height:36px!important;border-radius:11px!important;}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo img {width:28px!important;height:28px!important;border-radius:10px!important;}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-left {gap:12px!important;}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info b {font-size:.92rem!important;font-weight:700!important;}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info span {font-size:.7rem!important;font-weight:400!important;}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .tag {font-size:.74rem!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo {width:36px!important;height:36px!important;border-radius:11px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-logo img {width:28px!important;height:28px!important;border-radius:10px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-left {gap:12px!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info b {font-size:.92rem!important;font-weight:700!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .dev-card-info span {font-size:.7rem!important;font-weight:400!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal):is(.more-subpage,.screen):is(.more-subpage,.screen):is(.modal,.screen) .dev-profile-card:is(.compact-dev-card,.more-page-identity) .tag {font-size:.74rem!important;}
 
 /* V15.3.25: عناوين إجمالي الدخل والمصاريف والفرق بالأخضر ومن غير بولد */
 .plan-sheet th.tot,.plan-sheet th.diff{color:var(--mint)!important;font-weight:400!important}
@@ -54,7 +54,7 @@ html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#ann
 .plan-sheet th.plan-sub.exp{color:#f87171}
 
 /* V15.3.25: identity card never shrinks or grows in any More sub-screen */
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#planItemsModal,#aboutAppModal) .dev-profile-card:is(.compact-dev-card,.more-page-identity){flex:0 0 48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;overflow:hidden!important;align-self:stretch!important;}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#planItemsModal,#aboutAppModal) .dev-profile-card:is(.compact-dev-card,.more-page-identity){flex:0 0 48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;overflow:hidden!important;align-self:stretch!important;}
 
 /* V15.3.25: the selection bar keeps its space so the grid never jumps under the finger */
 .plan-selbar[hidden]{display:flex!important;visibility:hidden}

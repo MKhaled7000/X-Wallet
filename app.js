@@ -36,6 +36,13 @@ document.documentElement.classList.add('xwallet-boot-loading');
     showWalletBootBlock('تعذر إكمال ترحيل العملات بأمان. احتفظ ببيانات الموقع وراجع النسخة الاحتياطية قبل المتابعة.');
     return;
   }
+  // 15.3.229: write the annual-report deletion to storage at boot and clean
+  // it out of old auto-snapshots, instead of waiting for the next save.
+  if(_annualReportDataRemoved||JSON.stringify(_autoSnapshotsMemory||[]).includes('annualPlanItems')){
+    try{await saveAutoSnapshotsStore();try{localStorage.removeItem(SNAP_KEY);}catch(_){}}catch(err){console.warn('Annual report snapshot cleanup deferred:',err);}
+    persist();
+  }
+  try{await cleanAnnualReportFromStoredCopies();}catch(err){console.warn('Annual report stored-copy cleanup deferred:',err);}
   // Retire the app's former GitHub sync credentials locally; remote backups are untouched.
   if(state.prefs&&['ghToken','ghGistId','syncProvider'].some(key=>key in state.prefs)){
     for(const key of ['ghToken','ghGistId','syncProvider'])delete state.prefs[key];
@@ -50,15 +57,10 @@ document.documentElement.classList.add('xwallet-boot-loading');
   setv('opPurchaseVal',curYM);
   const opPurLbl=document.getElementById('opPurchaseLabel');
   if(opPurLbl)opPurLbl.textContent=formatYMArabic(curYM);
-  const defaultYrStart=String(forecastYear)+'-01';
-  setv('annStartVal',defaultYrStart);
-  const annStartLbl=document.getElementById('annStartLabel');
-  if(annStartLbl)annStartLbl.textContent=formatYMArabic(defaultYrStart);
   setv('defDueVal',curYM);
   const defDueLbl=document.getElementById('defDueLabel');
   if(defDueLbl)defDueLbl.textContent=formatYMArabic(curYM);
   recalcMonthlyCommitmentEnd();
-  recalcAnnualPlanItemEnd();
   updateBackupStatusUI();
   renderAll();
   document.documentElement.classList.remove('xwallet-boot-loading');

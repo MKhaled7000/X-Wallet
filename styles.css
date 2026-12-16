@@ -3859,12 +3859,11 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
   padding: 0 !important;
   font-size: .84rem;
 }
-/* 5. Exact 1:1 Header Alignment across #settings and ALL sub-pages (#settingsSubModal, #salaryModal, #annualReportModal, #catsManagerModal) */
+/* 5. Exact 1:1 Header Alignment across #settings and ALL sub-pages (#settingsSubModal, #salaryModal,  #catsManagerModal) */
 .app,
 .modal.fullpage-modal .sheet.fullpage-sheet,
 #settingsSubModal .sheet.fullpage-sheet,
 #salaryModal .sheet.fullpage-sheet,
-#annualReportModal .sheet.fullpage-sheet,
 #catsManagerModal .sheet.fullpage-sheet {
   padding: 14px 18px 84px !important;
   width: 100% !important;
@@ -3876,7 +3875,6 @@ html.xwallet-boot-loading .app{visibility:hidden !important}
 .modal.fullpage-modal .sheet.fullpage-sheet > header.top,
 #settingsSubModal .sheet.fullpage-sheet > header.top,
 #salaryModal .sheet.fullpage-sheet > header.top,
-#annualReportModal .sheet.fullpage-sheet > header.top,
 #catsManagerModal .sheet.fullpage-sheet > header.top {
   margin: 4px 0 14px 0 !important;
   padding: 5px 12px !important;
@@ -4663,7 +4661,6 @@ header.top.unified-top-bar {
 .modal.fullpage-modal .sheet.fullpage-sheet > header.top.unified-top-bar,
 #settingsSubModal .sheet.fullpage-sheet > header.top.unified-top-bar,
 #salaryModal .sheet.fullpage-sheet > header.top.unified-top-bar,
-#annualReportModal .sheet.fullpage-sheet > header.top.unified-top-bar,
 #catsManagerModal .sheet.fullpage-sheet > header.top.unified-top-bar,
 #statementFullModal .sheet.fullpage-sheet > header.top.unified-top-bar {
   margin: 2px 0 8px 0 !important;
@@ -5681,26 +5678,26 @@ html body .more-subpage > .sheet > div[style*="overflow-y:auto"] {
   height:auto!important;
   max-height:none!important;
 }
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-logo {
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-logo {
   width:38px!important;height:38px!important;border-radius:12px!important;
 }
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b {font-size:.84rem!important;}
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span {font-size:.7rem!important;}
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag {font-size:.74rem!important;}
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity {
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b {font-size:.84rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span {font-size:.7rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag {font-size:.74rem!important;}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity {
   max-height:none!important;
 }
 /* Amount dividers stay in one column regardless of the number of digits. */
-html body #trans .tx-amt-col {
+html body :is(#trans,#analytics) .tx-amt-col {
   width:var(--tx-amount-width,98px)!important;
   min-width:var(--tx-amount-width,98px)!important;
   max-width:var(--tx-amount-width,98px)!important;
   flex:0 0 var(--tx-amount-width,98px)!important;
   box-sizing:border-box!important;
 }
-html[data-separators-vertical="hide"] body #trans .tx-amt-col {border-left:0!important;}
-html[data-separators-vertical="show"] body #trans .tx-acc-col {border-right:0!important;}
-html[data-separators-vertical="show"] body #trans .tx-amt-col {border-left:1px solid var(--line2)!important;padding-left:8px!important;}
+html[data-separators-vertical="hide"] body :is(#trans,#analytics) .tx-amt-col {border-left:0!important;}
+html[data-separators-vertical="show"] body :is(#trans,#analytics) .tx-acc-col {border-right:0!important;}
+html[data-separators-vertical="show"] body :is(#trans,#analytics) .tx-amt-col {border-left:1px solid var(--line2)!important;padding-left:8px!important;}
 /* Record design controls borders and spacing, not the ledger surface shade. */
 html body :is(#trans,#analytics) .day-group,
 html body :is(#trans,#analytics) .day-head {
@@ -5792,7 +5789,7 @@ html body{background-image:none!important}
 html body :is(#trans,#analytics,#commitments) > .panel,
 html body #wallet .wallet-section-card,
 html body #settings .dev-profile-card,
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card{
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal) .dev-profile-card{
   border:var(--card-border);border-radius:var(--radius-card)!important;background:var(--panel);box-shadow:var(--card-shadow);
 }
 html body #mainUnifiedHeader,html body .unified-top-bar{min-height:var(--header-h)}
@@ -5870,12 +5867,12 @@ html body :is(.sub-tabs,.mm-type-tabs,.qm-sym-tabs) > button.active{border-botto
 .xw-acc-row button{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
 .xw-acc-row button.active{border-color:var(--mint);box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)}
 .xw-hide,#prefBgMode{display:none!important}
-html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity{margin:0 0 14px!important;padding:8px 11px!important;border:1px solid var(--line)!important;border-radius:var(--radius-card)!important;background:var(--panel2)!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;position:static!important;height:56px!important;min-height:56px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
+html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity{margin:0 0 14px!important;padding:8px 11px!important;border:1px solid var(--line)!important;border-radius:var(--radius-card)!important;background:var(--panel2)!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;position:static!important;height:56px!important;min-height:56px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
 html body .dev-card-logo{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important}
 html body .dev-card-logo img{content:var(--xw-logo-mark);border-radius:12px!important;background:transparent!important;width:100%;height:100%;object-fit:contain}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-left{gap:12px!important;align-items:center!important}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info b{line-height:1.2!important;margin:0 0 6px!important;font-size:.84rem!important}
-html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info span{margin-top:0!important;line-height:1.2!important;font-size:.7rem!important}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-left{gap:12px!important;align-items:center!important}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info b{line-height:1.2!important;margin:0 0 6px!important;font-size:.84rem!important}
+html body :is(#settings,#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal) .dev-profile-card .dev-card-info span{margin-top:0!important;line-height:1.2!important;font-size:.7rem!important}
 html{--xw-logo-mark:url("icon-192.png");background:var(--bg)}
 html body .plan-scroll{max-height:none}
 html body #planModal .plan-h{padding:5px 6px!important;font-size:.7rem}
@@ -6019,15 +6016,15 @@ html body .modal.more-subpage .sheet.fullpage-sheet > header.unified-top-bar{mar
 html body #catsManagerModal .cats-top-frame{border:0!important;background:transparent!important;padding:0!important;margin:0 0 8px!important}
 html body #catsManagerModal .cats-top-frame .sub-tabs,html body #catsManagerModal .cats-top-frame .cats-toolbar{margin:0 0 8px!important}
 html body #catsManagerModal .cats-top-frame .cats-toolbar{margin-bottom:0!important}
-html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:2px!important}
-html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
+html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:2px!important}
+html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 12px!important;padding:4px 2px 9px!important;border-bottom:1px solid var(--line)!important}
 /* V15.3.59: day cards align with the header divider (18px sides) like every other card list */
 html body :is(#trans,#analytics) .day-group{margin-left:0!important;margin-right:0!important}
 /* V15.3.60: header + summary strip sit higher on every page (same amount everywhere) */
 html body .app{padding-top:0!important}
 html body #mainUnifiedHeader{margin:0 0 6px!important;padding:1px 2px 7px!important}
-html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet,html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:0!important}
-html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,html body :is(#salaryModal,#annualReportModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 6px!important;padding:1px 2px 7px!important}
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet,html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet{padding-top:0!important}
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top{margin:0 0 6px!important;padding:1px 2px 7px!important}
 /* V15.3.60: header + summary strip stay pinned while the list scrolls */
 html body #mainUnifiedHeader{position:sticky!important;top:0!important;z-index:30!important;}
 html body :is(#trans,#analytics,#wallet) .mm-stats-card{position:sticky!important;top:var(--header-h)!important;z-index:25!important;isolation:isolate}
@@ -6061,35 +6058,35 @@ html body :is(#trans,#analytics) .day-group .day-head,html body :is(#trans,#anal
 html body :is(#trans,#analytics) .day-group .day-head{border-bottom:0!important}
 html body :is(#trans,#analytics) :is(.tx-cat-col,.tx-acc-col,.tx-amt-col){border-left:0!important;border-right:0!important;border-inline:0!important}
 /* PREVIEW (mizan only): light-gray band between days */
-html[data-theme="mizan"] body #trans .day-group{border-bottom:0!important;overflow:visible!important}
-html[data-theme="mizan"] body #trans .day-group::after{content:"";display:block;margin:0 -16px;background:var(--xw-band)}
-html[data-theme="mizan"] body #trans .day-group:last-child::after{display:none}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group{border-bottom:0!important;overflow:visible!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group::after{content:"";display:block;margin:0 -16px;background:var(--xw-band)}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group:last-child::after{display:none}
 /* PREVIEW (mizan only): Money Manager dark palette, calmer light text, 6px band */
 html[data-theme="mizan"][data-mode="dark"]{--bg:#262830;--bg-grad:none;--panel:#262830;--panel2:#2c2d33;--surface:#25282f;--surface2:#2f3037;--line:#333439;--line2:#40414a;--muted:#b9bac0;--text:#b9bac0;--text-sub:#b9bac0;--nav-bg:#1f2022f5;--modal-bg:#000000cc;--scheme:dark;--blue:#5aa2ff;--orange:#f59a3c;--red:#ff6155;--purple:#a77be8}
 html[data-theme="mizan"][data-mode="dark"] body #trans{--xw-band:#1f2022}
 /* Mizan: row text positions close to Money Manager (cat 4% from edge, account ~25%, amount 4% from other edge) */
-html[data-theme="mizan"] body #trans .day-group{margin-inline:-18px!important;padding-inline:16px!important}
-html[data-theme="mizan"] body #trans .day-group .tx-row{padding-inline:0!important}
-html[data-theme="mizan"] body #trans .tx-row{gap:0!important}
-html[data-theme="mizan"] body #trans .tx-cat-col{width:78px!important;min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;padding-inline:0!important}
-html[data-theme="mizan"] body #trans .tx-amt-col{padding-inline:0!important}
-html[data-theme="mizan"] body #trans .tx-acc-col{padding-right:0!important;padding-left:4px!important}
-html[data-theme="mizan"] body #trans .tx-cat-col small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group{margin-inline:-18px!important;padding-inline:16px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group .tx-row{padding-inline:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-row{gap:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-cat-col{width:78px!important;min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;padding-inline:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-amt-col{padding-inline:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-acc-col{padding-right:0!important;padding-left:4px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-cat-col small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* PREVIEW: Mizan strip sizes measured from Money Manager (label ~12px, numbers ~13.6px) */
 /* 15.3.69 Mizan: match Money Manager dark (separators, row rhythm, day totals position, expense red) */
 /* V15.3.146: same fixed day-header height and stats-strip hairline in every theme; the Mizaan
    rules right below keep Mizaan's exact geometry/colours (full-bleed group, dark hairlines). */
 html body #trans .mm-stats-card::after{content:"";position:absolute;left:-18px;right:-18px;bottom:-1px;height:.73px;background:var(--line);pointer-events:none}
-html body #trans .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;padding:0 4px!important;align-items:center!important;border-bottom:.73px solid var(--line)!important}
+html body :is(#trans,#analytics) .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;padding:0 4px!important;align-items:center!important;border-bottom:.73px solid var(--line)!important}
 html[data-theme="mizan"] body #trans .mm-stats-card::after{content:"";position:absolute;left:-18px;right:-18px;bottom:-1px;height:.73px;background:#36373c;pointer-events:none}
-html[data-theme="mizan"] body #trans .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;margin-inline:-16px!important;padding:0 16px!important;align-items:center!important;border-bottom:.73px solid #333439!important}
-html[data-theme="mizan"] body #trans .day-totals{gap:0!important;margin-right:-.3vw!important}
-html[data-theme="mizan"] body #trans .day-totals .red{width:29.2vw!important;text-align:right!important}
-html body #trans .day-group .tx-row{padding-top:4.65px!important;padding-bottom:4.65px!important}
-html[data-theme="mizan"] body #trans .tx-cat-col b{line-height:14px!important}
-html[data-theme="mizan"] body #trans .tx-cat-col small{line-height:13px!important}
-html[data-theme="mizan"] body #trans .tx-acc-col :is(small,span){line-height:18.5px!important}
-html[data-theme="mizan"] body #trans .day-group::after{box-sizing:border-box!important;height:7.8px!important;border-block:.64px solid #333439!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;margin-inline:-16px!important;padding:0 16px!important;align-items:center!important;border-bottom:.73px solid #333439!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-totals{gap:0!important;margin-right:-.3vw!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-totals .red{width:29.2vw!important;text-align:right!important}
+html body :is(#trans,#analytics) .day-group .tx-row{padding-top:4.65px!important;padding-bottom:4.65px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-cat-col b{line-height:14px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-cat-col small{line-height:13px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-acc-col :is(small,span){line-height:18.5px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-group::after{box-sizing:border-box!important;height:7.8px!important;border-block:.64px solid #333439!important}
 /* 15.3.70 Mizan dark: net white, brighter day date (Money Manager) */
 /* V15.3.145: the same 52px row minimum on every theme. In calm/sadeem rows had no minimum, so a
    single-line row could shrink below the day header's rhythm and its first line could read as clipped
@@ -6120,8 +6117,8 @@ html body #qmDateTrigger>#qmTimeInline{position:relative;display:inline-block!im
 html body #qmDateTrigger>#qmTimeInline>#qmTimeDisplayM{display:inline;font-size:clamp(10.5px,2.95vw,12.2px);font-weight:400;color:var(--text)!important}
 html body #qmDateTrigger>#qmTimeInline>#qmTimeM{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}
 /* Mizan: transfers (incl. card payments) show a plain white amount; card purchases use the same red as any expense */
-html[data-theme="mizan"] body #trans .tx-amt-col.xw-amt-plain{color:var(--text)!important}
-html[data-theme="mizan"] body #trans .tx-acc-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-amt-col.xw-amt-plain{color:var(--text)!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-acc-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 /* Mizan form: identical row heights across Expense and Transfer, To-Account aligned with every other value, recur icon pushed to the right */
 html body #quickModal .qm-form-scroll :is(#qmAccRow,#qmToAccRow){padding-top:7px!important;padding-bottom:7px!important;min-height:47px!important;height:47px!important}
 html body #quickModal #qmToAccRow .picker-trigger{width:auto!important;max-width:none!important;flex:1 1 auto!important;min-width:0!important}
@@ -6159,7 +6156,7 @@ html[data-theme="mizan"] body #wallet .wallet-table-head{background:color-mix(in
 html[data-theme="mizan"] body #wallet .cards-head #cardsHeadCols,html[data-theme="mizan"] body #wallet .accounts-head #accountsHeadBox{align-self:center!important;margin-top:0!important;margin-bottom:0!important;height:12px!important;min-height:0!important;max-height:12px!important;line-height:12px!important}
 /* 15.3.94 Mizan dark: month label, strip labels and net white on every screen */
 /* 15.3.95 Mizan: strip figures 12px, day header date softer, transfer rows align with other rows */
-html[data-theme="mizan"] body #trans .tx-row-xfer .tx-cat-col{min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;width:78px!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .tx-row-xfer .tx-cat-col{min-width:78px!important;max-width:78px!important;flex:0 0 78px!important;width:78px!important}
 /* V15.3.147: the Mizaan type scale below (15.3.97) is the only copy — the old Mizaan-only
    duplicate (15.3.96) is deleted; only the dark dock colours stay theme-specific. */
 html:is([data-theme="mizan"],[data-theme="dark"]) body .qm-bottom-dock .quick-grid-head.shaded-dock-head{background:#34363e!important;color:var(--text)!important;border-bottom:1.5px solid #4a4c55!important;font-size:12.16px!important;font-weight:400!important}
@@ -6170,18 +6167,18 @@ html:is([data-theme="mizan"],[data-theme="dark"]) body .qm-bottom-dock :is(.mm-c
 html:is([data-theme="mizan"],[data-theme="dark"]) body .qm-bottom-dock :is(.mm-cat-item.active,.qg-item.selected) :is(span,small){color:#fff!important}
 /* 15.3.97 all themes take the Mizan type scale (font-size/weight/family only; same importance as the Mizan rules) */
 html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box :is(b,small){font-weight:400!important}
-html[data-theme] body #trans :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-head-right span,.day-totals span){font-weight:400!important}
+html[data-theme] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col small,.tx-acc-col span,.tx-amt-col,.day-head-right span,.day-totals span){font-weight:400!important}
 html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box small{font-size:12px!important}
 html[data-theme] body :is(#trans,#analytics,#wallet) .mm-stats-card .mm-stat-box b{font-size:12px!important}
-html[data-theme] body #trans .day-totals span{font-size:13.6px!important}
+html[data-theme] body :is(#trans,#analytics) .day-totals span{font-size:13.6px!important}
 html[data-theme] body #xwTransTabs button{font-size:14px;font-weight:400}
 html[data-theme] body #qmDateTrigger>#qmDateDisplay{font-size:clamp(10.5px,2.95vw,12.2px)}
 html[data-theme] body #qmDateTrigger>#qmDateWd{font-size:clamp(9.5px,2.6vw,11.2px);font-weight:400}
 html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeDisplayM{font-size:clamp(10.5px,2.95vw,12.2px);font-weight:400}
 html[data-theme] body #qmDateTrigger>#qmTimeInline>#qmTimeM{font-size:16px}
-html[data-theme] body #trans :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
-html[data-theme] body #trans :is(.tx-amt-col,.day-totals span){font-size:12px!important;font-weight:400!important}
-html[data-theme] body #trans .tx-cat-col small{font-weight:300!important}
+html[data-theme] body :is(#trans,#analytics) :is(.tx-cat-col b,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
+html[data-theme] body :is(#trans,#analytics) :is(.tx-amt-col,.day-totals span){font-size:12px!important;font-weight:400!important}
+html[data-theme] body :is(#trans,#analytics) .tx-cat-col small{font-weight:300!important}
 html[data-theme] body :is(#homePeriodLabel,#repPeriodLabel,#comMonthLabel,#stmtPeriodLabel){font-family:var(--app-font)!important;font-size:12.5px!important;font-weight:300!important}
 html[data-theme] body .fab{font-size:0!important}
 html[data-theme] body :is(.ym-stepper .step-label,.mm-stats-card .mm-stat-box small,.mm-stats-card .mm-stat-box b,#trans .mm-stat-box small,#trans .mm-stat-box b){font-family:var(--app-font)!important}
@@ -6221,8 +6218,6 @@ html[data-theme] body .subcat-table th,
 html[data-theme] body .subcat-table td,
 html[data-theme] body .subcat-table td b,
 html[data-theme] body tbody tr.total-row td b,
-html[data-theme] body #yearlyExcelTable th,
-html[data-theme] body #yearlyBreakdownBody td b,
 html[data-theme] body .plan-h.tot,
 html[data-theme] body .plan-h.diff,
 html[data-theme] body .plan-t,
@@ -6232,7 +6227,6 @@ html[data-theme] body .xw-wcols span,
 html[data-theme] body #qmAccSelectedText,
 html[data-theme] body .xw-th-card > span,
 html[data-theme] body #qmCalcExprPreview{font-size:12px!important;font-weight:400!important}
-html[data-theme] body #planViewYr .step-arrow,
 html[data-theme] body #qmDateDisplay,
 html[data-theme] body #qmTimeDisplayM{font-size:12.16px!important;font-weight:400!important}
 html[data-theme] body .more-menu-name,
@@ -6288,9 +6282,9 @@ html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-r
 html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row .c-row-btns button.smallbtn.aligned-ctrl-btn,
 html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > span.upd-equal-box,
 html[data-theme] body #settingsSubModal.more-subpage .aligned-settings-list .c-row > button.upd-equal-box{font-size:12px!important;font-weight:400!important}
-html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b{font-size:12.5px!important;font-weight:400!important}
-html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span,
-html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#annualReportModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag{font-size:9.4px!important;font-weight:300!important}
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info b{font-size:12.5px!important;font-weight:400!important}
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .dev-card-info span,
+html[data-theme] body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag{font-size:9.4px!important;font-weight:300!important}
 html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.primary,
 html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.primary:not(:disabled),
 html[data-theme] body #qmBottomActionsBar.actions.qm-mid-actions button.secondary{font-size:12.16px!important;font-weight:400!important}
@@ -6319,7 +6313,7 @@ html[data-theme] body #qmScrollArea #qmUpperScroll :is(#qmTime,#qmAmount,#qmNote
 /* V15.3.99: خط قائمة المزيد 12.5 (مقياس ميزان) */
 html[data-theme] body .more-menu-name{font-size:12.5px!important;font-weight:400!important;line-height:1.4!important}
 /* V15.3.99: عمود اسم الحساب في المعاملات يزحف يمين (عمود القسم 78 -> 98) */
-html[data-theme] body #trans .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important}
+html[data-theme] body :is(#trans,#analytics) .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important}
 /* V15.3.99: المحفظة بعمودين (المصروفات/الباقي) في كل الثيمات + إجمالي القسم تحت كل عمود */
 html[data-theme] body #wallet .xw-wcols{display:grid;grid-template-columns:82px 82px;margin-left:auto;flex-shrink:0;text-align:right}
 html[data-theme] body #wallet .xw-wcols>*{display:block;width:82px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6340,11 +6334,11 @@ html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHead
 html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box::after{display:none!important;content:none!important}
 html[data-theme] body #wallet .wallet-table-head :is(#accountsHeadBox,#cardsHeadCols) .wth-col-box{border:0!important;box-shadow:none!important}
 /* V15.3.99: اسم القسم 11، الفرع 9.4، واسم الحساب 11 في المعاملات */
-html[data-theme] body #trans .tx-cat-col b{font-size:11px!important;line-height:15px!important}
-html[data-theme] body #trans .tx-cat-col small{font-size:9.4px!important;line-height:13px!important}
-html[data-theme] body #trans :is(.tx-acc-col small,.tx-acc-line){font-size:11px!important}
+html[data-theme] body :is(#trans,#analytics) .tx-cat-col b{font-size:11px!important;line-height:15px!important}
+html[data-theme] body :is(#trans,#analytics) .tx-cat-col small{font-size:9.4px!important;line-height:13px!important}
+html[data-theme] body :is(#trans,#analytics) :is(.tx-acc-col small,.tx-acc-line){font-size:11px!important}
 /* V15.3.100: صف سداد البطاقة (Transfer) ياخد نفس عرض عمود القسم زي باقي الصفوف */
-html[data-theme] body #trans .tx-row-xfer .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important;flex:0 0 98px!important}
+html[data-theme] body :is(#trans,#analytics) .tx-row-xfer .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important;flex:0 0 98px!important}
 /* =========================================================
    V15.3.100 — شريط التاريخ + شريط الدخل/المصروفات/الصافي + أيقونات الهيدر
    ========================================================= */
@@ -6787,7 +6781,7 @@ html[data-day-width="full"] body :is(#trans,#analytics) .day-group .day-head{mar
 html[data-day-width="full"] body :is(#trans,#analytics) .day-group .tx-row{padding-inline:0!important}
 html[data-day-width="frame"] body :is(#trans,#analytics) .day-group{margin-inline:-4px!important;padding-inline:4px!important;border:1px solid var(--line)!important;border-radius:14px!important;overflow:hidden!important;margin-bottom:8px!important}
 html[data-day-width="frame"] body :is(#trans,#analytics) .day-group .day-head{margin-inline:-4px!important;padding:0 8px!important}
-html[data-day-width="frame"] body #trans .day-group::after{margin:0 -4px!important}
+html[data-day-width="frame"] body :is(#trans,#analytics) .day-group::after{margin:0 -4px!important}
 /* V15.3.149: transparent touch.
    Unified header: semi-transparent theme background + backdrop blur, so the list
    scrolls blurred underneath it (all 4 themes; layout/sizes unchanged from 147).
@@ -6899,8 +6893,8 @@ html[data-day-width="full"] body :is(#trans,#analytics) .tx-acc-col{
 html[data-theme="mizan"] body :is(#trans,#analytics) .tx-amt-col,
 html[data-day-width="full"] body :is(#trans,#analytics) .tx-amt-col{
   padding-left:8px!important;padding-right:0!important}
-html[data-theme="mizan"] body #trans .day-totals{gap:12px!important;margin-right:0!important}
-html[data-theme="mizan"] body #trans .day-totals .red{width:auto!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-totals{gap:12px!important;margin-right:0!important}
+html[data-theme="mizan"] body :is(#trans,#analytics) .day-totals .red{width:auto!important}
 /* No black band at the end of each day: the separator is the same
    1px theme-coloured line the other themes have. */
 html[data-theme="mizan"] body :is(#trans,#analytics) .day-group::after{
@@ -7707,10 +7701,6 @@ html body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownLis
    item style with frames on or off, soft keeps 16px.
    The log page day groups are unchanged.
    ========================================================= */
-html body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group{
-  border-radius:8px!important;overflow:hidden!important}
-html[data-item-style="soft"][data-item-style="soft"][data-item-style="soft"] body #analytics#analytics#analytics #catDetailBody#catDetailBody .day-group{
-  border-radius:16px!important}
 
 /* =========================================================
    V15.3.192 — wallet columns unified across themes and
@@ -8125,8 +8115,6 @@ html[data-theme][data-mode] body :is(#trans,#analytics) :is(.tx-amt-col.red,.day
    wallet card "next due" total, which is a red number
    in the wallet. Both now use the top-strip expense
    red; chart and alert reds stay untouched. */
-html[data-theme][data-mode] body #annualReportModal .red{
-  color:var(--xw-red)!important}
 
 /* V15.3.221 — review fix for 15.3.220 (channel
    2315/2316): the annual report header now uses the
@@ -8192,8 +8180,6 @@ html[data-mode="dark"][data-mode="dark"] body #wallet#wallet{
   --xw-blue:#3b82f6}
 html[data-theme][data-mode] body :is(#trans,#analytics) :is(.tx-amt-col.blue,.day-totals .blue,.num.blue){
   color:var(--xw-blue)!important}
-html[data-theme][data-mode] body #annualReportModal .blue{
-  color:var(--xw-blue)!important}
 
 /* V15.3.225 — review fixes for 15.3.224 (channel
    2382/2383): statement modal income total and income
@@ -8204,3 +8190,40 @@ html[data-theme][data-mode] body #annualReportModal .blue{
    4.5:1 over the lightest card under the bar. */
 html[data-theme][data-mode] body #statementFullModal :is(#stmtIncomeHero,.tx-amt-col.blue,.day-totals .blue,.num.blue){
   color:var(--xw-blue)!important}
+
+/* V15.3.228 — annual report removed (owner request,
+   channel 2442/2448); statement expense red joins the
+   unified strip red, and net is blue when positive and
+   red when negative, in the same strip shades
+   (--xw-blue / --xw-red), in the months table, the net
+   strip and the statement. */
+html[data-theme][data-mode] body #statementFullModal :is(#stmtExpenseHero,.tx-amt-col.red,.day-totals .red,.num.red){
+  color:var(--xw-red)!important}
+html[data-theme][data-mode] body :is(#trans #remaining,#statementFullModal #stmtNetHero).blue,
+html[data-theme][data-mode] body #trans .mm-month-row .num.blue{
+  color:var(--xw-blue)!important}
+html[data-theme][data-mode] body :is(#trans #remaining,#statementFullModal #stmtNetHero).red,
+html[data-theme][data-mode] body #trans .mm-month-row .num.red{
+  color:var(--xw-red)!important}
+
+/* V15.3.230 — card amounts in the all-commitments table
+   and its details use the unified expense red. */
+html[data-theme][data-mode] body #allCommitmentsTableWrap strong.red,
+html[data-theme][data-mode] body .c-row > b.red{color:var(--xw-red)!important}
+
+/* V15.3.232 — positive net is the unified blue in the
+   analytics and wallet strips too, not --xw-net orange. */
+html[data-theme][data-mode] body #analytics #repStatsNet.blue,
+html[data-theme][data-mode] body #wallet #walletSumNet.blue{color:var(--xw-blue)!important}
+
+/* V15.3.233 — the card-payment account line in analytics
+   is 11px like transactions; the memo line stays 10.6px.
+   Higher specificity than the analytics span rule. */
+html[data-theme][data-mode] body #analytics .tx-acc-col span.tx-acc-line{font-size:11px!important}
+
+
+/* V15.3.234 — remaining card-purchase amounts in the
+   monthly commitments plan use the unified expense red;
+   ordinary commitments stay orange. */
+html[data-theme][data-mode] body #commitmentsList .commitment-compact-due.red,
+html[data-theme][data-mode] body #commitmentsList .commitment-amounts > span.red{color:var(--xw-red)!important}

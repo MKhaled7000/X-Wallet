@@ -104,10 +104,3 @@ function openSalaryModal(){
 function closeSalaryModal(){
   document.getElementById('salaryModal')?.classList.remove('show');
 }
-function openAnnualReportModal(){
-  document.getElementById('annualReportModal')?.classList.add('show');
-  renderYearlyExcelReport();
-}
-function closeAnnualReportModal(){
-  document.getElementById('annualReportModal')?.classList.remove('show');
-}

@@ -109,7 +109,7 @@ function updateTopTabTitle(pageId){
   }
   if(curId === 'forecast'){
     const isYr = document.getElementById('fcTabYr')?.classList.contains('active');
-    el.textContent = isYr ? (lang==='en' ? 'Yearly Report' : 'التقرير السنوي') : (lang==='en' ? 'Monthly Summary' : 'الملخص الشهري');
+    el.textContent = lang==='en' ? 'Monthly Summary' : 'الملخص الشهري';
     return;
   }
   el.textContent = (TAB_TITLES[lang] || TAB_TITLES.ar)[curId] || '';
@@ -123,7 +123,6 @@ const FAB_SHORTCUT_DEFS = [
   { id:'filter', label:'🎛 فلتر' },
   { id:'commitments', label:'🗓 الالتزامات' },
   { id:'monthly', label:'📅 ملخص السنة' },
-  { id:'yearly', label:'📊 التقرير السنوي' },
   { id:'salary', label:'💵 حاسبة الراتب' },
   { id:'backup', label:'💾 نسخة سريعة' },
   { id:'swipe', label:'⇄ تاب/شهر' },
@@ -140,9 +139,10 @@ function getFabShortcutsList(){
       if(!arr.includes('plan'))arr.push('plan');
       state.prefs.fabPlanSeeded = true;
     }
-    return !state.prefs.fabChartConfigured&&!arr.includes('chart')?[...arr,'chart']:arr;
+    const clean=arr.filter(id=>id!=='yearly');
+    return !state.prefs.fabChartConfigured&&!clean.includes('chart')?[...clean,'chart']:clean;
   }
-  return ['search','filter','commitments','swipe','monthly','yearly','salary','backup','chart','plan'];
+  return ['search','filter','commitments','swipe','monthly','salary','backup','chart','plan'];
 }
 function isFabSpeedDialEnabled(){
   return state.prefs?.fabSpeedDial !== false;
@@ -224,7 +224,6 @@ function runFabShortcut(id){
   else if(id === 'filter') toggleFilterFromFab();
   else if(id === 'commitments'){ openPlanModal(); }
   else if(id === 'monthly') toggleMonthlySummaryView();
-  else if(id === 'yearly'){ openAnnualReportModal(); }
   else if(id === 'salary'){ openSalaryModal(); }
   else if(id === 'plan'){ if(typeof launchFinancialToolWindow === 'function') launchFinancialToolWindow('plan'); else openPlanModal(); }
   else if(id === 'swipe'){
@@ -320,7 +319,7 @@ function toggleSearchFromFab(){
 
 function closeAllOpenModalsForce(forceAll){
   if(!forceAll && state?.prefs?.modalMode === 'multi') return;
-  ['quickModal','salaryModal','annualReportModal','financialToolsModal','catsManagerModal','statementFullModal',
+  ['quickModal','salaryModal','financialToolsModal','catsManagerModal','statementFullModal',
    'accountModal','settingsSubModal','aboutAppModal','appDialogModal',
    'customSelectModal','planItemsModal','planModal','ymModal','updateAvailableModal','exitConfirmModal'].forEach(mid=>{
     document.getElementById(mid)?.classList.remove('show');
@@ -438,10 +437,6 @@ function shiftActiveMonth(delta){
   forecastYear = y;
   renderAll();
 }
-function shiftForecastYear(delta){
-  forecastYear += delta;
-  renderYearlyExcelReport();
-}
 
 
 /* ---- Original app.js lines 4494-4623 ---- */
@@ -450,7 +445,7 @@ function renderActiveScreenOnly(){
   updateFabVisibility();
   const activePage = document.querySelector('.screen.active')?.id || 'trans';
   if(activePage === 'trans'){ if(activeTransSubTab==='inc'||activeTransSubTab==='exp') renderReportsScreen(); else if(activeTransSubTab==='commitments') renderPlanScreen(); else renderTransactionsScreen(); }
-  else if(activePage === 'forecast'){ if(document.getElementById('fcTabYr')?.classList.contains('active')) renderYearlyExcelReport(); else renderForecastMonthlyView(); }
+  else if(activePage === 'forecast'){ renderForecastMonthlyView(); }
   else if(activePage === 'analytics' || activePage === 'reports'){
     renderReportsScreen();
     if(activeCatDrillState) renderCategoryDrillDownContent();
@@ -517,11 +512,6 @@ function onPageVisibilityChanged(){
       getActive: () => document.getElementById('tabBtnCard')?.classList.contains('active') ? 'card' : 'acc',
       setActive: (val) => switchWalletTab(val)
     },
-    forecast: {
-      list: ['monthly', 'yr'],
-      getActive: () => document.getElementById('fcTabYr')?.classList.contains('active') ? 'yr' : 'monthly',
-      setActive: (val) => switchForecastTab(val)
-    }
   };
 
   let startX = 0, startY = 0, startTime = 0, ignoreTouch = false;

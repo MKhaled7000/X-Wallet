@@ -401,15 +401,11 @@ function switchTransSubTab(mode){
 }
 
 
-function switchForecastTab(which){
-  const isYr = (which === 'yr');
-  document.getElementById('fcTabMonthly')?.classList.toggle('active', !isYr);
-  document.getElementById('fcTabYr')?.classList.toggle('active', isYr);
-  document.getElementById('fcViewMonthly').style.display = isYr ? 'none' : 'block';
-  document.getElementById('planViewYr').style.display = isYr ? 'block' : 'none';
+function switchForecastTab(){
+  document.getElementById('fcTabMonthly')?.classList.add('active');
+  const view=document.getElementById('fcViewMonthly'); if(view)view.style.display='block';
   updateTopTabTitle('forecast');
-  if(isYr) renderYearlyExcelReport();
-  else renderForecastMonthlyView();
+  renderForecastMonthlyView();
 }
 
 
@@ -436,7 +432,7 @@ function renderForecastMonthlyView(){
   if(expEl) expEl.textContent = maskable(fmtNum(yrExp));
   if(netEl){
     netEl.textContent = maskable(fmtNum(yrNet));
-    netEl.className = yrNet >= 0 ? 'mint' : 'red';
+    netEl.className = yrNet >= 0 ? 'blue' : 'red';
   }
   const headHtml = `
     <div class="mm-monthly-head">
@@ -453,7 +449,7 @@ function renderForecastMonthlyView(){
         <div><b>${esc(r.mLabel)}</b></div>
         <div class="num blue">${maskable(fmtNum(r.inc))}</div>
         <div class="num red">${maskable(fmtNum(r.exp))}</div>
-        <div class="num ${r.net >= 0 ? 'mint' : 'red'}">${maskable(fmtNum(r.net))}</div>
+        <div class="num ${r.net >= 0 ? 'blue' : 'red'}">${maskable(fmtNum(r.net))}</div>
       </div>
     `).join('') + `</div>`;
   }
@@ -605,7 +601,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const accName = resolveAccountDisplayLabel(it, isEn);
       const _isMz = document.documentElement.dataset.theme === 'mizan';
       const isCardPayRow = String(it.source||'') === 'card-payment' || String(it.type||'') === 'credit_payment';
-      let amtClass = it.type==='income' ? 'blue' : ((it.type==='transfer' || isCardPayRow) ? 'mint' : ((isCardPurchaseTx(it) && !_isMz) ? 'orange' : 'red')); /* V15.3.209: card payment is a transfer, not an expense */
+      let amtClass = it.type==='income' ? 'blue' : ((it.type==='transfer' || isCardPayRow) ? 'mint' : 'red'); /* V15.3.209: card payment is a transfer, not an expense. V15.3.229: card purchases use the unified expense red everywhere. */
       if(_isMz && (it.type==='transfer' || isCardPayRow)) amtClass += ' xw-amt-plain';
       let amtPrefix = it.type==='income' ? '+' : ((it.type==='transfer' || isCardPayRow) ? '⇄ ' : '−'); /* V15.3.208/209: minus on expenses in every theme; card payment shows as transfer */
 
@@ -753,7 +749,7 @@ function renderTransactionsScreen(){
     document.getElementById('expenseHero').textContent = maskable(fmtSum(yrExp));
     const remEl = document.getElementById('remaining');
     remEl.textContent = maskable(fmtSum(yrNet));
-    remEl.className = yrNet >= 0 ? 'mint' : 'red';
+    remEl.className = yrNet >= 0 ? 'blue' : 'red';
 
     const headHtml = `
       <div class="mm-monthly-head">
@@ -769,7 +765,7 @@ function renderTransactionsScreen(){
         <div><b>${esc(r.mLabel)}</b></div>
         <div class="num blue">${maskable(fmtNum(r.inc))}</div>
         <div class="num red">${maskable(fmtNum(r.exp))}</div>
-        <div class="num ${r.net >= 0 ? 'mint' : 'red'}">${maskable(fmtNum(r.net))}</div>
+        <div class="num ${r.net >= 0 ? 'blue' : 'red'}">${maskable(fmtNum(r.net))}</div>
       </div>
     `).join('') + `</div>`;
     return;
@@ -869,13 +865,13 @@ function renderTransactionsScreen(){
     document.getElementById('expenseHero').textContent = maskable(fmtSum(fExp));
     const remEl = document.getElementById('remaining');
     remEl.textContent = maskable(fmtSum(fNet));
-    remEl.className = fNet >= 0 ? 'mint' : 'red';
+    remEl.className = fNet >= 0 ? 'blue' : 'red';
   } else {
     document.getElementById('incomeHero').textContent = maskable(fmtSum(t.inc));
     document.getElementById('expenseHero').textContent = maskable(fmtSum(t.exp));
     const remEl = document.getElementById('remaining');
     remEl.textContent = maskable(fmtSum(t.net));
-    remEl.className = t.net >= 0 ? 'mint' : 'red';
+    remEl.className = t.net >= 0 ? 'blue' : 'red';
   }
 
   const emptyMsg = isEn ? 'No transactions in this period.<br>Tap <b>＋</b> to add one.' : `لا توجد معاملات مطابقة في ${formatYMArabic(m)}.`;

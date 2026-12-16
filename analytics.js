@@ -201,7 +201,7 @@ function renderReportsScreen(){
   if(sExp) sExp.textContent = maskable(fmtSum(totExpPeriod));
   if(sNet){
     sNet.textContent = maskable(fmtSum(totNetPeriod));
-    sNet.className = totNetPeriod >= 0 ? 'mint' : 'red';
+    sNet.className = totNetPeriod >= 0 ? 'blue' : 'red';
   }
 
   const { periodLabel, list } = isInc ? incData : expData;

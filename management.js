@@ -165,12 +165,12 @@ function renderManagementHub(){
 /* Audit snapshots cover financial data and non-secret configuration, without credentials. */
 let _auditSnapshot=null;
 function _auditFingerprint(){
-  const keys=['transactions','accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','annualPlanItems','salaryConfig','salaryMonths','planConfig','planMonths','planGrid','categories','incomeCategories','alertRules','savedTransactionFilters','restoreLog','duplicateReviews','importBatches','reportDefaults','categoryTree'];
+  const keys=['transactions','accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','salaryConfig','salaryMonths','planConfig','planMonths','planGrid','categories','incomeCategories','alertRules','savedTransactionFilters','restoreLog','duplicateReviews','importBatches','reportDefaults','categoryTree'];
   const snap={}; for(const key of keys) snap[key]=auditCompact(state[key]||[]);
   snap.prefs=auditCompact(state.prefs||{}); return snap;
 }
 function _auditDiff(before,after){
-  const labels={transactions:'معاملة',accounts:'حساب',cards:'بطاقة',cardOps:'عملية بطاقة',cardPayments:'سداد بطاقة',commitments:'التزام',commitmentPayments:'سداد التزام',ledger:'حركة حساب',budgets:'ميزانية',goals:'هدف مالي',goalMovements:'حركة هدف مالي',recurringRules:'قاعدة متكررة',currencies:'عملة',currencyRates:'سعر صرف',annualPlanItems:'بند خطة سنوية',salaryConfig:'إعدادات راتب',salaryMonths:'راتب شهري',categories:'قسم مصروف',incomeCategories:'قسم دخل',savedTransactionFilters:'فلتر بحث محفوظ'};
+  const labels={transactions:'معاملة',accounts:'حساب',cards:'بطاقة',cardOps:'عملية بطاقة',cardPayments:'سداد بطاقة',commitments:'التزام',commitmentPayments:'سداد التزام',ledger:'حركة حساب',budgets:'ميزانية',goals:'هدف مالي',goalMovements:'حركة هدف مالي',recurringRules:'قاعدة متكررة',currencies:'عملة',currencyRates:'سعر صرف',salaryConfig:'إعدادات راتب',salaryMonths:'راتب شهري',categories:'قسم مصروف',incomeCategories:'قسم دخل',savedTransactionFilters:'فلتر بحث محفوظ'};
   for(const key of Object.keys(labels)){
     const oldArr=Array.isArray(before?.[key])?before[key]:[]; const newArr=Array.isArray(after[key])?after[key]:[];
     const oldMap=new Map(oldArr.map((x,i)=>[String(x.id??i),x]));const newMap=new Map(newArr.map((x,i)=>[String(x.id??i),x]));

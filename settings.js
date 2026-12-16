@@ -873,7 +873,7 @@ const XW_AR_TO_EN = {
   // More & Settings Sub-pages
   'مديرك المالي الذكي':'Your Smart Finance Manager', 'إعدادات عامة':'General Settings', 'إعدادات المظهر':'Appearance',
   'الأمان والخصوصية':'Security & Privacy', 'النسخ الاحتياطي والاستعادة':'Backup & Restore',
-  'تخصيص الأقسام':'Manage Categories', 'حاسبة الراتب':'Salary Calculator', 'التقرير السنوي':'Annual Report',
+  'تخصيص الأقسام':'Manage Categories', 'حاسبة الراتب':'Salary Calculator',
   'فحص التحديثات':'Check Updates', 'حول التطبيق':'About App', 'تصفير البيانات':'Reset Data',
   // General Settings
   'اللغة':'Language', 'العربية':'Arabic', 'English':'English', 'العملة الأساسية':'Base Currency',

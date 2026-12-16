@@ -177,11 +177,12 @@ function validateRestoredState(parsedDoc){
   let restored;
   try{restored=JSON.parse(JSON.stringify(source));}catch(_){throw new Error('تعذر قراءة بيانات النسخة الاحتياطية');}
   if(!Array.isArray(restored.transactions)) throw new Error('قائمة المعاملات غير موجودة أو غير صالحة');
-  const arrayKeys=['accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','categories','incomeCategories','annualPlanItems','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','auditLog','restoreLog','alertRules','duplicateReviews','importBatches','cancelledTransactions','savedTransactionFilters'];
+  const arrayKeys=['accounts','cards','cardOps','cardPayments','commitments','commitmentPayments','ledger','categories','incomeCategories','budgets','goals','goalMovements','recurringRules','currencies','currencyRates','auditLog','restoreLog','alertRules','duplicateReviews','importBatches','cancelledTransactions','savedTransactionFilters'];
   for(const key of arrayKeys){
     if(restored[key]!==undefined && !Array.isArray(restored[key])) throw new Error(`البيانات داخل النسخة غير صالحة: ${key}`);
     if(restored[key]===undefined) restored[key]=[];
   }
+  delete restored.annualPlanItems; /* 15.3.228: annual report removed */
   restored.prefs=restored.prefs&&typeof restored.prefs==='object'&&!Array.isArray(restored.prefs)?restored.prefs:{};
   restored.salaryConfig=restored.salaryConfig&&typeof restored.salaryConfig==='object'&&!Array.isArray(restored.salaryConfig)?restored.salaryConfig:{};
   restored.salaryMonths=restored.salaryMonths&&typeof restored.salaryMonths==='object'&&!Array.isArray(restored.salaryMonths)?restored.salaryMonths:{};
