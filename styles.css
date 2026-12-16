@@ -8421,7 +8421,10 @@ html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="purple"]{backgroun
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="gold"]{background:#e6c15a!important}
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="teal"]{background:#2dd4bf!important}
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="rose"]{background:#fb7185!important}
-.xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#be123c 0%,#82650c 26%,#0b7a52 52%,#2563eb 76%,#7c3aed 100%)!important}
-html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="cocktail"]{background:linear-gradient(135deg,#f87171 0%,#e6c15a 26%,#34d399 52%,#60a5fa 76%,#a78bfa 100%)!important}
+/* the swatch is a full colour wheel so the cocktail reads at 22px, and it uses
+   background-image (not the shorthand) so the circle keeps its padding-box clip
+   and its active ring stays visible */
+.xw-tabcolor-row button[data-tabcolor="cocktail"]{background-image:conic-gradient(from 0deg,#be123c,#b4530a,#82650c,#0b7a52,#2563eb,#7c3aed,#be123c)!important}
+html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="cocktail"]{background-image:conic-gradient(from 0deg,#f87171,#fbbf24,#e6c15a,#34d399,#60a5fa,#a78bfa,#f87171)!important}
 .xw-tabcolor-row button.active{border-color:var(--mint)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)!important}
 
