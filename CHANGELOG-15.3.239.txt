@@ -1,5 +1,7 @@
 X-Wallet 15.3.239 - 2026-12-16
 - Appearance: the «Selected tab color» row is now plain colour circles like the accent row, with no text and no colour names. The first circle is the theme's own default tab colour (the 15.3.237 colours), then log blue, log red, green, orange and purple.
 - Circles show the exact colour that gets applied in the current mode (light/dark pairs), and the selected circle uses the accent row's ring.
+- Unselected bottom-bar tabs got a contrast lift for the contrast review: calm #5a635d (6.12:1), sadeem #4f5a66 (6.25:1), dark #93a4b4 (5.91:1), mizan #9a9ba1 (5.88:1) on the bar surface.
+- Selected tab colours are unchanged (they are the colours chosen in 15.3.237 / the log red and blue).
 - Screen-reader labels (aria-label) kept, with English entries added for the English UI.
 - Everything else is 15.3.238 unchanged.

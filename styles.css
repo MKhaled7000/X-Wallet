@@ -8320,9 +8320,10 @@ html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bott
    wants a colour picker for the selected tab in Appearance).
    1) The bar gets its theme surface back (--nav-bg) with a
       hairline top border, so it reads as a bar over content.
-   2) Unselected tabs step up from the 235 greys to ~4.7:1 on
-      that surface: calm #6b756e 4.66, sadeem #5a6c7d 4.77,
-      dark #8293a3 4.78, mizan #8a8b91 4.80.
+   2) Unselected tabs step up from the 235 greys to >=5.8:1 on
+      that surface (V15.3.239, after a contrast review): calm
+      #5a635d 6.12, sadeem #4f5a66 6.25, dark #93a4b4 5.91,
+      mizan #9a9ba1 5.88.
    3) data-xw-tabcolor (set from Appearance, "auto" = the 237
       per-theme colours) overrides the selected tab colour:
       blue = the log income blue, red = the log expense red,
@@ -8335,13 +8336,13 @@ html[data-theme][data-mode] body nav.bottom.bottom.bottom{
   border-top:1px solid var(--line)!important;
   box-shadow:0 -6px 18px rgba(0,0,0,.07)!important}
 html[data-theme="calm"][data-theme="calm"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
-  color:#6b756e!important;opacity:1!important}
+  color:#5a635d!important;opacity:1!important}
 html[data-theme="sadeem"][data-theme="sadeem"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
-  color:#5a6c7d!important;opacity:1!important}
+  color:#4f5a66!important;opacity:1!important}
 html[data-theme="dark"][data-theme="dark"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
-  color:#8293a3!important;opacity:1!important}
+  color:#93a4b4!important;opacity:1!important}
 html[data-theme="mizan"][data-theme="mizan"][data-mode][data-mode] body nav.bottom.bottom.bottom .nav:not(.active){
-  color:#8a8b91!important;opacity:1!important}
+  color:#9a9ba1!important;opacity:1!important}
 /* Selected-tab colour chosen in Appearance. */
 html[data-xw-tabcolor="blue"][data-xw-tabcolor="blue"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active{
   --xw-nav-accent:var(--xw-blue);color:var(--xw-blue)!important}
