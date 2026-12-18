@@ -1097,6 +1097,8 @@ const XW_EN_RUNS = {
 "إضافة ميزانية":"Add budget",
 "إضافة قاعدة شهرية":"Add monthly rule",
 "لا توجد عناصر بعد. ابدأ بالإضافة من الزر أعلاه.":"No items yet. Start by adding from the button above.",
+"تركوازي":"Turquoise",
+"كوكتيل":"Cocktail",
 "أدوات مالية":"Financial tools",
 "الأهداف":"Goals",
 "الميزانيات":"Budgets",

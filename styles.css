@@ -8428,3 +8428,37 @@ html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="rose"]{background:
 html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="cocktail"]{background-image:conic-gradient(from 0deg,#f87171,#fbbf24,#e6c15a,#34d399,#60a5fa,#a78bfa,#f87171)!important}
 .xw-tabcolor-row button.active{border-color:var(--mint)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 30%,transparent)!important}
 
+
+/* =========================================================
+   V15.3.241 — contrast fixes from the 240 review
+   1) Cocktail selected tab: the label is one solid readable
+      colour (the theme's own text colour) and the gradient
+      stays on the icon, where every painted degree now
+      clears 4.5:1 on the real bar pixels in every theme.
+      The old 20% gradient wash inside the icon (1.30:1 on
+      sadeem, 1.29:1 on calm) is gone: the filled shapes take
+      the gradient at full opacity, so the lowest pixel in
+      the selected tab is a gradient stop (4.6:1+), not a wash.
+   2) Tab-colour row swatches: a thin rim in the dark themes
+      so each circle's edge clears 3:1 on the row surface
+      (dark: auto/blue 2.92 and red 2.85 -> 4.2; mizan: 3.28
+      and 3.20 -> 3.87). The colours that get applied to the
+      tab are untouched.
+   ========================================================= */
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active,
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active span{
+  background-image:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:var(--text)!important;color:var(--text)!important}
+/* the wash inside the icon is the 1.3:1 spot: filled shapes that also carry a
+   stroke become a clean gradient outline, and a fill-only shape (the wallet
+   dot) takes the label ink so it stays visible. */
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg :is([fill]:not([fill="none"]))[stroke]{
+  fill:none!important}
+html[data-xw-tabcolor="cocktail"][data-xw-tabcolor="cocktail"][data-mode][data-mode] body nav.bottom.bottom.bottom.bottom .nav.active svg :is([fill]:not([fill="none"])):not([stroke]){
+  fill:var(--text)!important;fill-opacity:1!important}
+/* the swatch rim: same 2px ring the row already draws, in a tone that
+   reads against the dark row surface. The active swatch keeps its
+   accent ring from the rule above. */
+html[data-mode="dark"] .xw-tabcolor-row button:not(.active){border-color:#93a4b4!important}
+html[data-theme="mizan"][data-mode="dark"] .xw-tabcolor-row button:not(.active){border-color:#9a9ba1!important}

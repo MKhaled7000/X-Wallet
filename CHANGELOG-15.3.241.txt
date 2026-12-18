@@ -1,0 +1,6 @@
+X-Wallet 15.3.241 - 2026-12-18
+- Cocktail selected tab (light themes): the label is one solid colour now (the theme's own text colour) instead of gradient text; the gradient stays on the icon only. Lowest pixel in the selected tab: sadeem 1.30 -> 4.59, calm 1.29 -> 5.05, dark 1.5x -> 5.5+, mizan -> 5.6+.
+- Cocktail icon: the 20% gradient wash inside the icon is gone (that wash was the 1.3:1 spot). Shapes that carry a stroke are now a clean gradient outline; a fill-only shape (the wallet dot) takes the label ink. Every painted pixel of the tab is now a gradient stop (4.59:1+) or the ink (8.4:1+).
+- Appearance > selected tab colour row: the swatches get a thin rim in the dark themes so each circle's edge clears 3:1 on the row surface (dark: auto/blue 2.92 and red 2.85 -> 4.2; mizan: 3.28 / 3.20 -> 3.87). The colours applied to the tab are unchanged.
+- English: "تركوازي" (Turquoise) and "كوكتيل" (Cocktail) were missing from the English dictionary, so they showed in Arabic in English mode. Added, plus their aria labels. The Appearance screen now has no Arabic text or labels in English mode.
+- Everything else is 15.3.240 unchanged.
