@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: financial-engine.js | Extracted from V13.40 app.js */
+/* financial-engine.js */
 
 /* ---- Original app.js lines 1459-1576 ---- */
 /* Accounting Core */
@@ -10,7 +10,7 @@ function isActualExpenseTx(t){
   if(!t || t.deletedAt) return false;
   /* Option B: a credit-card purchase counts as spending when it happens (Money Manager parity).
      The later card payment stays a transfer and is never counted again, so nothing is double counted. */
-  if(isCardPurchaseTx(t)) return true; /* V15.3.208: theme changes display only, never whether a card purchase counts as spending. */
+  if(isCardPurchaseTx(t)) return true; /* theme changes display only, never whether a card purchase counts as spending. */
   if(t.type !== 'expense') return false;
   if(t.source === 'card-payment') return false;
   return true;
@@ -66,12 +66,7 @@ function accountBalance(a,wallet=state){
   }
   return round2(n);
 }
-function allAccountsAvailable(){
-  return round2((state.accounts||[]).filter(a=>a.type!=='credit').reduce((sum,a)=>{
-    const balance=accountBalance(a),currency=String(a.currency||'EGP').toUpperCase();
-    return sum+(typeof amountToBase==='function'?amountToBase(balance,currency):balance);
-  },0));
-}
+
 function opOutstanding(op){
   return op.type==='installment'
     ? (op.schedules||[]).reduce((s,x)=>s+Math.max(0,(Number(x.amount)||0)-(Number(x.paid)||0)),0)+Math.max(0,(Number(op.feeDue)||0)-(Number(op.feePaid)||0))
@@ -81,10 +76,10 @@ function cardOpsOutstandingFor(cardId,wallet=state){
   return (wallet.cardOps||[]).filter(o=>!o.deletedAt&&String(o.cardId)===String(cardId)).reduce((s,o)=>s+opOutstanding(o),0);
 }
 function cardTotalOutstanding(card,wallet=state){
-  // V15.3.126: المستحق ممكن يكون سالب = رصيد ليه على البطاقة (دفع/استرداد أكبر من المستحق)
+  // المستحق ممكن يكون سالب = رصيد ليه على البطاقة (دفع/استرداد أكبر من المستحق)
   return round2((Number(card.balance)||0) + cardOpsOutstandingFor(card.id,wallet));
 }
-/* V15.3.125: حركة على البطاقة بنفس منطق التطبيق
+/* حركة على البطاقة بنفس منطق التطبيق
    - مستحق يزيد (سحب/كاش أوت) = عملية بطاقة من نوع swipe زي شراء البطاقة في Expense
    - مستحق يقل (سداد أو استرداد) = نفس اللي بيعمله السداد: الرصيد المسجل على البطاقة الأول، وبعدين العمليات المفتوحة الأقدم أولاً */
 function addCardDebtOp(cardId, amount, date, title, wallet=state){
@@ -201,15 +196,7 @@ function cardCurrentAvailable(card){
   if(lim<=0) return 0;
   return round2(Math.max(0, lim - cardTotalOutstanding(card)));
 }
-function allCardsOutstanding(){
-  // Card limits and operations are stored in each card's native currency;
-  // aggregate liabilities must be converted to the app base currency (EGP).
-  return round2((state.cards||[]).reduce((sum,card)=>{
-    const currency=String(card.currency||'EGP').toUpperCase();
-    const outstanding=cardTotalOutstanding(card);
-    return sum+(typeof amountToBase==='function'?amountToBase(outstanding,currency):outstanding);
-  },0));
-}
+
 function commitmentDue(c,month){
   const st = String(c.start||'0000-01');
   const en = String(c.end||'');

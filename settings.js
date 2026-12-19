@@ -38,7 +38,7 @@ function deleteSubCategoryInSettings(mc, sc){
   }, true);
 }
 
-/* X-Wallet V14.0 module: settings.js | Extracted from V13.40 app.js */
+/* settings.js */
 
 /* ---- Original app.js lines 431-835 ---- */
 const THEMES = {
@@ -69,9 +69,9 @@ const THEMES = {
   bronze:  {mint:'#d97706', mint2:'#92400e', h1:'#b45309', h2:'#78350f', h3:'#451a03'}
 };
 
-/* ---- V15.3.147: four identities, each with a fixed mode (no day/night switch), shown as
+/* ---- four identities, each with a fixed mode (no day/night switch), shown as
    فاتح / كريمي / دارك / ميزان. Internal keys stay calm (كريمي, was هادئ) and sadeem (فاتح, was
-   سديم then سحاب) so existing users keep their theme; dark (دارك) is new in 15.3.147. ---- */
+   سديم then سحاب) so existing users keep their theme; dark (دارك) is new. ---- */
 const IDENTITIES = {
   sadeem: {accent:'darkblue', legacy:'navy',  mode:'light'},
   calm:   {accent:'green',    legacy:'cream', mode:'light'},
@@ -104,13 +104,13 @@ function xwModeOf(){
   return document.documentElement.getAttribute('data-mode')==='dark' ? 'dark' : 'light';
 }
 function xwSyncAppearance(){
-  const identity = xwIdentityOf(), mode = xwModeOf();
+  const identity = xwIdentityOf();
   document.querySelectorAll('.xw-th-card').forEach(b=>b.classList.toggle('active', b.dataset.xwth===identity));
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--mint').trim().toLowerCase();
   document.querySelectorAll('#xwAccRow button').forEach(b=>b.classList.toggle('active', (b.dataset.accent||'').toLowerCase()===accent));
   try{ applyTabColor(); }catch(_){}
 }
-/* V15.3.238: لون أيقونة التاب المختارة في الشريط السفلي — اختيار من صفحة المظهر.
+/* لون أيقونة التاب المختارة في الشريط السفلي — اختيار من صفحة المظهر.
    تلقائي = ألوان الثيمات (237)، أو لون ثابت يشتغل في الفاتح والغامق. */
 const TABCOLOR_NAMES = {auto:'تلقائي', blue:'أزرق السجل', red:'أحمر السجل', green:'أخضر', orange:'برتقالي', purple:'بنفسجي', gold:'ذهبي', teal:'تركوازي', rose:'وردي', cocktail:'كوكتيل'};
 function xwTabColorOf(){
@@ -130,7 +130,7 @@ function selectTabColor(key){
   try{ if(typeof persist==='function') persist(); }catch(_){}
 }
 function applyThemeSelection(identity, mode, opts){
-  /* V15.3.147: mode is fixed per identity (sadeem/calm=light, dark/mizan=dark); the mode argument is ignored */
+  /* mode is fixed per identity (sadeem/calm=light, dark/mizan=dark); the mode argument is ignored */
   identity = xwNormalizeIdentity(identity);
   mode = IDENTITIES[identity].mode;
   const root = document.documentElement;
@@ -144,7 +144,7 @@ function applyThemeSelection(identity, mode, opts){
     localStorage.setItem('xw_boot_theme', JSON.stringify({theme:identity, mode:mode, mint:mint}));
   }catch(_){}
   xwSyncAppearance();
-  /* V15.3.112: لون شريط تنقل أندرويد يتبع خلفية الصفحة في أي تغيير ثيم أو وضع */
+  /* لون شريط تنقل أندرويد يتبع خلفية الصفحة في أي تغيير ثيم أو وضع */
   requestAnimationFrame(()=>{ try{ xwSyncThemeColor(); }catch(_){} });
   if(!(opts && opts.silent)){
     try{ if(typeof renderActiveScreenOnly==='function') renderActiveScreenOnly(); }catch(_){}
@@ -176,7 +176,7 @@ function selectIdentity(identity){
   if(_pendingAccentAuto !== false) xwSetAccent(IDENTITIES[identity].accent);
 }
 const IDENTITY_NAMES = {sadeem:'فاتح', calm:'كريمي', dark:'دارك', mizan:'ميزان'};
-/* V15.3.152: header theme button — one tap cycles فاتح → كريمي → دارك → ميزان,
+/* header theme button — one tap cycles فاتح → كريمي → دارك → ميزان,
    persists immediately (same prefs the picker saves) and toasts the new name. */
 function cycleTheme(){
   const cur = xwIdentityOf();
@@ -200,7 +200,6 @@ function selectAccentKey(key){
   xwSetAccent(key);
 }
 let _pendingTheme = null;
-let _pendingBgMode = null;
 
 let _pendingFontFamily = null;
 const FONT_STACKS = {
@@ -234,11 +233,7 @@ function previewFontFamily(fontKey){
     document.documentElement.style.setProperty('--app-font', FONT_STACKS[_pendingFontFamily] || FONT_STACKS.system);
   });
 }
-function previewBgMode(mode){
-  const identity = xwNormalizeIdentity(LEGACY_IDENTITY[mode] || mode);
-  _pendingIdentity = identity;
-  applyThemeSelection(identity, IDENTITIES[identity].mode, {silent:true});
-}
+
 let _pendingFieldStyle = null;
 function previewFieldStyle(st){
   _pendingFieldStyle = st || 'divider';
@@ -274,10 +269,10 @@ function applyPreferences(){
     setv(axis==='horizontal'?'prefHorizontalSeparators':'prefVerticalSeparators',value);
   }
   document.documentElement.style.setProperty('--scale', '1'); /* font size locked: no user option */
-  const fKey = FONT_STACKS[p.fontFamily] ? p.fontFamily : 'system'; /* V15.3.150: saved Cairo (removed) falls back to device font */
+  const fKey = FONT_STACKS[p.fontFamily] ? p.fontFamily : 'system'; /* saved Cairo (removed) falls back to device font */
   document.documentElement.style.setProperty('--app-font', FONT_STACKS[fKey] || FONT_STACKS.system);
   setv('prefFontFamily', fKey);
-  /* V15.3.147: identity normalized to the 4 themes; mode is fixed per identity */
+  /* identity normalized to the 4 themes; mode is fixed per identity */
   const identity = xwNormalizeIdentity(p.identity || LEGACY_IDENTITY[p.bgMode] || 'calm');
   const mode = IDENTITIES[identity].mode;
   applyThemeSelection(identity, mode, {silent:true});
@@ -292,7 +287,7 @@ function applyPreferences(){
   document.documentElement.setAttribute('data-group-frames', gf ? 'on' : 'off');
   const gfCb = document.getElementById('prefGroupFrames');
   if(gfCb) gfCb.checked = gf;
-  /* V15.3.147: day-group width option — 'full' (edge to edge) or 'frame' (~14px edges).
+  /* day-group width option — 'full' (edge to edge) or 'frame' (~14px edges).
      Unset keeps each theme's current look (ميزان full width, the rest inset), so the
      attribute is only set once the user picks; the toggle then reflects the theme default. */
   const dgw = (p.dayGroupWidth==='full' || p.dayGroupWidth==='frame') ? p.dayGroupWidth : '';
@@ -314,7 +309,7 @@ function applyPreferences(){
   setv('prefRecordStyle', rsty);
   if(typeof applyPageVisibilityPrefs === 'function') applyPageVisibilityPrefs();
 
-  /* V15.3.146: 'violet' was only ever the old سديم auto-accent (no picker button for it), so a
+  /* 'violet' was only ever the old سديم auto-accent (no picker button for it), so a
      saved violet on the sadeem identity migrates to the dark-blue accent of فاتح. */
   const accentKey = (identity==='sadeem' && p.theme==='violet') ? 'darkblue' : (p.theme || IDENTITIES[identity].accent);
   const th = ACCENTS[accentKey] || THEMES[accentKey] || ACCENTS[IDENTITIES[identity].accent]; /* accent keys saved by the Appearance picker live in ACCENTS; THEMES has same-named keys with different hex (coral was #ff7a59 = light orange) */
@@ -445,7 +440,7 @@ let _appUnlockedThisSession = false;
 async function saveSecuritySettings(){
   state.prefs = state.prefs || {};
   const rawPin = val('secPinInput').trim();
-  /* V15.3.143: changing or deleting the PIN requires the current PIN first. '••••' means unchanged. */
+  /* changing or deleting the PIN requires the current PIN first. '••••' means unchanged. */
   const _hasPin = !!(state.prefs.secPinHash || state.prefs.secPin);
   if(_hasPin && rawPin !== '••••'){
     const _cur = val('secCurrentPinInput').trim();
@@ -527,26 +522,24 @@ function checkAppLockOnBoot(){
   }
 }
 
+async function getBiometricAssertion(p){
+  const challenge = new Uint8Array(32);
+  crypto.getRandomValues(challenge);
+  const opts = { publicKey: { challenge, userVerification: 'required', timeout: 60000 } };
+  if(p.bioCredentialId){
+    const bin = atob(p.bioCredentialId);
+    const raw = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) raw[i] = bin.charCodeAt(i);
+    opts.publicKey.allowCredentials = [{ type: 'public-key', id: raw }];
+  }
+  return navigator.credentials.get(opts);
+}
+
 async function unlockAppWithBiometrics(){
   const p = state.prefs || {};
   if(p.bioEnabled && window.PublicKeyCredential && navigator.credentials){
     try{
-      const challenge = new Uint8Array(32);
-      crypto.getRandomValues(challenge);
-      const opts = {
-        publicKey: {
-          challenge,
-          userVerification: 'required',
-          timeout: 60000
-        }
-      };
-      if(p.bioCredentialId){
-        const bin = atob(p.bioCredentialId);
-        const raw = new Uint8Array(bin.length);
-        for(let i=0;i<bin.length;i++) raw[i] = bin.charCodeAt(i);
-        opts.publicKey.allowCredentials = [{ type: 'public-key', id: raw }];
-      }
-      const assertion = await navigator.credentials.get(opts);
+      const assertion = await getBiometricAssertion(p);
       if(assertion){
         _appUnlockedThisSession = true;
         document.getElementById('appLockScreen')?.classList.remove('show');
@@ -587,22 +580,7 @@ async function verifyBiometricOrPin(onSuccess){
   }
   if(p.bioEnabled && window.PublicKeyCredential && navigator.credentials){
     try{
-      const challenge = new Uint8Array(32);
-      crypto.getRandomValues(challenge);
-      const opts = {
-        publicKey: {
-          challenge,
-          userVerification: 'required',
-          timeout: 60000
-        }
-      };
-      if(p.bioCredentialId){
-        const bin = atob(p.bioCredentialId);
-        const raw = new Uint8Array(bin.length);
-        for(let i=0;i<bin.length;i++) raw[i] = bin.charCodeAt(i);
-        opts.publicKey.allowCredentials = [{ type: 'public-key', id: raw }];
-      }
-      const assertion = await navigator.credentials.get(opts);
+      const assertion = await getBiometricAssertion(p);
       if(assertion){
         onSuccess();
         return;
@@ -640,11 +618,9 @@ function togglePrivacyMode(){
   }
 }
 
-
 /* ---- Original app.js lines 4142-4356 ---- */
 let settingsCatMode = 'income';
-let expandedSettingsMainCats = Object.create(null); /* 15.3.215: keyed by category name */
-
+let expandedSettingsMainCats = Object.create(null); /* keyed by category name */
 
 function setSettingsCatTab(mode){
   settingsCatMode = mode;
@@ -744,8 +720,6 @@ function toggleSettingsMainCatExpand(mainName){
   renderSettingsCategories();
 }
 
-
-
 function renderSettingsCategories(){
   const container = document.getElementById('settingsCatsTreeContainer');
   if(!container) return;
@@ -761,7 +735,6 @@ function renderSettingsCategories(){
   }
   container.innerHTML = entries.map(([mc, subs])=>{
     const isOpen = !!expandedSettingsMainCats[mc];
-    const previewSubs = subs.length ? subs.slice(0,5).join('، ') + (subs.length>5 ? '…' : '') : 'لا توجد أقسام فرعية';
     const subsHtml = isOpen ? `
       <div class="cat-mgr-subs" data-parent-cat="${esc(mc)}">
         <div class="sub-drag-list" data-parent-cat="${esc(mc)}">
@@ -800,7 +773,7 @@ function renderSettingsCategories(){
   // Attach Touch/Pointer Drag-to-Reorder for Main Categories & Open Subcategory Lists
   initDragReorderContainer(container, '.cat-mgr-row', '.main-drag-handle', (newOrder)=>{
     const curTree = isInc ? state.categoryTree.income : state.categoryTree.expense;
-    const rebuilt = Object.create(null); /* 15.3.215: keyed by category name */
+    const rebuilt = Object.create(null); /* keyed by category name */
     newOrder.forEach(k => { if(curTree[k] !== undefined) rebuilt[k] = curTree[k]; });
     Object.keys(curTree).forEach(k => { if(rebuilt[k] === undefined) rebuilt[k] = curTree[k]; });
     if(isInc){
@@ -826,8 +799,6 @@ function renderSettingsCategories(){
     });
   });
 }
-
-
 
 function openMoveSubCatModal(fromMain, subName, mode){
   syncCategoryTrees();
@@ -871,9 +842,8 @@ function previewDayGroupWidth(checked){
   persist();
 }
 
-
 /* =========================================================
-   X-WALLET V15.3.0 FULL ARABIC <-> ENGLISH TRANSLATION ENGINE
+   X-WALLET FULL ARABIC <-> ENGLISH TRANSLATION ENGINE
    ========================================================= */
 const XW_AR_TO_EN = {
   // Bottom Nav & Main Tabs
@@ -892,43 +862,55 @@ const XW_AR_TO_EN = {
   'حفظ':'Save', 'إلغاء':'Cancel', 'حذف':'Delete', 'نسخ':'Copy', 'تكرار':'Repeat', 'تقسيط':'Installment',
   // More & Settings Sub-pages
   'مديرك المالي الذكي':'Your Smart Finance Manager', 'إعدادات عامة':'General Settings', 'إعدادات المظهر':'Appearance',
-  'الأمان والخصوصية':'Security & Privacy', 'النسخ الاحتياطي والاستعادة':'Backup & Restore',
   'تخصيص الأقسام':'Manage Categories', 'حاسبة الراتب':'Salary Calculator',
-  'فحص التحديثات':'Check Updates', 'حول التطبيق':'About App', 'تصفير البيانات':'Reset Data',
-  // General Settings
-  'اللغة':'Language', 'العربية':'Arabic', 'English':'English', 'العملة الأساسية':'Base Currency',
-  'طريقة التمرير':'Swipe Mode', 'تبديل القوائم':'Switch Tabs', 'تبديل الشهور':'Switch Months',
-  'نوع النوافذ':'Modal Mode', 'نافذة واحدة':'Single Modal', 'نوافذ متعددة':'Multi Modal',
-  'الاختصارات السريعة':'Quick Shortcuts', 'عرض / إخفاء الصفحات':'Show / Hide Pages',
-  'صفحة المعاملات':'Transactions Page', 'صفحة التحليل':'Analytics Page', 'صفحة المحفظة':'Wallet Page', 'صفحة الالتزامات':'Commitments Page',
-  'حفظ الإعدادات':'Save Settings',
+  'فحص التحديثات':'Check Updates', // General Settings
+  'اللغة':'Language', 'العربية':'Arabic', 'English':'English', 'تبديل القوائم':'Switch Tabs', 'تبديل الشهور':'Switch Months',
+  'عرض / إخفاء الصفحات':'Show / Hide Pages',
+  'صفحة المعاملات':'Transactions Page', 'صفحة التحليل':'Analytics Page', 'صفحة المحفظة':'Wallet Page', 'حفظ الإعدادات':'Save Settings',
   // Appearance
-  'وضع الخلفية':'Background Mode', 'داكن':'Dark', 'فاتح':'Light', 'معدني':'Metallic', 'أسود':'Black',
-  'تدرج الخلفية':'Background Gradient', 'مموج':'Gradient', 'لون واحد':'Solid', 'متوهج':'Glow',
+  'وضع الخلفية':'Background Mode', 'فاتح':'Light', 'تدرج الخلفية':'Background Gradient', 'مموج':'Gradient', 'لون واحد':'Solid', 'متوهج':'Glow',
   'نقشة الخلفية':'Background Pattern', 'سادة':'Plain', 'خطوط':'Lines', 'شبكة':'Grid', 'نقاط':'Dots', 'فريمات':'Frames',
-  'إطار المجموعات والأيام':'Group & Day Frames', 'شكل العناصر والخلفية':'Items & Background Style', 'فتح ›':'Open ›',
-  'تصميم الشريط العلوي':'Header Style', 'تصميم البطاقات والبنود':'Cards & Items Style',
+  'إطار المجموعات والأيام':'Group & Day Frames', 'تصميم الشريط العلوي':'Header Style', 'تصميم البطاقات والبنود':'Cards & Items Style',
   'تصميم حقول الإدخال':'Input Fields Style', 'تصميم صفوف السجل':'Records Row Style',
   'فريم':'Framed', 'ناعم':'Soft', 'خط فاصل':'Divider', 'خط فاصل طولي':'Vertical Divider', 'خط سفلي':'Underline',
-  'لون الثيم':'Theme Color', 'اختيار اللون':'Pick Color', 'نوع الخط':'Font Family', 'حجم الخط':'Font Size',
-  'الأرقام العشرية':'Decimal Places', 'إظهار':'Show', 'إخفاء':'Hide',
+  'لون الثيم':'Theme Color', 'اختيار اللون':'Pick Color', 'نوع الخط':'Font Family', 'إظهار':'Show', 'إخفاء':'Hide',
   // Backup & Security
   'النسخ السحابي':'Cloud Backup', 'تصدير':'Export', 'استيراد':'Import', 'استيراد Money Manager':'Import Money Manager',
-  'قفل التطبيق بالبصمة':'Biometric App Lock', 'رمز المرور (PIN)':'PIN Passcode', 'رمز المرور الحالي':'Current passcode', 'إخفاء الأرقام بالبصمة':'Biometric Privacy Mask',
-  'فتح التطبيق بالبصمة':'Unlock with Biometrics', 'فتح':'Unlock',
+  'قفل التطبيق بالبصمة':'Biometric App Lock', 'رمز المرور (PIN)':'PIN Passcode', 'رمز المرور الحالي':'Current passcode', 'فتح التطبيق بالبصمة':'Unlock with Biometrics', 'فتح':'Unlock',
   // Modals & Calendar & Analytics
   'تأكيد الخروج':'Exit Confirmation', 'هل تريد الخروج من تطبيق X-Wallet؟':'Do you want to exit X-Wallet?',
   'البقاء في التطبيق':'Stay in App', 'نعم، خروج':'Yes, Exit', 'اليوم':'Today', 'إغلاق':'Close', 'تأكيد':'Confirm',
   'الصنف':'Item', 'النسبة':'Share', 'الإجمالي':'Total', 'المعاملة':'Item', 'النوع':'Type', 'الموعد':'Due Date', 'الإجراء':'Action',
   'سداد':'Pay', 'مدفوع':'Paid', 'لا توجد بيانات':'No data available', 'لا توجد التزامات مطابقة للبحث.':'No matching commitments.',
-  'لا توجد مبالغ مستحقة في هذا الشهر.':'No dues for this month.', 'لا توجد حسابات مسجلة.':'No accounts added.',
-  'لا توجد بطاقات مسجلة.':'No cards added.',
-  'إضافة حساب':'Add Account', 'تعديل الحساب':'Edit Account', 'إضافة بطاقة':'Add Card', 'تعديل البطاقة':'Edit Card',
+  'لا توجد مبالغ مستحقة في هذا الشهر.':'No dues for this month.', 'إضافة حساب':'Add Account', 'تعديل الحساب':'Edit Account', 'إضافة بطاقة':'Add Card', 'تعديل البطاقة':'Edit Card',
   'اختر الحساب أو البطاقة':'Select Account or Card',
   'فلترة بالتاريخ (من : إلى)':'Filter by Date (From : To)', 'فلترة بالمبلغ (من : إلى)':'Filter by Amount (From : To)',
   'فلترة بالحساب':'Filter by Account', 'فلترة بالقسم الرئيسي والفرعي':'Filter by Category', 'فلترة بالنوع':'Filter by Type',
   'من تاريخ':'From Date', 'إلى تاريخ':'To Date', 'من مبلغ':'Min Amount', 'إلى مبلغ':'Max Amount',
-  'النسخ الاحتياطي':'Backup', 'الأمان':'Security', 'المظهر':'Appearance', 'عام':'General'
+  'النسخ الاحتياطي':'Backup', 'الأمان':'Security', 'المظهر':'Appearance', 'عام':'General',
+  'تذكير الفواتير والأقساط':'Bill and installment reminders', 'المعاملات المتكررة':'Recurring transactions', 'إدارة':'Manage', 'سجل أخطاء التطبيق':'App error log', 'عرض':'View'
+,
+'الأمان والخصوصية':'Security & Privacy',
+'النسخ الاحتياطي والاستعادة':'Backup & Restore',
+'حول التطبيق':'About App',
+'تصفير البيانات':'Reset Data',
+'العملة الأساسية':'Base Currency',
+'طريقة التمرير':'Swipe Mode',
+'نوع النوافذ':'Modal Mode',
+'نافذة واحدة':'Single Modal',
+'نوافذ متعددة':'Multi Modal',
+'الاختصارات السريعة':'Quick Shortcuts',
+'صفحة الالتزامات':'Commitments Page',
+'داكن':'Dark',
+'معدني':'Metallic',
+'أسود':'Black',
+'شكل العناصر والخلفية':'Items & Background Style',
+'فتح ›':'Open ›',
+'حجم الخط':'Font Size',
+'الأرقام العشرية':'Decimal Places',
+'إخفاء الأرقام بالبصمة':'Biometric Privacy Mask',
+'لا توجد حسابات مسجلة.':'No accounts added.',
+'لا توجد بطاقات مسجلة.':'No cards added.',
 };
 
 let _xwI18nObserver = null;
@@ -957,7 +939,7 @@ function translateDomTreeToLang(root, lang){
   while((node = walker.nextNode())){
     const p = node.parentElement;
     if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA') continue;
-    if(p.closest('[data-xw-raw]')) continue; /* V15.3.101: user-entered text is never translated */
+    if(p.closest('[data-xw-raw]')) continue; /* user-entered text is never translated */
     const rec = _xwTextOrig.get(node);
     const cur = node.nodeValue;
     if(toEn){
@@ -972,7 +954,7 @@ function translateDomTreeToLang(root, lang){
   }
   const scope = root.querySelectorAll ? root.querySelectorAll('[title],[aria-label],[placeholder],[alt]') : [];
   scope.forEach(el => {
-    if(el.closest('[data-xw-raw]')) return; /* V15.3.101: never translate user-entered names */
+    if(el.closest('[data-xw-raw]')) return; /* never translate user-entered names */
     let rec = _xwAttrOrig.get(el);
     XW_TR_ATTRS.forEach(at => {
       const cur = el.getAttribute(at);

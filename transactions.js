@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: transactions.js | Extracted from V13.40 app.js */
+/* transactions.js */
 
 /* ---- Original app.js lines 1100-1458 ---- */
 let activeReportCategoryFilter = null;
@@ -17,7 +17,7 @@ function updateTransFilterGridUI(){
   const box = document.getElementById('mmSearchBox');
   const isFilterOpen = box && box.style.display !== 'none';
   const hasAny = hasAnyTransAdvFilter() || !!(document.getElementById('actSearch')?.value || '').trim();
-  /* V15.3.149: no «✕ إلغاء» button replacing the month stepper — the same filter
+  /* no «✕ إلغاء» button replacing the month stepper — the same filter
      button toggles the grid and is coloured only while the filter is active. */
   document.getElementById('btnToggleFilterHdr')?.classList.toggle('active', isFilterOpen || hasAnyTransAdvFilter());
   document.getElementById('btnHdrFilter')?.classList.toggle('active', isFilterOpen || hasAny);
@@ -90,20 +90,6 @@ function handleFilterCardTap(kind, ev){
   openTransFilterPrompt(kind);
 }
 
-function closeAndClearSearchFilter(){
-  const box = document.getElementById('mmSearchBox');
-  if(box) box.style.display = 'none';
-  const row = document.getElementById('transSearchRow');
-  if(row) row.style.display = 'none';
-  _transSearchActive = false;
-  document.getElementById('btnToggleSearch')?.classList.remove('active');
-  document.getElementById('btnToggleFilterHdr')?.classList.remove('active');
-  document.getElementById('btnHdrFilter')?.classList.remove('active');
-  document.getElementById('btnToggleTransSearchHdr')?.classList.remove('active');
-  clearTransactionsSearch();
-  if(typeof updateFabVisibility === 'function') updateFabVisibility();
-}
-
 function toggleSearchFilterGrid(){
   const box = document.getElementById('mmSearchBox');
   const btn = document.getElementById('btnToggleFilterHdr') || document.getElementById('btnToggleSearch');
@@ -151,7 +137,7 @@ function renderFilterCatColumnsModal(){
   const matchingTxs = hasDateOrAmt ? getTransactionsMatchingDateAndAmount() : null;
 
   let mainCats = [];
-  let subMap = Object.create(null); /* 15.3.217: keyed by category name — no prototype */
+  let subMap = Object.create(null); /* keyed by category name — no prototype */
 
   if(matchingTxs){
     // 2.9 Show ONLY categories & subcategories that match the active Date / Amount filter!
@@ -318,7 +304,6 @@ function selectTransFilterType(tp){
 function selectTransFilterAccount(id, name){
   transAdvFilter.accountId = id;
   transAdvFilter.accountLabel = id ? name : '';
-  setv('actAccountFilter', id);
   closeAppDialog();
   updateTransFilterGridUI();
   renderTransactionsScreen();
@@ -343,7 +328,6 @@ function onTransactionsSearchInput(){
 function clearTransactionsSearch(){
   activeReportCategoryFilter = null;
   transAdvFilter = { dateFrom:'', dateTo:'', accountId:'', accountLabel:'', mainCat:'', subCat:'', amountFrom:'', amountTo:'', type:'' };
-  setv('actAccountFilter', '');
   const inp = document.getElementById('actSearch');
   if(inp) inp.value = '';
   state.prefs = state.prefs || {};
@@ -361,7 +345,6 @@ function toggleItemActions(el, ev){
   document.querySelectorAll('.tx-wrap.expanded, .listitem.expanded').forEach(x=>x.classList.remove('expanded'));
   if(!was) el.classList.add('expanded');
 }
-
 
 /* ---- Original app.js lines 1577-2194 ---- */
 /* =========================================================
@@ -399,15 +382,6 @@ function switchTransSubTab(mode){
   updateFabVisibility();
   updateTopTabTitle('trans');
 }
-
-
-function switchForecastTab(){
-  document.getElementById('fcTabMonthly')?.classList.add('active');
-  const view=document.getElementById('fcViewMonthly'); if(view)view.style.display='block';
-  updateTopTabTitle('forecast');
-  renderForecastMonthlyView();
-}
-
 
 function renderForecastMonthlyView(){
   const lang = state.prefs?.lang || 'ar';
@@ -458,7 +432,6 @@ function renderForecastMonthlyView(){
 function selectMonthFromForecastTab(yr, mn){
   activeYear = yr;
   activeMonth = mn;
-  forecastYear = yr;
   homePeriodMode = 'monthly';
   go('trans', document.querySelector('.nav[data-page="trans"]'));
   switchTransSubTab('daily');
@@ -473,7 +446,6 @@ function syncTransPeriodArrowLabels(){
 function shiftTransPeriod(delta){
   if(activeTransSubTab === 'monthly'){
     activeYear += delta;
-    forecastYear = activeYear;
     renderAll();
   } else {
     shiftActiveMonth(delta);
@@ -487,7 +459,6 @@ function openTransPeriodPicker(){
 function selectMonthFromMonthlyTab(yr, mn){
   activeYear = yr;
   activeMonth = mn;
-  forecastYear = yr;
   homePeriodMode = 'monthly';
   switchTransSubTab('daily');
   renderAll();
@@ -575,7 +546,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
   if(!itemsList || !itemsList.length){
     return `<div class="panel"><div class="empty">${emptyMsg || (isEn ? 'No transactions found.' : 'لا توجد معاملات مسجلة.')}</div></div>`;
   }
-  const byDay = Object.create(null); /* 15.3.217: keyed by date string from data */
+  const byDay = Object.create(null); /* keyed by date string from data */
   for(const it of itemsList){
     const dStr = String(it.date||'').slice(0,10);
     if(!byDay[dStr]) byDay[dStr] = [];
@@ -601,9 +572,9 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const accName = resolveAccountDisplayLabel(it, isEn);
       const _isMz = document.documentElement.dataset.theme === 'mizan';
       const isCardPayRow = String(it.source||'') === 'card-payment' || String(it.type||'') === 'credit_payment';
-      let amtClass = it.type==='income' ? 'blue' : ((it.type==='transfer' || isCardPayRow) ? 'mint' : 'red'); /* V15.3.209: card payment is a transfer, not an expense. V15.3.229: card purchases use the unified expense red everywhere. */
+      let amtClass = it.type==='income' ? 'blue' : ((it.type==='transfer' || isCardPayRow) ? 'mint' : 'red'); /* card payment is a transfer, not an expense. card purchases use the unified expense red everywhere. */
       if(_isMz && (it.type==='transfer' || isCardPayRow)) amtClass += ' xw-amt-plain';
-      let amtPrefix = it.type==='income' ? '+' : ((it.type==='transfer' || isCardPayRow) ? '⇄ ' : '−'); /* V15.3.208/209: minus on expenses in every theme; card payment shows as transfer */
+      let amtPrefix = it.type==='income' ? '+' : ((it.type==='transfer' || isCardPayRow) ? '⇄ ' : '−'); /* /209: minus on expenses in every theme; card payment shows as transfer */
 
       let rawTitle = String(it.title || it.note || '').trim();
       rawTitle = rawTitle.replace(/^شراء بالبطاقة\s*-\s*/,'');
@@ -704,14 +675,6 @@ function renderTransactionsScreen(){
   document.getElementById('xwTabDaily')?.classList.toggle('active', activeTransSubTab !== 'monthly');
   document.getElementById('xwTabNet')?.classList.toggle('active', activeTransSubTab === 'monthly');
 
-  const af = document.getElementById('actAccountFilter');
-  if(af){
-    const cur = af.value;
-    af.innerHTML = `<option value="">${isEn ? 'All Accounts' : 'كل الحسابات'}</option>` + state.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
-    if([...af.options].some(o=>o.value===cur)) af.value = cur;
-    syncCustomSelectTriggers();
-  }
-
   const searchInputEl = document.getElementById('actSearch');
   if(searchInputEl && !searchInputEl.value && state.prefs?.savedSearch){
     searchInputEl.value = state.prefs.savedSearch;
@@ -726,7 +689,7 @@ function renderTransactionsScreen(){
   const clrBtn = document.getElementById('btnClearSearch');
   if(clrBtn) clrBtn.style.display = (rawQ || hasAdv) ? 'block' : 'none';
   updateTransFilterGridUI();
-  const accFilter = transAdvFilter.accountId || af?.value || '';
+  const accFilter = transAdvFilter.accountId || '';
 
   const feed = document.getElementById('dailyTransactionsFeed');
 
@@ -1160,22 +1123,19 @@ function refreshSecondaryFeeds(){
   }
 }
 
-
-
-
 // Share one measured amount column across visible daily rows, including explicit separators.
 function alignTransactionAmountColumns(feed){
   if(!feed)return;
   const amounts=[...feed.querySelectorAll('.tx-amt-col')];
   if(!amounts.length||!feed.getBoundingClientRect().width)return;
-  let width=0, widestHasSuffix=false, widestHasPrefix=false;
+  let width=0;
   for(const el of amounts){
     const range=document.createRange();range.selectNodeContents(el);
     const cs=getComputedStyle(el);
     const w=Math.ceil(range.getBoundingClientRect().width)+Math.max(8,parseFloat(cs.paddingLeft)||0)+Math.max(1,parseFloat(cs.borderLeftWidth)||0);
-    if(w>width){ width=w; const t=el.textContent.trim(); widestHasSuffix=/\s[A-Z]{3}$/.test(t); widestHasPrefix=/^[+−⇄]/.test(t); }
+    if(w>width) width=w;
   }
-  /* V15.3.208: amount format (minus, no EGP suffix on rows) is identical
+  /* amount format (minus, no EGP suffix on rows) is identical
      across themes, so no per-theme column-width compensation. */
   width=Math.max(98,width);
   const value=width+'px';if(feed.style.getPropertyValue('--tx-amount-width')!==value)feed.style.setProperty('--tx-amount-width',value);

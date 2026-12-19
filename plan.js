@@ -1,4 +1,4 @@
-/* X-Wallet V15.3.25 module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
+/* X-Wallet  module: plan.js | الخطة الشهرية: دخل ومصاريف الشهور القادمة */
 
 function ensurePlanState(){
   state.planConfig=(state.planConfig&&typeof state.planConfig==='object'&&!Array.isArray(state.planConfig))?state.planConfig:{};
@@ -7,15 +7,8 @@ function ensurePlanState(){
 }
 
 /* Actual month: salary = income transactions recorded by the salary calculator (source salary:YYYY-MM). */
-function planMonthActual(ym){
-  const tx=(state.transactions||[]).filter(t=>!t.deletedAt&&monthKey(t.date)===ym);
-  const salary=round2(tx.filter(t=>t.type==='income'&&String(t.source||'').startsWith('salary:')).reduce((s,t)=>s+amountForBaseCurrency(t),0));
-  const inc=round2(tx.filter(t=>t.type==='income').reduce((s,t)=>s+amountForBaseCurrency(t),0));
-  const exp=round2(tx.filter(t=>isActualExpenseTx(t)).reduce((s,t)=>s+amountForBaseCurrency(t),0));
-  return {salary, other:round2(inc-salary), exp, hasData:tx.length>0};
-}
 
-/* V15.3.146: budgets were removed from financial tools, so projected expenses are the
+/* budgets were removed from financial tools, so projected expenses are the
    month's dues only (commitments + card installments/fees). Old budget data stays in state. */
 function planProjectedExpenses(ym){
   let dues=0;
@@ -35,8 +28,7 @@ function planMonthEffective(ym){
   return {salary,other,overridden:!!state.planMonths[ym]};
 }
 
-
-/* ===== V15.3.21: الخطة كجدول شبه إكسل (اتجاه من الشمال لليمين، تحديد، نقل أعمدة) =====
+/* ===== الخطة كجدول شبه إكسل (اتجاه من الشمال لليمين، تحديد، نقل أعمدة) =====
    state.planGrid = { cols:[{id,kind:'inc'|'exp',name}], rows:[{id,label,ym?,v:{colId:number}}] } */
 let _planClip=null;
 let _planId=0;
@@ -62,7 +54,7 @@ function planGrid(){
   if(!state.planGrid){state.planGrid=planBuildDefaultGrid();persist();}
   return state.planGrid;
 }
-/* V15.3.21: بنود رئيسية وفرعية. العمود الورقي (leaf) هو اللي فيه أرقام: البند الرئيسي بدون فروع، أو الفرعي. */
+/* بنود رئيسية وفرعية. العمود الورقي (leaf) هو اللي فيه أرقام: البند الرئيسي بدون فروع، أو الفرعي. */
 function planMains(kind){return planGrid().cols.filter(c=>c.kind===kind&&!c.parent);}
 function planSubs(mainId){return planGrid().cols.filter(c=>c.parent===mainId);}
 function planHasSubs(){return planGrid().cols.some(c=>c.parent);}
@@ -83,7 +75,7 @@ function planRowName(r){return r.ym?String(r.label||'').replace(/\s*\d{4}\s*$/,'
 let _planCollapsed=false;
 function planFixRowspans(wrap){
   wrap.querySelectorAll('th[data-rs]').forEach(t=>{if(_planCollapsed)t.removeAttribute('rowspan');else t.setAttribute('rowspan','2');});
-  /* V15.3.101: the year block keeps the same 66px whether the summary is open or collapsed */
+  /* the year block keeps the same 66px whether the summary is open or collapsed */
   const yrs=[...wrap.querySelectorAll('tbody tr.plan-yearrow')];
   if(yrs.length){
     const h=Math.round(66/yrs.length);
@@ -212,12 +204,7 @@ function planToggleRow(id){
   if(!_planSel.rows.size)_planSel=null;
   planPaintSel();
 }
-function planToggleCol(id){
-  if(!_planSel||_planSel.kind!=='cols')_planSel={kind:'cols',rows:null,cols:new Set()};
-  if(_planSel.cols.has(id))_planSel.cols.delete(id);else _planSel.cols.add(id);
-  if(!_planSel.cols.size)_planSel=null;
-  planPaintSel();
-}
+
 function planToggleGrp(mainId){
   const ids=planSubs(mainId).map(c=>c.id);if(!ids.length)return;
   if(!_planSel||_planSel.kind!=='cols')_planSel={kind:'cols',rows:null,cols:new Set()};
@@ -239,7 +226,7 @@ function planCellFocus(inp){
   inp.select();
 }
 function planCellBlur(inp){inp.readOnly=true;if(document.documentElement.dataset.theme==='mizan'){const g=planGrid();const row=g.rows.find(r=>r.id===inp.dataset.r);inp.value=planFmtIn(row&&row.v?row.v[inp.dataset.c]:0);}}
-/* V15.3.25: لمسة = تحديد، لمستين ورا بعض = تعديل */
+/* لمسة = تحديد، لمستين ورا بعض = تعديل */
 function planEditCell(inp){
   if(!inp)return;
   _planSel=null;planPaintSel();
@@ -495,8 +482,7 @@ function planBindLongPress(wrap){
   });
 }
 
-
-/* ---- V15.3.21: شاشة بنود الخطة (رئيسي / فرعي) ---- */
+/* ---- شاشة بنود الخطة (رئيسي / فرعي) ---- */
 function planCleanOrphans(){const g=planGrid();const ids=new Set(g.cols.map(c=>c.id));g.cols.forEach(c=>{if(c.parent&&!ids.has(c.parent))delete c.parent;});}
 let _piKind='inc',_piMode='',_piOpen='';
 function planItemsRefresh(){if(document.getElementById('planItemsModal')?.classList.contains('show'))renderPlanItems();}
@@ -547,7 +533,7 @@ function planItemAddSub(mainId){
   const m=planGrid().cols.find(c=>c.id===mainId);if(!m)return;
   showAppPrompt('بند فرعي جديد تحت «'+m.name+'»','اسم البند الفرعي','',v=>{const n=String(v||'').trim();if(n){_piOpen=mainId;planAddCol(m.kind,null,mainId,n);}});
 }
-function planItemRename(id){planRenameCol(id);}
+
 function planItemDelete(id){
   const g=planGrid();
   const c=g.cols.find(x=>x.id===id);if(!c)return;

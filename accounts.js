@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: accounts.js | Extracted from V13.40 app.js */
+/* accounts.js */
 
 function accountStatementLedgerImpact(item,accountId,accountCurrency='EGP'){
   if(!item)return {income:0,expense:0};
@@ -219,27 +219,18 @@ function updateStmtFilterUI(){
 }
 
 
-function openAccountStatement(id){
-  const acc = (state.accounts||[]).find(a=>String(a.id)===String(id));
-  if(!acc) return;
-  activeStatementState = { kind:'account', id:acc.id, year:activeYear, month:activeMonth, mode:'monthly' };
+function openStatement(kind, list, id){
+  const ent = (list||[]).find(a=>String(a.id)===String(id));
+  if(!ent) return;
+  activeStatementState = { kind, id:ent.id, year:activeYear, month:activeMonth, mode:'monthly' };
   stmtAdvFilter = { dateFrom:'', dateTo:'', amountFrom:'', amountTo:'', type:'', cat:'' };
   try{ updateStmtFilterUI(); }catch(_){}
   setv('stmtSearchInp', '');
   document.getElementById('statementFullModal')?.classList.add('show');
   try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
 }
-
-function openCardStatement(cardId){
-  const card = (state.cards||[]).find(c=>String(c.id)===String(cardId));
-  if(!card) return;
-  activeStatementState = { kind:'card', id:card.id, year:activeYear, month:activeMonth, mode:'monthly' };
-  stmtAdvFilter = { dateFrom:'', dateTo:'', amountFrom:'', amountTo:'', type:'', cat:'' };
-  try{ updateStmtFilterUI(); }catch(_){}
-  setv('stmtSearchInp', '');
-  document.getElementById('statementFullModal')?.classList.add('show');
-  try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
-}
+function openAccountStatement(id){ openStatement('account', state.accounts, id); }
+function openCardStatement(cardId){ openStatement('card', state.cards, cardId); }
 
 function closeFullStatementModal(){
   document.getElementById('statementFullModal')?.classList.remove('show');
@@ -377,7 +368,7 @@ function renderFullStatementModalContent(){
       return false;
     }).map((x, idx)=>normalizeCardStatementItem(x,card,idx));
 
-    // V15.3.125: حركات التحويل اللي طرفها البطاقة تظهر في كشف البطاقة
+    // حركات التحويل اللي طرفها البطاقة تظهر في كشف البطاقة
     const cardLedgerItems = activeStatementItems(state.ledger)
       .filter(l=>(String(l.from)===String(id)||String(l.to)===String(id))
         && !(Array.isArray(l.cardOpsAdded) && l.cardOpsAdded.length) /* السحب ظاهر كعملية بطاقة، مش صف تحويل */
@@ -718,7 +709,7 @@ function openStatementEntitySwitcher(){
 }
 
 
-/* V15.2.9: Auto-clear numeric fields on focus in Add/Edit Account & Card modal */
+/* Auto-clear numeric fields on focus in Add/Edit Account & Card modal */
 (function initAccountModalAutoClearNumbers(){
   const modal = document.getElementById('accountModal');
   if(!modal || modal.dataset.autoClearBound) return;

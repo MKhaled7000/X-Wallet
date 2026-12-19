@@ -1,6 +1,6 @@
-/* X-Wallet 15.3.6: GIS token model. OAuth tokens never enter wallet state/storage. */
+/* GIS token model. OAuth tokens never enter wallet state/storage. */
 const GOOGLE_DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-/* X-Wallet 15.3.8: developer configuration separated from normal use.
+/* developer configuration separated from normal use.
    When the developer ships a client ID here, the user only picks a Google
    account and approves; the field in إعداد الربط stays as an advanced override.
    An OAuth Web Client ID is a public identifier, not a secret. */

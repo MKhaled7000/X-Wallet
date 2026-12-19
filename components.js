@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: components.js | Extracted from V13.40 app.js */
+/* components.js */
 
 /* ---- Original app.js lines 193-430 ---- */
 let _appDialogState = null;
@@ -132,7 +132,7 @@ window.addEventListener('popstate', function(){
   if(pim && pim.classList.contains('show')){ closePlanItems(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const plm = document.getElementById('planModal');
   if(plm && plm.classList.contains('show')){ closePlanModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
-  /* V15.3.101: child tools are checked before the financial-tools list so back closes the child first */
+  /* child tools are checked before the financial-tools list so back closes the child first */
   const salm = document.getElementById('salaryModal');
   if(salm && salm.classList.contains('show')){ closeSalaryModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   const ft = document.getElementById('financialToolsModal');
@@ -151,7 +151,7 @@ window.addEventListener('popstate', function(){
   if(sm && sm.classList.contains('show')){ closeFullStatementModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
   if(activeCatDrillState){ closeCatDetailModal(); try{history.pushState({xwGuard:2},'');}catch(_){} return; }
 
-  /* V15.3.145: back exits the wallet toolbar edit/hide/reorder/delete mode first (after any open modal) */
+  /* back exits the wallet toolbar edit/hide/reorder/delete mode first (after any open modal) */
   if(typeof exitWalletToolbarMode === 'function' && exitWalletToolbarMode()){ try{history.pushState({xwGuard:2},'');}catch(_){} return; }
 
   const speedWrap = document.getElementById('fabSpeedWrap');
@@ -287,12 +287,12 @@ function openHomePeriodPicker(){
     (chosenYM)=>{
       const [y,m] = chosenYM.split('-').map(Number);
       homePeriodMode = 'monthly';
-      activeYear = y; activeMonth = m; forecastYear = y;
+      activeYear = y; activeMonth = m;
       renderAll();
     },
     (chosenYear)=>{
       homePeriodMode = 'yearly';
-      activeYear = chosenYear; forecastYear = chosenYear;
+      activeYear = chosenYear;
       activeTransSubTab = 'monthly';
       renderAll();
     }
@@ -367,7 +367,6 @@ function openCustomSelectFor(sel){
   let rowLbl = sel.closest('.c-row')?.querySelector('label,.c-lbl')?.textContent?.replace(':','').trim();
   if(!rowLbl){
     if(sel.id === 'repPeriodMode') rowLbl = 'تحديد فترة التقرير';
-    else if(sel.id === 'actAccountFilter') rowLbl = 'فلترة حسب الحساب';
     else rowLbl = 'اختر';
   }
   document.getElementById('csModalTitle').textContent = rowLbl;
@@ -396,10 +395,10 @@ function syncCustomSelectTriggers(){
       sel.style.display = 'none';
       trig = document.createElement('div');
       trig.className = 'custom-sel-trigger';
-      if(sel.id === 'repPeriodMode' || sel.id === 'actAccountFilter'){
+      if(sel.id === 'repPeriodMode'){
         trig.style.width = '100%';
         trig.style.maxWidth = '100%';
-        trig.style.height = sel.id === 'actAccountFilter' ? '40px' : '34px';
+        trig.style.height = '34px';
       }
       trig.innerHTML = '<span class="cs-val"></span><span class="cs-arr">▼</span>';
       trig.onclick = () => openCustomSelectFor(sel);
@@ -523,8 +522,8 @@ const UI_TEXT_PAIRS = [
   ['إغلاق', 'Close']
 ];
 
-/* V15.3.101: the version shown on the Updates screen follows APP_VERSION instead of a hardcoded string */
-/* V15.3.141: the About modal badge follows APP_VERSION too (it was stuck on V15.3.99) */
+/* the version shown on the Updates screen follows APP_VERSION instead of a hardcoded string */
+/* the About modal badge follows APP_VERSION too (it was stuck on an old version) */
 function syncAppVersionBadges(){
   const v = (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION) : '';
   if(!v) return;
@@ -545,7 +544,7 @@ function applyLanguageTranslations(lang){
   while((node = walker.nextNode())){
     const raw = node.nodeValue.trim();
     if(!raw) continue;
-    /* V15.3.101: user-entered text (category / account / card / plan names) is never translated */
+    /* user-entered text (category / account / card / plan names) is never translated */
     if(node.parentElement && node.parentElement.closest('[data-xw-raw]')) continue;
     if(map.has(raw)){
       node.nodeValue = node.nodeValue.replace(raw, map.get(raw));
@@ -573,7 +572,7 @@ function openAppDatePickerForInput(el){
   document.getElementById('appDatePickerModal')?.classList.add('show');
   try{ history.pushState({xwGuard:2, xwDp:1}, ''); }catch(_){}
 }
-/* V15.3.101: the calendar follows the app language (Arabic RTL, English LTR) */
+/* the calendar follows the app language (Arabic RTL, English LTR) */
 function syncAppDatePickerDir(){
   const sheet = document.querySelector('#appDatePickerModal .sheet');
   if(!sheet) return;
@@ -584,7 +583,7 @@ function shiftAppDatePickerYear(delta){
   _adpState.year += delta;
   renderAppDatePicker();
 }
-/* V15.3.101: tap the month-year label to jump with the existing month+year grid */
+/* tap the month-year label to jump with the existing month+year grid */
 function openAppDatePickerYM(){
   if(typeof openCompactYMPicker !== 'function') return;
   openCompactYMPicker(null, false, (chosenYM)=>{
@@ -636,13 +635,13 @@ function renderAppDatePicker(){
     const isTd = (ymd === td);
     html += `<button type="button" class="adp-day ${isSel?'selected':''} ${isTd?'today':''}" onclick="selectAppDateYMD('${ymd}')">${d}</button>`;
   }
-  /* V15.3.101: always 42 cells (6 week rows) so the sheet height never changes */
+  /* always 42 cells (6 week rows) so the sheet height never changes */
   const used = firstDow + daysInMonth;
   for(let i = used; i < 42; i++) html += '<span class="adp-empty"></span>';
   grid.innerHTML = html;
 }
 
-/* V15.3.203 (channel 1883, owner edits): the keyboard-dismiss
+/*  (channel 1883, owner edits): the keyboard-dismiss
    auto-close of the search rows was removed. Opening the filter
    inside a search box pulls focus and dismisses the keyboard, and
    this handler then closed the search row and cleared its text on

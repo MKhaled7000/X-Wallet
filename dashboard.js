@@ -30,7 +30,6 @@ function cycleCurrentTopSubTab(){
   }
 }
 
-
 function toggleTransSearchBarOnly(){
   const row = document.getElementById('transSearchRow');
   const btn = document.getElementById('btnToggleTransSearchHdr');
@@ -50,7 +49,6 @@ function toggleTransSearchBarOnly(){
   updateFabVisibility();
 }
 
-
 function toggleComSearchBar(){
   const wrap = document.getElementById('comSearchBarWrap');
   const btn = document.getElementById('btnToggleComSearchHdr');
@@ -68,8 +66,7 @@ function toggleComSearchBar(){
   }
 }
 
-
-/* X-Wallet V14.0 module: dashboard.js | Extracted from V13.40 app.js */
+/* dashboard.js */
 
 /* ---- Original app.js lines 836-1099 ---- */
 /* Navigation & Page Title Card */
@@ -108,7 +105,6 @@ function updateTopTabTitle(pageId){
     return;
   }
   if(curId === 'forecast'){
-    const isYr = document.getElementById('fcTabYr')?.classList.contains('active');
     el.textContent = lang==='en' ? 'Monthly Summary' : 'الملخص الشهري';
     return;
   }
@@ -150,7 +146,7 @@ function isFabSpeedDialEnabled(){
 function isFabIconsOnly(){
   return !!state.prefs?.fabIconsOnly;
 }
-/* V15.3.101: merge the shortcuts button with the add-transaction button (one button, long-press for shortcuts) */
+/* merge the shortcuts button with the add-transaction button (one button, long-press for shortcuts) */
 function isFabMergeAdd(){
   return state.prefs?.fabMergeAdd !== false;
 }
@@ -180,10 +176,7 @@ function onFabSettingsChanged(){
   persist();
   updateFabVisibility();
 }
-function goHomeToRecords(){
-  go('trans', document.querySelector('.nav[data-page="trans"]'));
-  switchTransSubTab('daily');
-}
+
 function toggleFabSpeedMenu(ev){
   if(ev) ev.stopPropagation();
   const wrap = document.getElementById('fabSpeedWrap');
@@ -255,15 +248,13 @@ function updateFabVisibility(){
   const speedWrap = document.getElementById('fabSpeedWrap');
   const activePage = document.querySelector('.screen.active')?.id || 'trans';
   const isTransDaily = (activePage === 'trans' && (activeTransSubTab === 'daily' || activeTransSubTab === 'monthly'));
-  const isTransCommitments = activePage === 'trans' && activeTransSubTab === 'commitments';
   const grouped = isFabSpeedDialEnabled();
 
   document.getElementById('btnToggleMonthlyTop')?.classList.toggle('active', activeTransSubTab === 'monthly');
 
   if(fab) fab.style.display = isTransDaily ? 'grid' : 'none';
   if(!isTransDaily) document.querySelectorAll('.fab-hint').forEach(h=>h.remove());
-  const isAnalysis=activePage==='analytics';
-  const analysisShortcuts=getFabShortcutsList().some(id=>['chart','search'].includes(id));
+  getFabShortcutsList(); /* seeds shortcut defaults */
   const showSpeed=grouped&&isTransDaily;
   if(speedWrap){
     speedWrap.style.display=showSpeed?'flex':'none';
@@ -291,7 +282,7 @@ function updateFabVisibility(){
   }
 }
 
-/* V15.3.149: the filter inside the search bar toggles the grid (same button closes it)
+/* the filter inside the search bar toggles the grid (same button closes it)
    and never collapses the search row — on a phone the tap can land after the input
    blur auto-close timer, so re-show the row instead of leaving the grid orphaned. */
 function openFilterFromSearch(){
@@ -305,7 +296,7 @@ function openFilterFromSearch(){
   updateFabVisibility();
 }
 function toggleFilterFromFab(){
-  /* V15.3.157: the header and floating filter buttons only toggle
+  /* the header and floating filter buttons only toggle
      the filter grid, in every state. They never close the search
      row and never clear the search text, even when a filter is
      active and the grid is open. */
@@ -337,7 +328,7 @@ function toggleAnalyticsStatTab(mode){
   switchReportTab(mode);
 }
 function onSearchInputBlurAutoClose(which){
-  /* V15.3.153: the search row never auto-closes on blur (empty or not).
+  /* the search row never auto-closes on blur (empty or not).
      Tapping the in-search filter toggles only the filter grid; the search
      box stays open until the user closes it from the header/FAB toggle. */
 }
@@ -426,7 +417,6 @@ function switchSalarySubView(which){
 function shiftActiveMonth(delta){
   if(homePeriodMode === 'yearly'){
     activeYear += delta;
-    forecastYear = activeYear;
     renderAll();
     return;
   }
@@ -434,10 +424,8 @@ function shiftActiveMonth(delta){
   if(m < 1){ m = 12; y -= 1; }
   else if(m > 12){ m = 1; y += 1; }
   activeMonth = m; activeYear = y;
-  forecastYear = y;
   renderAll();
 }
-
 
 /* ---- Original app.js lines 4494-4623 ---- */
 function renderActiveScreenOnly(){
@@ -603,17 +591,7 @@ function onPageVisibilityChanged(){
   }, {passive: true});
 })();
 
-
-function onMainLogoTap(){
-  const curId = document.querySelector('.screen.active')?.id || 'trans';
-  if(curId === 'trans'){
-    openPlanModal();
-  } else if(curId === 'commitments'){
-    go('trans', document.querySelector('.nav[data-page="trans"]'));
-  }
-}
-
-/* V15.3.57: one + button. tap = new transaction, long-press = shortcuts menu */
+/* one + button. tap = new transaction, long-press = shortcuts menu */
 (function(){
   const LONG_MS = 420;
   let timer = null, fired = false, sx = 0, sy = 0;

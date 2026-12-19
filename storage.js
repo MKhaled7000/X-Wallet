@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: storage.js | Extracted from V13.40 app.js */
+/* storage.js */
 
 /* ---- Original app.js lines 1-192 ---- */
 /* Core constants loaded from core.js */
@@ -24,12 +24,12 @@ function normalizePersistedState(input){
   next.storageRevision=Number.isSafeInteger(loadedRevision)&&loadedRevision>=0?loadedRevision:0;
   next.reportDefaults=next.reportDefaults||{};
   if('annualPlanItems' in next)_annualReportDataRemoved=true;
-  delete next.annualPlanItems; /* 15.3.228: annual report removed */
+  delete next.annualPlanItems; /* annual report removed */
   next.categories=Array.isArray(next.categories)?next.categories:[];
   next.incomeCategories=Array.isArray(next.incomeCategories)?next.incomeCategories:[];
   next.categoryTree=next.categoryTree||{expense:{},income:{}};
   next.categoryTombstones=next.categoryTombstones&&typeof next.categoryTombstones==='object'?next.categoryTombstones:{expense:{main:[],sub:{}},income:{main:[],sub:{}}};
-  /* V15.3.143: a brand-new profile had no ready categories, so no transaction could be
+  /* a brand-new profile had no ready categories, so no transaction could be
      added before creating a category by hand. Seed a standard set only for a truly fresh profile
      (no categories, no transactions, no accounts, no cards, no ledger) — never for an existing one. */
   const _freshProfile = !next.categories.length && !next.incomeCategories.length && !(next.transactions||[]).length && !(next.accounts||[]).length && !(next.cards||[]).length && !(next.ledger||[]).length;
@@ -55,7 +55,7 @@ try{
 }catch(e){state=null;}
 state=normalizePersistedState(state);
 
-/* 15.3.215: objects keyed by category name must have no prototype, or a
+/* objects keyed by category name must have no prototype, or a
    category named __proto__/constructor/toString is dropped, miscounted or
    crashes sync (tomb.sub[mc] resolving to Object.prototype). JSON round-trips
    restore a plain object, so convert on every sync/tombstone access. */
@@ -81,7 +81,7 @@ function syncCategoryTrees(){
   for(const tree of [state.categoryTree.expense, state.categoryTree.income]){
     for(const mc of Object.keys(tree)) if(!Array.isArray(tree[mc])) tree[mc] = [];
   }
-  /* V15.3.211: a deleted category must stay deleted even if old transactions still
+  /* a deleted category must stay deleted even if old transactions still
      reference it; tombstones stop sync from resurrecting it (and its subcategories). */
   const tombExp = categoryTombstone('expense'), tombInc = categoryTombstone('income');
   for(const mc of tombExp.main) delete state.categoryTree.expense[mc];
@@ -134,7 +134,6 @@ syncCategoryTrees();
 let activeYear = new Date().getFullYear();
 let activeMonth = new Date().getMonth() + 1;
 let homePeriodMode = 'monthly';
-let forecastYear = activeYear;
 let activeCatDrillState = null; // { catName, txType, subFilter }
 let activeStatementState = null; // { kind: 'account'|'card', id, year, month, allMonths }
 
@@ -143,7 +142,7 @@ const fmtInt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
 const fmtNum=n=>(state.prefs?.homeDecimals ? fmt(n) : fmtInt(n));
 const egp=n=>fmt(n)+' EGP';
 const egpSmart=n=>fmtNum(n)+' EGP';
-const fmtSum=n=>fmtNum(n); /* V15.3.143: one number format for all summary strips — the old mizan-only 2-decimals rule made Analytics and Wallet show the same total in different formats */
+const fmtSum=n=>fmtNum(n); /* one number format for all summary strips — the old mizan-only 2-decimals rule made Analytics and Wallet show the same total in different formats */
 const maskable=str=>state.prefs?.privacy ? '••••' : str;
 const monthKey=d=>String(d||'').slice(0,7);
 const selected=()=>String(activeYear)+'-'+String(activeMonth).padStart(2,'0');
@@ -176,7 +175,7 @@ function addMonthsYM(ym, add){
   return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
 }
 
-/* V15.3.5: verified IndexedDB primary, immutable legacy copies, retired attachment cleanup. */
+/* verified IndexedDB primary, immutable legacy copies, retired attachment cleanup. */
 const IDB_NAME='XWalletSafeDB_v1535';
 const LEGACY_IDB_NAME='XWalletSafeDB';
 const IDB_STORE='state_store'; // Kept intact for older builds and migration recovery.
@@ -250,13 +249,13 @@ function stripRetiredAttachments(value){
   if(!value||typeof value!=='object')return value;
   if(Array.isArray(value)){value.forEach(stripRetiredAttachments);return value;}
   delete value.receipts;delete value.receipt;delete value.receiptIds;delete value.receiptRefs;delete value.blobRef;
-  if('annualPlanItems' in value){_annualReportDataRemoved=true;delete value.annualPlanItems;} /* 15.3.229: also clean old auto-snapshots */
+  if('annualPlanItems' in value){_annualReportDataRemoved=true;delete value.annualPlanItems;} /* also clean old auto-snapshots */
   for(const child of Object.values(value))stripRetiredAttachments(child);
   return value;
 }
 function cleanWalletCopy(value){return stripRetiredAttachments(JSON.parse(JSON.stringify(value)));}
 
-/* 15.3.230: strip annual-report data from a stored copy, including the
+/* strip annual-report data from a stored copy, including the
    raw JSON strings kept inside migration_original. */
 function cleanStoredCopyValue(value){
   if(typeof value==='string'){
@@ -323,7 +322,7 @@ async function writeWalletPrimary(input,legacyCopy){
       if(_lastCommittedRevision!==null&&actual!==_lastCommittedRevision){
         conflict=new Error('تغيرت المحفظة في تبويب آخر. لم يتم استبدال بياناته. أعد تحميل التطبيق قبل المتابعة.');tx.abort();return;
       }
-      if(previous)store.put(cleanWalletCopy(previous),'previous_state'); /* 15.3.230: no annual-report data in the previous copy */
+      if(previous)store.put(cleanWalletCopy(previous),'previous_state'); /* no annual-report data in the previous copy */
       if(legacyCopy){store.put(cleanStoredCopyValue(legacyCopy),'migration_original');store.put(_autoSnapshotsMemory,SNAP_KEY);}
       store.put(compact,KEY);
     };

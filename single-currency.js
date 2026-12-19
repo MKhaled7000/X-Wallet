@@ -1,4 +1,4 @@
-/* X-Wallet V15.1.4 — one-time, rollback-safe normalization to EGP only. */
+/* One-time, rollback-safe normalization to EGP only. */
 function singleCurrencyRate(sourceState, code, date, lockedRate, value, baseValue){
   const currency=String(code||'EGP').toUpperCase();
   if(currency==='EGP')return 1;

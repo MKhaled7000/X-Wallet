@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: migration.js | Extracted from V13.40 app.js */
+/* migration.js */
 
 /* ---- Original app.js lines 2200-2566 ---- */
 let mmPending = null;
@@ -15,7 +15,7 @@ function mmbakTimeOf(wdate,zdate,ds){
   }
   return fromW;
 }
-/* V15.3.206: a YYYY-MM-DD shape is not enough - the day must exist in the
+/* a YYYY-MM-DD shape is not enough - the day must exist in the
    calendar (2024-02-31 is invalid), otherwise the row is skipped and counted
    in the out-of-period / invalid-date counter. */
 function mmIsValidCalendarDate(ds){
@@ -28,7 +28,7 @@ function mmIsValidCalendarDate(ds){
   return d<=days[mo-1];
 }
 function mmDefaultType(name, currency, isCardGroup){
-  /* V15.3.204: card classification comes from the file (ZDATA1 limit / card
+  /* card classification comes from the file (ZDATA1 limit / card
      group), never from the account name — renaming a card must not turn it
      into a bank account. The user can still override in the preview. */
   if(isCardGroup) return 'card';
@@ -77,19 +77,19 @@ function resolveMmbakCard(asset, name, outstandingEgp, existingCards, newCards, 
 
 function detectCurrencyCodeAndRate(rawCurUid, currencyMap){
   const key = String(rawCurUid||'').trim();
-  /* V15.3.205: an empty currencyUid is unknown, not EGP at 1:1 — the account
+  /* an empty currencyUid is unknown, not EGP at 1:1 — the account
      is skipped and reported like any other unknown currency. */
   if(!key) return { code:'غير محددة', rate:0, supported:false };
   if(currencyMap[key]) return currencyMap[key];
   const up = key.toUpperCase();
-  /* V15.3.204: Money Manager uids look like "EGP_USD" — the currency is the
+  /* Money Manager uids look like "EGP_USD" — the currency is the
      suffix, never the EGP prefix. Without the CURRENCY table such an account
      is unsupported, not EGP at 1:1. */
   const codePart = /^[A-Z]{3}(_[A-Z]{3})?$/.test(up) ? up.split('_').pop() : up;
   if(codePart==='EGP' || (!up.includes('_') && up.includes('EGP'))) return { code:'EGP', rate:1, supported:true };
   if(codePart==='USD' || up.includes('USD')) return currencyMap['__ISO_USD__'] || { code:'USD', rate:0, supported:false };
   if(codePart==='CNY' || up.includes('CNY') || up.includes('RMB')) return currencyMap['__ISO_CNY__'] || { code:'CNY', rate:0, supported:false };
-  /* V15.3.204: an unknown currency is never converted 1:1 or treated as EGP. */
+  /* an unknown currency is never converted 1:1 or treated as EGP. */
   return { code:up, rate:0, supported:false };
 }
 
@@ -162,7 +162,7 @@ function readMmbak(ev){
       let SQL = await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f});
       db = new SQL.Database(new Uint8Array(buffer));
 
-      let currencyMap = Object.create(null); /* 15.3.217: keyed by currency uid/code from file */
+      let currencyMap = Object.create(null); /* keyed by currency uid/code from file */
       let fxSummary = [];
       let currencyTableWarning = '';
       try{
@@ -173,7 +173,7 @@ function readMmbak(ev){
           const pragma = db.exec(`PRAGMA table_info("${curTable}")`)[0]?.values || [];
           const cols = pragma.map(x=>String(x[1]));
           const uidCol = cols.find(c=>/^uid$/i.test(c)) || cols.find(c=>/id/i.test(c)) || cols[0];
-          /* V15.3.143: prefer a column literally named ISO. The old order picked NAME first, so the
+          /* prefer a column literally named ISO. The old order picked NAME first, so the
              "ISO" value was "USD - USA (US$)" instead of "USD". */
           const isoCol = cols.find(c=>/^ISO$/i.test(c)) || cols.find(c=>/^(CODE|SYMBOL|NAME)$/i.test(c)) || cols.find(c=>/iso|code|name/i.test(c)) || uidCol;
           const nameCol = cols.find(c=>/^NAME$/i.test(c)) || isoCol;
@@ -188,7 +188,7 @@ function readMmbak(ev){
             const rawRate = Number(r[3]);
             const rateValid = Number.isFinite(rawRate) && rawRate > 0;
             let rt = rateValid ? rawRate : 0;
-            /* V15.3.143: match the currency on the ISO/NAME fields only — never on the uid. Money
+            /* match the currency on the ISO/NAME fields only — never on the uid. Money
                Manager uids look like "EGP_USD", and the "EGP" substring made USD and CNY both parse
                as EGP with rate 1, so no foreign conversion ever happened. */
             const combinedStr = `${iso} ${nm}`.toUpperCase();
@@ -224,7 +224,7 @@ function readMmbak(ev){
           for(const gr of gRows){
             const gid = String(gr[0]??'').trim();
             const gtp = Number(gr[2]);
-            /* V15.3.205: a card group is TYPE=2 in the file only — never the
+            /* a card group is TYPE=2 in the file only — never the
                group name, so a TYPE=3 group with "card" in its name does not
                turn its accounts into credit cards. */
             if(gid && gtp === 2) cardGroupIds.add(gid);
@@ -234,7 +234,7 @@ function readMmbak(ev){
 
       let assets = [];
       let _mmHasBalCol = false;
-      let skippedAssets = []; /* V15.3.143: ASSETS rows ignored on import, with the reason — shown to the user, never silent */
+      let skippedAssets = []; /* ASSETS rows ignored on import, with the reason — shown to the user, never silent */
       try{
         const aCols = (db.exec('PRAGMA table_info("ASSETS")')[0]?.values||[]).map(x=>String(x[1]));
         const balCol = aCols.find(c=>/^(BALANCE|ZMONEY|AMOUNT)$/i.test(c));
@@ -248,7 +248,7 @@ function readMmbak(ev){
         const delAssetCol = aCols.find(c=>/^(IS_DEL|A_IS_DEL|DELETED)$/i.test(c));
         const hideAssetCol = aCols.find(c=>/^(IS_HIDE|A_IS_HIDE|IS_HIDDEN|HIDE|HIDDEN)$/i.test(c)) || aCols.find(c=>/hide|hidden/i.test(c));
         const ordCol = aCols.find(c=>/^ORDERSEQ$/i.test(c));
-        /* V15.3.143: import ALL real accounts. The old ZDATA='0' filter dropped the 2 foreign-currency
+        /* import ALL real accounts. The old ZDATA='0' filter dropped the 2 foreign-currency
            accounts that DO have transactions. ZDATA='2' rows are ignored instead: in a real import
            file all of them (group headings plus empty accounts) have zero
            transactions, and they are ignored completely. A ZDATA='2'
@@ -260,12 +260,12 @@ function readMmbak(ev){
         const ordSql = ordCol ? ` ORDER BY COALESCE("${ordCol}",0) ASC` : '';
         const qA = `SELECT uid,NIC_NAME,currencyUid,${balCol?`IFNULL("${balCol}",0)`:'0'},${grpCol?`"${grpCol}"`:"''"},${isCardCol?`IFNULL("${isCardCol}",0)`:'0'},${payDayCol?`IFNULL("${payDayCol}",3)`:'3'},${limCol?`IFNULL("${limCol}",0)`:'0'},${zdata1Col?`COALESCE("${zdata1Col}",'')`:"''"},${zdataCol?`COALESCE("${zdataCol}",'')`:"''"},${hideAssetCol?`COALESCE("${hideAssetCol}",0)`:'0'} FROM ASSETS${whereSql}${ordSql}`;
         const rawAssets = db.exec(qA)[0]?.values || [];
-        /* V15.3.143: ZDATA='2' rows with no transactions anywhere are ignored (reported, not shown as
+        /* ZDATA='2' rows with no transactions anywhere are ignored (reported, not shown as
            accounts): group headings plus empty accounts. Foreign ZDATA='3' rows that do have
            transactions are imported, converted to EGP at the file's own rate. */
         let _referencedAssetUids = new Set();
         try{
-          /* V15.3.204: deleted rows do not make an account "used". */
+          /* deleted rows do not make an account "used". */
           const _ioCols = (db.exec('PRAGMA table_info("INOUTCOME")')[0]?.values||[]).map(x=>String(x[1]));
           const _delCond = _ioCols.some(c=>/^IS_DEL$/i.test(c)) ? 'COALESCE(IS_DEL,0)=0' : '1=1';
           for(const _rr of (db.exec(`SELECT assetUid FROM INOUTCOME WHERE ${_delCond} GROUP BY assetUid`)[0]?.values||[])) _referencedAssetUids.add(String(_rr[0]??'').trim());
@@ -285,9 +285,9 @@ function readMmbak(ev){
             const lm = String(r[8]).match(/limit\s*=\s*([\d,]+(?:\.\d+)?)/i);
             if(lm) parsedLim = Number(lm[1].replace(/,/g,'')) || 0;
           }
-          /* V15.3.204: a ZDATA1 "Limit = ..." entry (or a parsed limit) marks a
+          /* a ZDATA1 "Limit = ..." entry (or a parsed limit) marks a
              credit card in the file itself. ZDATA2 is not a card flag.
-             V15.3.207: card-group membership alone never classifies an account
+             card-group membership alone never classifies an account
              as a credit card - accounts with no limit signal stay accounts, so
              their income is not dropped as card income. The user can still
              override the type manually in the preview. */
@@ -300,7 +300,7 @@ function readMmbak(ev){
         assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0,false]);
       }
 
-      let catInfoMap = Object.create(null); /* 15.3.215: keyed by uid/category name — no prototype */
+      let catInfoMap = Object.create(null); /* keyed by uid/category name — no prototype */
       let expTree = Object.create(null);
       let incTree = Object.create(null);
       try{
@@ -384,7 +384,7 @@ function readMmbak(ev){
       const _amtAccSel = ioCols.some(c=>/^AMOUNT_ACCOUNT$/i.test(c)) ? '"AMOUNT_ACCOUNT"' : "''";
       let tx = db.exec(`SELECT uid,assetUid,toAssetUid,ZDATE,DO_TYPE,ZMONEY,ZCONTENT,ctgUid,currencyUid,WDATE,txUidTrans,${extraSel},${_amtAccSel} FROM INOUTCOME WHERE COALESCE(IS_DEL,0)=0 ORDER BY CASE WHEN DO_TYPE='3' THEN 0 ELSE 1 END`)[0]?.values || [];
       // Compute real balance per active asset from INOUTCOME (including DO_TYPE 0,1,3,4,7,8)
-      const assetNetRaw = new Map(); /* 15.3.215: keyed totals use a Map, not a plain object */
+      const assetNetRaw = new Map(); /* keyed totals use a Map, not a plain object */
       try{
         const hasAmtAcc = ioCols.some(c=>/^AMOUNT_ACCOUNT$/i.test(c));
         const hasCdm = ioCols.some(c=>/^CARDDIVIDMONTH$/i.test(c));
@@ -418,7 +418,7 @@ function readMmbak(ev){
       const currencyWarningNote = currencyTableWarning ? `<div class="hint" style="color:var(--red)">⚠ ${esc(currencyTableWarning)}</div>` : '';
       const fxNote = fxSummary.length ? `<div class="hint" style="color:var(--blue)">أسعار الصرف المسجلة: <b>${esc(fxSummary.join(' | '))}</b></div>` : '';
       const skippedNote = skippedAssets.length ? `<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--muted);cursor:pointer">تم تجاهل ${skippedAssets.length} صفوف ليست حسابات مستخدمة</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(skippedAssets.map(s=>s.name+' ('+s.reason+')').join('، '))}</div></details>` : '';
-      /* V15.3.146: an account whose currency has no exchange rate in the file was marked for
+      /* an account whose currency has no exchange rate in the file was marked for
          exclusion with no written reason . Name the reason on the account
          itself and in a summary line, the same way skipped rows are reported. */
       const noRateAssets = assets.filter(a=>!detectCurrencyCodeAndRate(a[2], currencyMap).supported)
@@ -473,7 +473,7 @@ async function commitMmbakDirect(){
       state.categoryTree={expense:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.expTree||{}))),income:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.incTree||{})))};
       state.categories=Object.keys(state.categoryTree.expense);
       state.incomeCategories=Object.keys(state.categoryTree.income);
-      syncCategoryTrees(); /* 15.3.218: replaced tree must respect category tombstones */
+      syncCategoryTrees(); /* replaced tree must respect category tombstones */
     }else{
       syncCategoryTrees();
       for(const [main,subs] of Object.entries(currentPending.expTree||{})){
@@ -502,7 +502,7 @@ async function commitMmbakDirect(){
       }
     }
     const txs=[],seenTransferKeys=new Set(),skippedTransferKeys=new Set();
-    let skippedTransferCount=0; /* V15.3.143: transfers whose destination is not an imported account */
+    let skippedTransferCount=0; /* transfers whose destination is not an imported account */
     const existingTxById=new Map(state.transactions.map(x=>[String(x.id),x]));
     const seen=new Set([...state.transactions,...state.ledger].map(x=>String(x.id)));
     let fxConvertedCount=0,duplicateCount=0,unsupportedCount=0,skippedCardCardCount=0,skippedCardIncomeCount=0,adjustCount=0;
@@ -514,7 +514,7 @@ async function commitMmbakDirect(){
       const assetCurInfo=assetCurMap.get(asset)||{code:'EGP',rate:1,supported:true};
       const effCur=resolveMmbakTransactionCurrency(currency,currentPending.currencyMap||{},assetCurInfo);
       if(!effCur.supported){unsupportedCount++;continue;}
-      /* V15.3.143 FX (fixed): the EGP amount is decided from the SOURCE account's currency
+      /*  FX (fixed): the EGP amount is decided from the SOURCE account's currency
          (assetCurInfo), never from the row's currencyUid. AMOUNT_ACCOUNT is always the amount in
          the row's asset currency; ZMONEY is what the user typed. For transfers the row's
          currencyUid can be the DESTINATION's currency (an EGP to foreign-currency transfer carries
@@ -547,11 +547,11 @@ async function commitMmbakDirect(){
       if(!t){skippedUnknownTypeCount++;continue;}
       const transferKey=t==='transfer'?String(txUidTrans||uid):'';
       if(t==='transfer'&&seenTransferKeys.has(transferKey))continue;
-      /* V15.3.143: a transfer is only marked processed AFTER it is actually recorded (below).
+      /* a transfer is only marked processed AFTER it is actually recorded (below).
          The old code marked it here, so a card→account transfer whose first row recorded nothing
          also silenced its second row — 183 transfers vanished entirely. */
       if(t==='transfer'&&!map.has(to)&&!isToCard){ if(!skippedTransferKeys.has(transferKey)){skippedTransferKeys.add(transferKey);skippedTransferCount++;} continue; }
-      /* V15.3.143: transfer between two cards has no ledger representation in the app (the ledger
+      /* transfer between two cards has no ledger representation in the app (the ledger
          moves money between accounts; a card's balance already includes both rows of the transfer,
          so nothing is lost). Count it explicitly instead of letting its second row collide with the
          first row's id and be misreported as a "duplicate" — that is what the old count of 10 was. */
@@ -595,7 +595,7 @@ async function commitMmbakDirect(){
         const cObj = cardMap.get(asset);
         txs.push({id,type:'card_purchase',title:usableMemo||('شراء بالبطاقة - '+mainCat),description:descParts.join('\n'),category:mainCat,subCategory:subCat,amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,time:mmTm,accountId:null,accountLabel:cObj.name,source:'card-purchase:mm-'+String(uid),importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
       } else if(isFromCard && t==='income'){
-        /* V15.3.143: income on a card (refund/cashback rows in an import file) has no transaction
+        /* income on a card (refund/cashback rows in an import file) has no transaction
            type in the app — the card's imported balance already includes it, so it is counted here
            instead of vanishing silently. */
         skippedCardIncomeCount++;
@@ -604,7 +604,7 @@ async function commitMmbakDirect(){
         txs.push({id,type:'credit_payment',title:usableMemo||('سداد بطاقة ('+cObj.name+')'),description:descParts.join('\n'),category:'سداد بطاقة',subCategory:'',amount:n,currency:'EGP',exchangeRateAtCreation:1,date:ds,time:mmTm,accountId:map.get(asset),accountLabel:cObj.name,source:'card-payment',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined,importSourceId:String(uid)});
         seenTransferKeys.add(transferKey);
       } else if(t==='transfer' && isFromCard && map.has(to)){
-        /* V15.3.143: card → account (cash advance). Recorded exactly once as a ledger transfer from
+        /* card → account (cash advance). Recorded exactly once as a ledger transfer from
            the card to the account: the account side is raised by the ledger entry, and the card side
            is already inside the card's imported balance (its net includes the outgoing row), so no
            extra card op is added — that would double-count the debt. */
@@ -632,13 +632,13 @@ async function commitMmbakDirect(){
       const computedFromHistory = typeof accountBalance === 'function' ? accountBalance(a) : 0;
       a.opening = round2(targetBal - computedFromHistory);
     }
-    /* V15.3.146: accounts excluded for a currency with no exchange rate in the file are
+    /* accounts excluded for a currency with no exchange rate in the file are
        reported after import too (count in the summary, names+reason on expand), not silently. */
     const noRateExcluded = (currentPending.assets||[]).filter(a=>!detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).supported)
       .map(a=>({name:String(a[1]||'حساب'), code:detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).code}));
     const batch={id:uid('import-batch'),source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,skippedZeroAmountCount,skippedUnknownTypeCount,skippedNonImportedAccountCount,skippedOutOfPeriodCount,currencyTableWarning:currentPending.currencyTableWarning||'',dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
     state.importBatches.unshift(batch);state.importBatches=state.importBatches.slice(0,100);
-    /* 15.3.218: sync again after imported transactions are in, before persisting,
+    /* sync again after imported transactions are in, before persisting,
        so a tombstoned category re-added by the import tree/tx loop does not
        reappear in the saved state until the next reload. */
     syncCategoryTrees();

@@ -35,7 +35,7 @@ function toggleWalletToolbarMode(mode){
 function toggleWalletSectionCollapse(cardId){
   document.getElementById(cardId)?.classList.toggle('collapsed');
 }
-/* V15.3.145: back button exits the wallet toolbar mode (edit/hide/reorder/delete) first */
+/* back button exits the wallet toolbar mode (edit/hide/reorder/delete) first */
 function exitWalletToolbarMode(){
   if(!walletToolbarMode) return false;
   toggleWalletToolbarMode(walletToolbarMode);
@@ -57,9 +57,7 @@ function toggleWalletItemHidden(kind, id){
   toast(obj.hidden ? 'تم إخفاء البند من المحفظة' : 'تم إظهار البند ✓');
 }
 
-let walletReorderMode = { account: false, card: false };
-
-/* X-Wallet V14.0 module: cards.js | Extracted from V13.40 app.js */
+/* cards.js */
 
 /* ---- Original app.js lines 2983-3291 ---- */
 function reorderWalletItems(entityType,orderedIds){
@@ -127,7 +125,7 @@ function xwCardMonthSpent(c, ym){
   const opIds=(state.cardOps||[]).filter(o=>String(o.cardId)===String(c.id)).map(o=>String(o.id));
   for(const t of state.transactions||[]){
     if(t.deletedAt||xwYMKey(t.date)!==ym||!xwIsCardTx(t,c)) continue;
-    // V15.3.126: نفس الحركة محسوبة من cardOps تحت، فمش بنعدها مرتين
+    // نفس الحركة محسوبة من cardOps تحت، فمش بنعدها مرتين
     const src=String(t.source||'');
     if(src.startsWith('card-purchase:')){
       const ref=src.slice('card-purchase:'.length);
@@ -161,7 +159,7 @@ function renderAccountsAndCards(){
   const visibleAccounts = showHidden ? allAccounts : allAccounts.filter(a => !a.hidden);
   const visibleCards = showHidden ? allCards : allCards.filter(c => !c.hidden);
 
-  // V15.3.101 summary math:
+  //  summary math:
   // الأصول (Assets) = signed sum of account balances, month-capped exactly like the section's Left total
   // المديونيات (Liabilities) = card debts only (a negative account lowers Assets, it does not move here)
   // الصافي (Net) = الأصول - المديونيات
@@ -209,7 +207,7 @@ function renderAccountsAndCards(){
   const xwYM = xwWalletYM();
   const xwBar = document.getElementById('walletMonthBar');
   { const lb=document.getElementById('walletPeriodLabel'); if(lb) lb.textContent = formatYMArabic(xwYM); }
-  /* V15.3.99: كل الثيمات بعمودين (المصروفات/الباقي) وإجمالي القسم تحت كل عمود */
+  /* كل الثيمات بعمودين (المصروفات/الباقي) وإجمالي القسم تحت كل عمود */
   const sumAccounts = visibleAccounts.filter(a=>a.includeInTotals!==false);
   const sumCards = visibleCards.filter(c=>c.includeInTotals!==false);
   const accSpentSum = round2(sumAccounts.reduce((s,a)=>s+xwAccountMonthSpent(a,xwYM),0));
@@ -269,7 +267,6 @@ function renderAccountsAndCards(){
     }
   }
 }
-
 
 function cardOperationHasPayments(op){
   if(!op)return false;
@@ -572,7 +569,6 @@ function dueDateFor(card,date){
   return due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');
 }
 
-
 /* =========================================================
    #6: COMMITMENTS PAGE (الالتزامات)
    - 6.1 & 6.2 جميع المستحقات: Add Amount column (المبلغ) & change "التزامات شهرية" to "شهري"
@@ -587,7 +583,6 @@ function refreshCommitmentCurrencyPickers(){
   }
 }
 
-
 function recalcMonthlyCommitmentEnd(){
   const startYM = val('comStartVal') || selected();
   const dur = Math.max(1, Math.round(num('monDuration') || 12));
@@ -596,9 +591,7 @@ function recalcMonthlyCommitmentEnd(){
   setv('comEndAutoLabel', formatYMArabic(endYM));
 }
 
-
 /* ---- Original app.js lines 3376-3429 ---- */
-
 
 /* ---- Original app.js lines 3453-3768 ---- */
 function getUnifiedMonthlyDues(m){
@@ -955,10 +948,7 @@ function renderPlanScreen(){
 
   }
 
-  renderAllCommitmentsMasterTable();
 }
-
-
 
 function openConvertCardToAccountModal(cardId){
   const card = (state.cards||[]).find(c=>String(c.id)===String(cardId));

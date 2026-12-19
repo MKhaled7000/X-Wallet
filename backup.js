@@ -1,4 +1,4 @@
-/* X-Wallet V14.2 — Backup format, sanitization and integrity verification */
+/* backup.js — Backup format, sanitization and integrity verification */
 function getSanitizedStateForBackup(rawState){
   const copy = cleanWalletCopy(rawState || {});
   if(typeof xwReadErrorLog==='function') copy.errorLog = xwReadErrorLog().slice(0, 20);

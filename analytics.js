@@ -1,6 +1,4 @@
-/* =========================================================
-   X-Wallet V13.6 — Analytics & Charts Module (analytics.js)
-   ========================================================= */
+/* analytics.js — Analytics & Charts */
 
 /* =========================================================
    #3. REPORTS PAGE ("تحليل المعاملات")
@@ -57,7 +55,7 @@ function xwChartColor(i){ return document.documentElement.getAttribute('data-mod
 const CHART_COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#c8d6e5','#ee5253','#10ac84'];
 function analyticsBaseAmount(t){return typeof transactionBaseAmount==='function'?transactionBaseAmount(t):(Number(t?.amount)||0); }
 
-/* V15.3.22: اللون أخضر ثابت في كل الثيمات (مش مربوط بلون الثيم). V15.3.21: لون الكلمة المختارة بستايل مباشر على العنصر، عشان ما يتغلبش بأي ستايل تاني أو نسخة قديمة من الملف */
+/* اللون أخضر ثابت في كل الثيمات (مش مربوط بلون الثيم). لون الكلمة المختارة بستايل مباشر على العنصر، عشان ما يتغلبش بأي ستايل تاني أو نسخة قديمة من الملف */
 function paintAnalyticsStatSel(){
   [['repStatBoxInc','inc'],['repStatBoxExp','exp']].forEach(([id,k])=>{
     const box=document.getElementById(id);const sm=box&&box.querySelector('small');if(!sm)return;
@@ -80,13 +78,6 @@ function switchReportTab(tab){
   if(typeof updateTopTabTitle==='function') updateTopTabTitle('analytics');
   renderReportsScreen();
 }
-
-const REP_MODE_CYCLE = [
-  { val:'monthly', label:'شهري' },
-  { val:'yearly', label:'سنوي' },
-  { val:'all', label:'الكل' },
-  { val:'custom', label:'فترة محددة' }
-];
 
 function onReportPeriodModeChange(mode){
   reportPeriodMode = mode || 'monthly';
@@ -211,7 +202,7 @@ function renderReportsScreen(){
   if(repArrows[0]) repArrows[0].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة السابقة' : 'الشهر السابق');
   if(repArrows[1]) repArrows[1].setAttribute('aria-label', reportPeriodMode === 'yearly' ? 'السنة التالية' : 'الشهر التالي');
 
-  /* 15.3.215: totals keyed by category name must use a Map — a plain object
+  /* totals keyed by category name must use a Map — a plain object
      miscounts or drops names like __proto__/constructor/toString. */
   const byMain = new Map();
   let grandTotal = 0;
@@ -270,7 +261,7 @@ function renderReportsScreen(){
   `;
 
   const repTypeStr = isInc ? 'income' : 'expense';
-  /* 15.3.86: the percentage legend strip is removed; the category list below carries the percentages */
+  /* the percentage legend strip is removed; the category list below carries the percentages */
   chipsWrap.innerHTML = '';
   chipsWrap.style.display = 'none';
 
@@ -390,7 +381,7 @@ function renderCategoryDrillDownContent(){
   const totalCatAmt = round2(allMainCatTxs.reduce((s,t)=>s+analyticsBaseAmount(t), 0));
 
   // 1) Subcategory Breakdown Table (Clickable rows to filter Chart & Daily Report! 3.2)
-  const bySub = new Map(); /* 15.3.215: see byMain — subcategory names too */
+  const bySub = new Map(); /* see byMain — subcategory names too */
   for(const t of allMainCatTxs){
     const sub = String(t.subCategory||'').trim() || catName;
     bySub.set(sub, round2((bySub.get(sub)||0) + analyticsBaseAmount(t)));
@@ -474,8 +465,6 @@ function closeCatDetailModal(){
   if(typeof updateTopTabTitle === 'function') updateTopTabTitle('analytics');
 }
 
-
-
 function onDonutSliceTap(idx){
   const list = window.__xwDonutSlices || [];
   const sl = list[idx];
@@ -514,5 +503,5 @@ function onLineChartPointTap(mNum, valNum, hitEl){
   });
 }
 
-// V15.3.27: إعادة رسم ألوان الدونات لما الخلفية تتغير (الباستيل في الكريمي)
+// إعادة رسم ألوان الدونات لما الخلفية تتغير (الباستيل في الكريمي)
 try{ new MutationObserver(()=>{ try{ if(document.getElementById('repDonutWrap') && typeof renderReportsScreen==='function') renderReportsScreen(); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['data-bg','data-mode','data-theme']}); }catch(e){}

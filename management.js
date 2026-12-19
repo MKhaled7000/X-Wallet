@@ -1,4 +1,4 @@
-/* X-Wallet V14.3 management: audit, duplicates, recurring, budgets, goals, currencies, and alerts. */
+/* management.js — audit, duplicates, currencies, and alerts. */
 function managementCurrencyOptions(selected='EGP'){
   ensureManagementState();
   const code=String(selected||'EGP').toUpperCase();
@@ -55,8 +55,7 @@ function auditRecord(action, entity, entityId, before, after){
   if(state.auditLog.length>3000) state.auditLog.length=3000;
 }
 
-
-/* V15.3.146: recurring-rules engine removed with its UI; state.recurringRules data is preserved for backup/sync only. */
+/* recurring-rules engine removed with its UI; state.recurringRules data is preserved for backup/sync only. */
 
 function getCurrencyRateToBase(code,date,lockedRate){
   date=date||(typeof today==='function'?today():new Date().toISOString().slice(0,10));
@@ -87,22 +86,7 @@ function transactionBaseAmount(t){
   const code=String(t.currency||'EGP').toUpperCase();
   return round2((Number(t.amount)||0)*getCurrencyRateToBase(code,String(t.date||today()),t.exchangeRateAtCreation??t.currencyRate));
 }
-function setCurrencyRate(code,name,rate,effectiveDate=today()){
-  ensureManagementState(); const c=String(code||'').trim().toUpperCase(), r=Number(rate);
-  if(!/^[A-Z]{3}$/.test(c)||!Number.isFinite(r)||r<=0) throw new Error('أدخل رمز عملة من 3 أحرف وسعر صرف أكبر من صفر');
-  if(c==='EGP'&&Math.abs(r-1)>0.0000001)throw new Error('الجنيه المصري هو العملة الأساسية وسعره ثابت عند 1');
-  const effective=String(effectiveDate||today()).slice(0,10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(effective)||Number.isNaN(Date.parse(effective))||effective>today())throw new Error('تاريخ سريان سعر الصرف غير صالح أو في المستقبل');
-  const old=state.currencies.find(x=>x.code===c);
-  const latest=state.currencyRates.filter(x=>x.code===c).map(x=>String(x.effectiveDate||'')).sort().at(-1)||String(old?.updatedAt||'');
-  const isCurrentOrNewest=!latest||effective>=latest;
-  const item={code:c,name:String(name||c),rate:isCurrentOrNewest?r:Number(old?.rate)||r,updatedAt:isCurrentOrNewest?effective:(old?.updatedAt||latest||effective)};
-  if(old)Object.assign(old,item);else state.currencies.push(item);
-  state.currencyRates=state.currencyRates.filter(x=>!(x.code===c&&String(x.effectiveDate)===effective));
-  state.currencyRates.unshift({code:c,rate:r,effectiveDate:effective,recordedAt:new Date().toISOString()});
-  state.currencyRates=state.currencyRates.slice(0,1000);
-  persist(); return item;
-}
+
 function amountToBase(amount,currency,lockedRate,date){
   ensureManagementState();
   const value=Number(amount);if(!Number.isFinite(value))throw new Error('المبلغ غير صالح');
@@ -121,7 +105,7 @@ function getHistoricalCurrencyRate(code,date){
   return Number.isFinite(current)&&current>0?current:0;
 }
 function accountCurrency(accountOrId){return 'EGP';}
-/* V15.3.125: التحويل بيقبل حسابات أو بطاقات في أي من الطرفين. */
+/* التحويل بيقبل حسابات أو بطاقات في أي من الطرفين. */
 function transferPartyById(id){
   const acc=(state.accounts||[]).find(a=>String(a.id)===String(id));
   if(acc) return {entity:acc, isCard:false};
@@ -144,24 +128,6 @@ function validateTransferCurrencies(fromId,toId,date=today(),lockedFromRate,lock
 }
 
 /* Operational helpers for the management screen. Forecasts are explicitly indicative. */
-function buildTransactionsCsv(){
-  const accountNames=new Map((state.accounts||[]).map(a=>[String(a.id),a.name]));
-  const columns=['التاريخ','النوع','القسم','القسم الفرعي','الوصف','المبلغ','العملة','الحساب'];
-  const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
-  const rows=(state.transactions||[]).filter(t=>!t.deletedAt).map(t=>[
-    t.date,t.type,t.category,t.subCategory,t.note||t.description||t.title,t.amount,t.currency||'EGP',accountNames.get(String(t.accountId))||''
-  ]);
-  return '\uFEFF'+[columns,...rows].map(row=>row.map(quote).join(',')).join('\r\n');
-}
-
-function renderManagementHub(){
-  // Retired in V15.1.4 by user request: do not recreate the unwanted catch-all
-  // "tools and financial logs" dialog after background actions. Individual
-  // financial services remain available to their owning screens/modules.
-  return false;
-}
-
-
 /* Audit snapshots cover financial data and non-secret configuration, without credentials. */
 let _auditSnapshot=null;
 function _auditFingerprint(){

@@ -1,5 +1,5 @@
-/* X-Wallet V14.0 — PIN hashing, migration and brute-force protection */
-/* 4. SHA-256 PIN Hashing & Brute-Force Protection */
+/* security.js — PIN hashing, migration and brute-force protection */
+/* SHA-256 PIN Hashing & Brute-Force Protection */
 function fallbackHashPin(pinStr){
   const s = 'xwallet_salt_v1:' + String(pinStr || '').trim();
   let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
@@ -59,7 +59,7 @@ async function hashPinPBKDF2(pinStr, saltHex){
   }
 }
 
-/* V15.3.211: localStorage itself can throw (blocked cookies/private mode); PIN init must not die with it. */
+/* localStorage itself can throw (blocked cookies/private mode); PIN init must not die with it. */
 function pinStorageGet(key){ try{ return localStorage.getItem(key); }catch(_){ return null; } }
 let _pinFailCount = Number(pinStorageGet(PIN_FAIL_KEY) || 0);
 let _pinLockUntil = Number(pinStorageGet(PIN_LOCK_KEY) || 0);

@@ -1,6 +1,6 @@
-/* X-Wallet financial tools home. V15.3.146: الالتزامات/الأهداف/الميزانيات/القواعد المتكررة
+/* X-Wallet financial tools home. الالتزامات/الأهداف/الميزانيات/القواعد المتكررة
    were removed from the tools list . Only الخطة السنوية
-   and حاسبة المرتب remain; التقرير السنوي was removed in 15.3.228. The old goals/budgets/recurringRules/commitments
+   and حاسبة المرتب remain; التقرير السنوي was removed. The old goals/budgets/recurringRules/commitments
    data is left untouched in state (backup/sync still carry it) but has no UI and recurring
    rules no longer auto-create transactions. */
 function financialToolsPanel(){return document.getElementById('financialToolsModal');}

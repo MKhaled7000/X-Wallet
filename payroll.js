@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: payroll.js | Extracted from V13.40 app.js */
+/* payroll.js */
 
 /* ---- Original app.js lines 4061-4141 ---- */
 function initSalary(){

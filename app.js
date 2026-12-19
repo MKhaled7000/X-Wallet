@@ -6,7 +6,7 @@ function showWalletBootBlock(message){
   const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=()=>location.reload();
   panel.append(heading,text,retry);document.body.replaceChildren(panel);
 }
-/* X-Wallet V14.0 module: app.js | Extracted from V13.40 app.js */
+/* app.js */
 
 /* ---- Original app.js lines 4749-4853 ---- */
 /* Boot: complete the IndexedDB recovery check before exposing the app UI. */
@@ -36,7 +36,7 @@ document.documentElement.classList.add('xwallet-boot-loading');
     showWalletBootBlock('تعذر إكمال ترحيل العملات بأمان. احتفظ ببيانات الموقع وراجع النسخة الاحتياطية قبل المتابعة.');
     return;
   }
-  // 15.3.229: write the annual-report deletion to storage at boot and clean
+  // write the annual-report deletion to storage at boot and clean
   // it out of old auto-snapshots, instead of waiting for the next save.
   if(_annualReportDataRemoved||JSON.stringify(_autoSnapshotsMemory||[]).includes('annualPlanItems')){
     try{await saveAutoSnapshotsStore();try{localStorage.removeItem(SNAP_KEY);}catch(_){}}catch(err){console.warn('Annual report snapshot cleanup deferred:',err);}
@@ -66,7 +66,7 @@ document.documentElement.classList.add('xwallet-boot-loading');
   document.documentElement.classList.remove('xwallet-boot-loading');
   if(restoredFromIndexedDB)toast('تمت استعادة أحدث بياناتك تلقائياً من IndexedDB ✓');
   try{await migrateLegacyPlainPin();}catch(err){console.warn('Legacy PIN migration deferred:',err);}
-  /* V15.3.146: recurring rules were removed from financial tools; existing rules stay in data but no longer auto-create transactions. */
+  /* recurring rules were removed from financial tools; existing rules stay in data but no longer auto-create transactions. */
   checkAppLockOnBoot();
   runXWalletReminders();
   try{await checkScheduledDriveBackupOnBoot();}catch(err){console.warn('Scheduled local backup failed:',err);}
@@ -205,7 +205,6 @@ function openImportChoiceModal(){
 
 
 function openSettingsSubPage(paneKey, titleTxt){
-  document.getElementById('appearanceVisualPreview')?.setAttribute('hidden','');
   document.querySelectorAll('#settingsSubModal .set-sub-pane').forEach(p=>p.style.display='none');
   const pane = document.getElementById('setPane_' + paneKey);
   if(pane) pane.style.display = 'block';

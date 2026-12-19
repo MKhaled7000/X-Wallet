@@ -182,7 +182,7 @@ function validateRestoredState(parsedDoc){
     if(restored[key]!==undefined && !Array.isArray(restored[key])) throw new Error(`البيانات داخل النسخة غير صالحة: ${key}`);
     if(restored[key]===undefined) restored[key]=[];
   }
-  delete restored.annualPlanItems; /* 15.3.228: annual report removed */
+  delete restored.annualPlanItems; /* annual report removed */
   restored.prefs=restored.prefs&&typeof restored.prefs==='object'&&!Array.isArray(restored.prefs)?restored.prefs:{};
   restored.salaryConfig=restored.salaryConfig&&typeof restored.salaryConfig==='object'&&!Array.isArray(restored.salaryConfig)?restored.salaryConfig:{};
   restored.salaryMonths=restored.salaryMonths&&typeof restored.salaryMonths==='object'&&!Array.isArray(restored.salaryMonths)?restored.salaryMonths:{};
@@ -281,39 +281,24 @@ async function quickShareBackupToDrive(){
   // Keep navigator.share in the original user-activation turn; legacy JSON remains importable.
   const shareJsonStr = JSON.stringify(getSanitizedStateForBackup(state));
   if(navigator.share){
-    try{
-      const jsonFile = new File([shareJsonStr], fileName, {type: 'application/json'});
-      if(!navigator.canShare || navigator.canShare({files: [jsonFile]})){
-        await navigator.share({
-          title: fileName,
-          text: 'نسخة X-Wallet عادية غير مشفرة — اختر Google Drive للحفظ',
-          files: [jsonFile]
-        });
-        state.prefs.lastBackupDate = today();
-        state.prefs.lastDriveBackup = today();
-        persist();
-        toast('تمت مشاركة نسخة عادية غير مشفرة؛ احتفظ بها في مكان آمن');
-        return;
+    for(const [shareName, shareType] of [[fileName,'application/json'],[`x-wallet-backup-${today()}.txt`,'text/plain']]){
+      try{
+        const shareFile = new File([shareJsonStr], shareName, {type: shareType});
+        if(!navigator.canShare || navigator.canShare({files: [shareFile]})){
+          await navigator.share({
+            title: fileName,
+            text: 'نسخة X-Wallet عادية غير مشفرة — اختر Google Drive للحفظ',
+            files: [shareFile]
+          });
+          state.prefs.lastBackupDate = today();
+          state.prefs.lastDriveBackup = today();
+          persist();
+          toast('تمت مشاركة نسخة عادية غير مشفرة؛ احتفظ بها في مكان آمن');
+          return;
+        }
+      }catch(err){
+        if(err && err.name === 'AbortError') return;
       }
-    }catch(err){
-      if(err && err.name === 'AbortError') return;
-    }
-    try{
-      const txtFile = new File([shareJsonStr], `x-wallet-backup-${today()}.txt`, {type: 'text/plain'});
-      if(!navigator.canShare || navigator.canShare({files: [txtFile]})){
-        await navigator.share({
-          title: fileName,
-          text: 'نسخة X-Wallet عادية غير مشفرة — اختر Google Drive للحفظ',
-          files: [txtFile]
-        });
-        state.prefs.lastBackupDate = today();
-        state.prefs.lastDriveBackup = today();
-        persist();
-        toast('تمت مشاركة نسخة عادية غير مشفرة؛ احتفظ بها في مكان آمن');
-        return;
-      }
-    }catch(err){
-      if(err && err.name === 'AbortError') return;
     }
   }
   if(p.driveClientId){
@@ -346,19 +331,6 @@ async function triggerEasyDriveSave(jsonStr, fileName){
   a.download = fileName;
   a.click();
   toast('تم تنزيل ملف النسخة الاحتياطية ✓');
-}
-
-function openDriveCloudSetupModal(){
-  const html = `
-    <p class="hint" style="margin:0 0 10px;color:var(--text-sub)">
-      المزامنة السحابية مشفرة افتراضياً وتطلب كلمة مرور لا تُحفظ. المشاركة العادية أدناه خيار يدوي غير مشفر. النسخ المجدول محلي على الجهاز فقط.
-    </p>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <button type="button" class="primary" style="background:var(--blue);color:#fff" onclick="closeAppDialog();quickShareBackupToDrive()">☁ مشاركة نسخة عادية (غير مشفرة)</button>
-      <button type="button" class="secondary" onclick="closeAppDialog();openAutoBackupFreqDialog()">🔄 ضبط جدول النسخ المحلي</button>
-    </div>
-  `;
-  showAppCustomForm('الحفظ اليدوي والنسخ المحلي', html, null, true);
 }
 
 async function checkScheduledDriveBackupOnBoot(){
@@ -466,7 +438,6 @@ function restore(e){
   reader.onerror = ()=>toast('تعذرت قراءة ملف النسخة الاحتياطية');
   reader.readAsText(file);
 }
-
 
 let _latestRemoteVer = '';
 function dismissUpdateModal(){
@@ -625,9 +596,5 @@ function resetApp(){
     try{await resetLocalWalletStorage();location.reload();}
     catch(err){toast(err?.message||'تعذر حذف بيانات التطبيق');}
   }, true);
-}
-function installPWA(){
-  if(window.__deferredInstallPrompt){ window.__deferredInstallPrompt.prompt(); return; }
-  toast('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق»');
 }
 

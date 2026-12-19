@@ -1,4 +1,4 @@
-/* X-Wallet V14.0 module: installments.js | Extracted from V13.40 app.js */
+/* installments.js */
 
 /* ---- Original app.js lines 3292-3375 ---- */
 
