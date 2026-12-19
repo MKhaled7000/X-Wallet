@@ -645,20 +645,5 @@ function onMainLogoTap(){
       if(fired){ fired = false; e.stopImmediatePropagation(); e.preventDefault(); }
     }, true);
   }
-  function hintOnce(){
-    return; /* 15.3.86: the shortcuts hint bubble is removed on every screen */
-    try{ if(localStorage.getItem('xw_fab_hint_v1')) return; }catch(_){ return; }
-    const fab = document.querySelector('.fab');
-    if(!fab || fab.style.display === 'none' || !isFabSpeedDialEnabled()) return;
-    try{ localStorage.setItem('xw_fab_hint_v1','1'); }catch(_){}
-    const h = document.createElement('div');
-    h.className = 'fab-hint';
-    h.textContent = 'اضغط مطوّلًا على + لفتح الاختصارات';
-    document.body.appendChild(h);
-    setTimeout(()=>{ h.classList.add('show'); fab.classList.add('fab-nudge'); }, 100);
-    setTimeout(()=>fab.classList.remove('fab-nudge'), 900);
-    setTimeout(()=>{ h.classList.remove('show'); setTimeout(()=>h.remove(), 400); }, 5500);
-  }
-  window.xwFabHintOnce = hintOnce;
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
