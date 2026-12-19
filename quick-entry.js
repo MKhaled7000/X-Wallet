@@ -1,7 +1,11 @@
 
-function closeQmRecurMenu(){
-  document.getElementById('qmRecurMonthsMenu')?.classList.remove('open');
+function qmMenuClose(id){ document.getElementById(id)?.classList.remove('open'); }
+function qmMenuPills(id, attr, value){
+  document.querySelectorAll(`#${id} .imm-opt`).forEach(b=>{
+    b.classList.toggle('active', String(b.dataset[attr]) === String(value));
+  });
 }
+function closeQmRecurMenu(){ qmMenuClose('qmRecurMonthsMenu'); }
 function syncQmRecurringUI(){
   const wrap = document.getElementById('qmRecurWrap');
   const btn = document.getElementById('qmRecurringBtn');
@@ -20,35 +24,37 @@ function syncQmRecurringUI(){
     badge.textContent = mVal > 0 ? String(mVal) : '';
   }
 }
-function toggleQmRecurringMonthly(ev){
+/* V15.3.243: قائمة شهور واحدة للفتح/الإغلاق/التبديل (التكرار الشهري والتقسيط) */
+function qmMonthMenuToggle(ev, o){
   if(ev) ev.stopPropagation();
-  if(qmState.type === 'transfer') return;
-  const menu = document.getElementById('qmRecurMonthsMenu');
-  if(qmState.recurringMonthly){
-    if(menu && menu.classList.contains('open')){
-      closeQmRecurMenu();
-    } else {
-      qmState.recurringMonthly = false;
-      qmState.recurringMonths = 0;
-      setv('qmRecurMonths', '0');
-      closeQmRecurMenu();
-      syncQmRecurringUI();
-      toast('تم إلغاء التكرار الشهري');
-    }
-  } else {
-    qmState.recurringMonthly = true;
-    syncQmRecurringUI();
-    if(menu) menu.classList.add('open');
+  if(o.disabled()) return;
+  const menu = document.getElementById(o.id);
+  if(o.isOn()){
+    if(menu && menu.classList.contains('open')){ qmMenuClose(o.id); return; }
+    o.off();
+    qmMenuClose(o.id);
+    o.afterOff();
+    return;
   }
+  o.on();
+  if(menu) menu.classList.add('open');
+}
+function toggleQmRecurringMonthly(ev){
+  qmMonthMenuToggle(ev, {
+    id: 'qmRecurMonthsMenu',
+    disabled: () => qmState.type === 'transfer',
+    isOn: () => !!qmState.recurringMonthly,
+    on: () => { qmState.recurringMonthly = true; syncQmRecurringUI(); },
+    off: () => { qmState.recurringMonthly = false; qmState.recurringMonths = 0; setv('qmRecurMonths', '0'); },
+    afterOff: () => { syncQmRecurringUI(); toast('تم إلغاء التكرار الشهري'); }
+  });
 }
 function selectQmRecurMonths(mVal){
   const n = Math.max(0, Math.min(24, Number(mVal) || 0));
   qmState.recurringMonthly = true;
   qmState.recurringMonths = n;
   setv('qmRecurMonths', String(n));
-  document.querySelectorAll('#qmRecurMonthsMenu .imm-opt').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.rm) === n);
-  });
+  qmMenuPills('qmRecurMonthsMenu', 'rm', n);
   closeQmRecurMenu();
   syncQmRecurringUI();
   toast(n > 0 ? `تم تفعيل التكرار الشهري لمدة ${n} شهر ✓` : 'تم تفعيل التكرار الشهري (مفتوح) ✓');
@@ -343,16 +349,6 @@ function setQmDockMode(mode, calcFieldId){
   if(effectiveMode === 'cat' && tCat){ tCat.classList.add('focused-field'); tCat.closest('.c-row')?.classList.add('focused-row'); }
 }
 
-function updateQmEditActionButtons(){
-  const hasEdit = !!qmState.editId;
-  const btnCopy = document.getElementById('qmBtnCopyExisting');
-  const btnDel = document.getElementById('qmBtnDeleteExisting');
-  // V15.3.131: الأيقونتين في شاشة التعديل بس — الإضافة فيها Save لوحده
-  if(btnCopy) btnCopy.style.display = hasEdit ? 'inline-flex' : 'none';
-  if(btnDel) btnDel.style.display = hasEdit ? 'inline-flex' : 'none';
-}
-
-
 function swapQuickTransferAccounts(){
   if(!qmState.accountId && !qmState.toAccountId) return;
   const tmp = qmState.accountId;
@@ -363,8 +359,6 @@ function swapQuickTransferAccounts(){
 }
 
 function openQuickAddModal(defaultType){
-  const tree = defaultType === 'income' ? state.categoryTree.income : state.categoryTree.expense;
-  const firstMain = Object.keys(tree)[0] || 'أخرى';
   qmState = {
     type: defaultType || 'expense',
     accountId: '',
@@ -389,7 +383,6 @@ function openQuickAddModal(defaultType){
   setv('qmNote', '');
   setv('qmDesc', '');
   
-  updateQmEditActionButtons();
   syncQmRecurringUI();
   setQuickTxType(qmState.type);
   renderQuickPickers();
@@ -455,6 +448,28 @@ function askDeleteLinkedPayment(txId){
   }, 80);
 }
 
+/* V15.3.243: تسلسل فتح شاشة التعديل مرة واحدة (حركة / تحويل) */
+function qmOpenEditForm(qm, cfg){
+  qmState = qm;
+  document.getElementById('qmHeaderTitle').textContent = 'تعديل معاملة';
+  qmState.calcExpr = String(cfg.amount || '');
+  setv('qmDate', cfg.date || today());
+  syncQmDateDisplay();
+  setQmTime(cfg.time || '');
+  setv('qmAmount', cfg.amount || '');
+  setv('qmFee', cfg.fee === undefined ? '' : cfg.fee);
+  setv('qmNote', cfg.note || '');
+  setv('qmDesc', cfg.desc || '');
+  if(cfg.resizeFirst) autoResizeQmDesc();
+  if(cfg.syncRecur) syncQmRecurringUI();
+  setQuickTxType(qmState.type);
+  renderQuickPickers();
+  setQmDockMode('');
+  document.getElementById('quickModal').classList.add('show');
+  setTimeout(autoResizeQmDesc, 35);
+  setTimeout(autoResizeQmDesc, 35);
+}
+
 function openEditQuickTx(id){
   const t = state.transactions.find(x=>String(x.id)===String(id));
   if(!t) return;
@@ -479,7 +494,7 @@ function openEditQuickTx(id){
       if(op.months) syncQmCardMonthsPills(op.months);
     }
   }
-  qmState = {
+  qmOpenEditForm({
     type: t.type === 'income' ? 'income' : 'expense',
     accountId: isCardTx ? (cardId || state.cards[0]?.id || '') : (t.accountId || ''),
     toAccountId: '',
@@ -490,24 +505,14 @@ function openEditQuickTx(id){
     editId: t.id,
     editKind: 'tx',
     dock: ''
-  };
-  document.getElementById('qmHeaderTitle').textContent = 'تعديل معاملة';
-  qmState.calcExpr = String(t.amount || '');
-  setv('qmDate', t.date || today());
-  syncQmDateDisplay();
-  setQmTime(t.time || '');
-  setv('qmAmount', t.amount || '');
-  setv('qmFee', '');
-  setv('qmNote', String(t.title||'').replace(/^شراء بالبطاقة\s*-\s*/,''));
-  setv('qmDesc', t.description || '');
-  updateQmEditActionButtons();
-  syncQmRecurringUI();
-  setQuickTxType(qmState.type);
-  renderQuickPickers();
-  setQmDockMode('');
-  document.getElementById('quickModal').classList.add('show');
-  setTimeout(autoResizeQmDesc, 35);
-  setTimeout(autoResizeQmDesc, 35);
+  }, {
+    amount: t.amount,
+    date: t.date,
+    time: t.time,
+    note: String(t.title||'').replace(/^شراء بالبطاقة\s*-\s*/,''),
+    desc: t.description,
+    syncRecur: true
+  });
 }
 
 function findLinkedTransferFeeTransaction(ledger){
@@ -542,7 +547,8 @@ function saveLinkedTransferFeeTransaction(ledger,amount,date,accountId,currency,
 }
 
 function openEditLedgerModal(l){
-  qmState = {
+  const existingFee=findLinkedTransferFeeTransaction(l);
+  qmOpenEditForm({
     type: 'transfer',
     accountId: l.from || '',
     toAccountId: l.to || '',
@@ -553,26 +559,15 @@ function openEditLedgerModal(l){
     editId: l.id,
     editKind: 'ledger',
     dock: ''
-  };
-  document.getElementById('qmHeaderTitle').textContent = 'تعديل معاملة';
-  qmState.calcExpr = String(l.amount || '');
-  setv('qmDate', l.date || today());
-  syncQmDateDisplay();
-  setQmTime(l.time || '');
-  setv('qmAmount', l.amount || '');
-  const existingFee=findLinkedTransferFeeTransaction(l);
-  setv('qmFee', existingFee&&!existingFee.deletedAt?existingFee.amount:(l.fee||''));
-  setv('qmNote', (l.note && l.note !== 'تحويل بين الحسابات') ? l.note : '');
-  setv('qmDesc', l.description || '');
-  autoResizeQmDesc();
-  updateQmEditActionButtons();
-  setQuickTxType('transfer');
-
-  renderQuickPickers();
-  setQmDockMode('');
-  document.getElementById('quickModal').classList.add('show');
-  setTimeout(autoResizeQmDesc, 35);
-  setTimeout(autoResizeQmDesc, 35);
+  }, {
+    amount: l.amount,
+    date: l.date,
+    time: l.time,
+    fee: existingFee&&!existingFee.deletedAt?existingFee.amount:(l.fee||''),
+    note: (l.note && l.note !== 'تحويل بين الحسابات') ? l.note : '',
+    desc: l.description,
+    resizeFirst: true
+  });
 }
 
 function closeQuickModal(){
@@ -609,15 +604,18 @@ function syncQmEditActionBar(){
   const iconDel='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
   const copyBtn=document.getElementById('qmBtnCopyExisting');
   const delBtn=document.getElementById('qmBtnDeleteExisting');
+  /* V15.3.131: الأيقونتين في شاشة التعديل بس — الإضافة فيها Save لوحده */
   if(copyBtn){
     copyBtn.innerHTML = iconCopy;
     copyBtn.title = 'نسخ';
     copyBtn.setAttribute('aria-label','نسخ');
+    copyBtn.style.display = isEdit ? 'inline-flex' : 'none';
   }
   if(delBtn){
     delBtn.innerHTML = iconDel;
     delBtn.title = 'حذف';
     delBtn.setAttribute('aria-label','حذف');
+    delBtn.style.display = isEdit ? 'inline-flex' : 'none';
   }
 }
 function setQuickTxType(t){
@@ -667,6 +665,10 @@ function closeQmMonthsMenu(){
   const menu = document.getElementById('qmCardMonthsMenu');
   if(menu) menu.classList.remove('open');
 }
+function qmDescWithoutInstallment(){
+  const descEl = document.getElementById('qmDesc');
+  return String((descEl && descEl.value) || '').replace(/تم تقسيط هذه المعاملة على \d+ شهور\n?/g, '').trim();
+}
 function selectQmCardMonth(mVal){
   syncQmCardMonthsPills(mVal);
   if(qmState.isCard && qmState.type === 'expense'){
@@ -674,7 +676,7 @@ function selectQmCardMonth(mVal){
     const descEl = document.getElementById('qmDesc');
     if(descEl){
       const instLine = `تم تقسيط هذه المعاملة على ${mVal} شهور`;
-      const cur = String(descEl.value || '').replace(/تم تقسيط هذه المعاملة على \d+ شهور\n?/g, '').trim();
+      const cur = qmDescWithoutInstallment();
       descEl.value = cur ? (instLine + '\n' + cur) : instLine;
       autoResizeQmDesc();
     }
@@ -684,30 +686,20 @@ function selectQmCardMonth(mVal){
 function syncQmCardMonthsPills(mVal){
   const target = String(mVal || 12);
   setv('qmCardMonths', target);
-  document.querySelectorAll('#qmCardMonthsMenu .imm-opt').forEach(b=>{
-    b.classList.toggle('active', String(b.dataset.m) === target);
-  });
+  qmMenuPills('qmCardMonthsMenu', 'm', target);
 }
 function toggleQmCardInstallment(ev){
-  if(ev) ev.stopPropagation();
-  if(!qmState.isCard || qmState.type !== 'expense') return;
-  const menu = document.getElementById('qmCardMonthsMenu');
-  if(qmState.cardMode === 'installment'){
-    if(menu && menu.classList.contains('open')){
-      closeQmMonthsMenu();
-    } else {
-      setQmCardMode('swipe');
-      closeQmMonthsMenu();
+  qmMonthMenuToggle(ev, {
+    id: 'qmCardMonthsMenu',
+    disabled: () => !qmState.isCard || qmState.type !== 'expense',
+    isOn: () => qmState.cardMode === 'installment',
+    on: () => setQmCardMode('installment'),
+    off: () => setQmCardMode('swipe'),
+    afterOff: () => {
       const descEl = document.getElementById('qmDesc');
-      if(descEl){
-        descEl.value = String(descEl.value || '').replace(/تم تقسيط هذه المعاملة على \d+ شهور\n?/g, '').trim();
-        autoResizeQmDesc();
-      }
+      if(descEl){ descEl.value = qmDescWithoutInstallment(); autoResizeQmDesc(); }
     }
-  } else {
-    setQmCardMode('installment');
-    if(menu) menu.classList.add('open');
-  }
+  });
 }
 function setQmCardMode(mode){
   qmState.cardMode = (mode === 'installment') ? 'installment' : 'swipe';
@@ -745,23 +737,44 @@ function quickCurrencySnapshot(amount,currency,date){
 }
 function updateQuickTransferPreview(){const el=document.getElementById('qmTransferPreview');if(el)el.style.display='none';}
 
-function qmEntityById(id){
-  return (state.accounts||[]).find(a=>String(a.id)===String(id)) || (state.cards||[]).find(c=>String(c.id)===String(id)) || null;
+/* V15.3.243: قالب واحد لزرار اختيار الحساب/البطاقة (الشبكة، القائمة، «إلى حساب») */
+function qmAccBtn(a, o){
+  const on = String(a.id) === String(qmState[o.field]);
+  return `${o.lead || ''}<button type="button" class="${o.cls} ${on ? o.on : ''}"
+${o.ind}onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', ${a.isCard})"
+${o.ind}onpointerup="cancelQuickAccLongPress()"
+${o.ind}onpointermove="moveQuickAccLongPress(event)"
+${o.ind}onpointercancel="cancelQuickAccLongPress()"
+${o.ind}oncontextmenu="event.preventDefault()"
+${o.ind}onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}${o.fn}('${escJs(a.id)}'${o.args || ''})">${o.span ? `<span>${esc(a.name)}</span>` : esc(a.name)}</button>`;
 }
-function renderQuickPickers(){
-  /* V15.3.145: المخفي من المحفظة لا يظهر في شاشة الإضافة (الويشات وبينانس كانا يظهران رغم إخفائهما) */
-  let accItems = state.accounts.filter(a=>!a.hidden).map(a=>({id:a.id, name:a.name, isCard:false}));
+/* V15.3.243: الحساب المخفي يظهر كمحدد حالي فقط عند التعديل */
+function qmEnsureSelected(items, id){
+  if(!id || items.some(x=>String(x.id)===String(id))) return;
+  const acc = state.accounts.find(a=>String(a.id)===String(id));
+  const card = !acc && state.cards.find(c=>String(c.id)===String(id));
+  if(acc) items.push({id:acc.id, name:acc.name, isCard:false});
+  else if(card) items.push({id:card.id, name:card.name, isCard:true});
+}
+/* V15.3.145: المخفي من المحفظة لا يظهر في شاشة الإضافة */
+function qmPickerItems(includeCards){
+  const items = state.accounts.filter(a=>!a.hidden).map(a=>({id:a.id, name:a.name, isCard:false}));
   // V15.3.125: البطاقات بتظهر في Expense و Income و Transfer
-  if(qmState.type === 'expense' || qmState.type === 'income' || qmState.type === 'transfer'){
-    state.cards.filter(c=>!c.hidden).forEach(c=>accItems.push({id:c.id, name:c.name, isCard:true}));
-  }
+  if(includeCards) state.cards.filter(c=>!c.hidden).forEach(c=>items.push({id:c.id, name:c.name, isCard:true}));
+  return items;
+}
+/* V15.3.243: مجموعتا الحسابات والبطاقات في نفس الشبكة */
+function qmGroupHtml(items, btnFn){
+  const accs = items.filter(x=>!x.isCard), cards = items.filter(x=>x.isCard);
+  return (accs.length ? `<div class="qm-acc-group-lbl">الحسابات</div><div class="quick-grid qm-sub-grid">${accs.map(btnFn).join('')}</div>` : '') +
+    (cards.length ? `<div class="qm-acc-group-lbl cards">البطاقات</div><div class="quick-grid qm-sub-grid">${cards.map(btnFn).join('')}</div>` : '');
+}
+const QM_ICON_GRID = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>';
+const QM_ICON_LIST = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+function renderQuickPickers(){
+  const accItems = qmPickerItems(qmState.type === 'expense' || qmState.type === 'income' || qmState.type === 'transfer');
   /* V15.3.145: عند تعديل معاملة على حساب مخفي، يظهر الحساب نفسه فقط كمحدد حالي (لا يختفي فجأة)، دون إظهار باقي المخفي */
-  if(qmState.accountId && !accItems.some(x=>String(x.id)===String(qmState.accountId))){
-    const _hAcc = state.accounts.find(a=>String(a.id)===String(qmState.accountId));
-    const _hCard = !_hAcc && state.cards.find(c=>String(c.id)===String(qmState.accountId));
-    if(_hAcc) accItems.push({id:_hAcc.id, name:_hAcc.name, isCard:false});
-    else if(_hCard) accItems.push({id:_hCard.id, name:_hCard.name, isCard:true});
-  }
+  qmEnsureSelected(accItems, qmState.accountId);
   // V15.3.128: مفيش اختيار تلقائي للحساب في شاشة الإضافة — يفضل فاضي لحد ما هو يختار
   const selAcc = qmState.accountId
     ? accItems.find(x=>x.id===qmState.accountId)
@@ -782,20 +795,14 @@ function renderQuickPickers(){
   updateQuickTransferPreview();
   const viewMode = getQmAccViewMode();
   const vBtn = document.getElementById('qmAccViewToggleBtn');
-  if(vBtn) vBtn.innerHTML = viewMode === 'list'
-    ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
-    : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+  if(vBtn) vBtn.innerHTML = viewMode === 'list' ? QM_ICON_GRID : QM_ICON_LIST;
   const gridEl = document.getElementById('qmAccGrid');
   const splitEl = document.getElementById('qmAccListSplit');
   const accOnly = accItems.filter(x => !x.isCard);
   const cardOnly = accItems.filter(x => x.isCard);
-  const renderBtn = a => `<button type="button" class="qg-item ${a.id===qmState.accountId?'selected':''}"
-      onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', ${a.isCard})"
-      onpointerup="cancelQuickAccLongPress()"
-      onpointermove="moveQuickAccLongPress(event)"
-      onpointercancel="cancelQuickAccLongPress()"
-      oncontextmenu="event.preventDefault()"
-      onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}selectQuickAcc('${escJs(a.id)}', ${a.isCard})">${esc(a.name)}</button>`;
+  const renderBtn = a => qmAccBtn(a, {field:'accountId', cls:'qg-item', on:'selected', fn:'selectQuickAcc', args:', '+a.isCard, ind:'      '});
+  const listBtn = a => qmAccBtn(a, {field:'accountId', cls:'mm-cat-item', on:'active', fn:'selectQuickAcc', args:', '+a.isCard, ind:'        ', span:true});
+  const toBtn = a => qmAccBtn(a, {field:'toAccountId', cls:'qg-item', on:'selected', fn:'selectQuickToAcc', args:'', ind:'      ', lead:'\n    '});
 
   if(viewMode === 'list' && splitEl){
     if(gridEl) gridEl.style.display = 'none';
@@ -810,42 +817,21 @@ function renderQuickPickers(){
     }
     if(itmEl){
       const activeArr = curGrp === 'cards' ? cardOnly : accOnly;
-      itmEl.innerHTML = activeArr.length ? activeArr.map(a => `<button type="button" class="mm-cat-item ${a.id===qmState.accountId?'active':''}"
-        onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', ${a.isCard})"
-        onpointerup="cancelQuickAccLongPress()"
-        onpointermove="moveQuickAccLongPress(event)"
-        onpointercancel="cancelQuickAccLongPress()"
-        oncontextmenu="event.preventDefault()"
-        onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}selectQuickAcc('${escJs(a.id)}', ${a.isCard})"><span>${esc(a.name)}</span></button>`).join('')
+      itmEl.innerHTML = activeArr.length ? activeArr.map(listBtn).join('')
         : '<div class="empty" style="padding:14px 6px;font-size:.7rem">لا توجد عناصر</div>';
     }
   } else {
     if(splitEl) splitEl.style.display = 'none';
     if(gridEl){
       gridEl.style.display = 'block';
-      let gHtml = '';
-      if(accOnly.length){
-        gHtml += `<div class="qm-acc-group-lbl">الحسابات</div><div class="quick-grid qm-sub-grid">${accOnly.map(renderBtn).join('')}</div>`;
-      }
-      if(cardOnly.length){
-        gHtml += `<div class="qm-acc-group-lbl cards">البطاقات</div><div class="quick-grid qm-sub-grid">${cardOnly.map(renderBtn).join('')}</div>`;
-      }
-      gridEl.innerHTML = gHtml || '<div class="empty">لا توجد حسابات</div>';
+      gridEl.innerHTML = qmGroupHtml(accItems, renderBtn) || '<div class="empty">لا توجد حسابات</div>';
     }
   }
 
   /* V15.3.145: قائمة To تستثني المخفي هي الأخرى */
-  const toItems = [
-    ...state.accounts.filter(a=>!a.hidden).map(a=>({id:a.id, name:a.name, isCard:false})),
-    ...state.cards.filter(c=>!c.hidden).map(c=>({id:c.id, name:c.name, isCard:true}))
-  ];
+  const toItems = qmPickerItems(true);
   /* V15.3.145: عند تعديل تحويل إلى حساب مخفي، يظهر الحساب نفسه فقط كمحدد حالي */
-  if(qmState.toAccountId && !toItems.some(x=>String(x.id)===String(qmState.toAccountId))){
-    const _tAcc = state.accounts.find(a=>String(a.id)===String(qmState.toAccountId));
-    const _tCard = !_tAcc && state.cards.find(c=>String(c.id)===String(qmState.toAccountId));
-    if(_tAcc) toItems.push({id:_tAcc.id, name:_tAcc.name, isCard:false});
-    else if(_tCard) toItems.push({id:_tCard.id, name:_tCard.name, isCard:true});
-  }
+  qmEnsureSelected(toItems, qmState.toAccountId);
   // V15.3.133: صف To فاضي بردو لحد ما يختار (مفيش اختيار تلقائي في شاشة الإضافة)
   const toTextEl = document.getElementById('qmToAccSelectedText');
   const toAcc = qmState.toAccountId
@@ -857,19 +843,7 @@ function renderQuickPickers(){
   } else {
     toTextEl.textContent = '';
   }
-  const toBtn = a => `
-    <button type="button" class="qg-item ${a.id===qmState.toAccountId?'selected':''}"
-      onpointerdown="startQuickAccLongPress(event, '${escJs(a.id)}', ${a.isCard})"
-      onpointerup="cancelQuickAccLongPress()"
-      onpointermove="moveQuickAccLongPress(event)"
-      onpointercancel="cancelQuickAccLongPress()"
-      oncontextmenu="event.preventDefault()"
-      onclick="if(_qmLongPressFired){_qmLongPressFired=false;return;}selectQuickToAcc('${escJs(a.id)}')">${esc(a.name)}</button>`;
-  const toAccOnly = toItems.filter(x=>!x.isCard);
-  const toCardOnly = toItems.filter(x=>x.isCard);
-  document.getElementById('qmToAccGrid').innerHTML =
-    (toAccOnly.length ? `<div class="qm-acc-group-lbl">الحسابات</div><div class="quick-grid qm-sub-grid">${toAccOnly.map(toBtn).join('')}</div>` : '') +
-    (toCardOnly.length ? `<div class="qm-acc-group-lbl cards">البطاقات</div><div class="quick-grid qm-sub-grid">${toCardOnly.map(toBtn).join('')}</div>` : '');
+  document.getElementById('qmToAccGrid').innerHTML = qmGroupHtml(toItems, toBtn);
 
   const tree = getActiveCatTree();
   const mainCats = Object.keys(tree);
@@ -967,6 +941,35 @@ function applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,clea
   }
   return {ok:true, cardOpsAdded, cardCredits, feeFolded};
 }
+/* V15.3.243: حقول التحويل المشتركة بين الإضافة والتعديل */
+function qmTransferFields(amount, receivedAmount, fromCurrency, toCurrency, fromRate, toRate){
+  return {
+    amount, // legacy-compatible source-side amount
+    fromAmount: amount,
+    toAmount: receivedAmount,
+    fee: 0,
+    currency: fromCurrency,
+    fromCurrency: fromCurrency,
+    toCurrency: toCurrency,
+    fromExchangeRateAtCreation: fromRate,
+    toExchangeRateAtCreation: toRate,
+    exchangeRateAtCreation: fromRate
+  };
+}
+/* V15.3.243: حساب أقساط عملية البطاقة مرة واحدة (إضافة أو تعديل) */
+function qmApplyInstallmentPlan(op, card, months, date, o){
+  const nums = computeCardInstallmentNumbers(card, op.amount, months);
+  const built = buildInstallmentSchedulesForCard(card, date.slice(0,7), months, nums.base, nums.fee, nums.principalAndInterest);
+  op.purchaseMonth = date.slice(0,7);
+  if(o.months) op.months = months;
+  op.interest = nums.interest; op.adminFee = nums.fee; op.installment = nums.base; op.total = nums.total;
+  op.feeMonth = built.feeYM; op.feeDue = nums.fee;
+  if(o.feePaid) op.feePaid = 0;
+  op.schedules = built.schedules;
+}
+/* V15.3.243: نهاية الحفظ — نفس الخطوات في كل مسارات الشاشة */
+function qmSaveEnd(msg){ persist(); refreshSecondaryFeeds(); closeQuickModal(); toast(msg); }
+
 function saveQuickModal(){
   if(qmState.dock === 'calc' && qmState.calcExpr && /[+\-×÷]/.test(String(qmState.calcExpr).slice(1))){ return toast('اضغط = لحساب الناتج وإدراجه في المبلغ أولاً'); }
   const amount = num('qmAmount');
@@ -1000,78 +1003,39 @@ function saveQuickModal(){
     const toCard = (state.cards||[]).find(c=>String(c.id)===String(qmState.toAccountId)) || null;
     // V15.3.125: الطرف اللي بطاقة بيتعدل رصيدها بنفس منطق «إضافة رصيد» في شاشة البطاقة.
     // من بطاقة = مستحق يزيد (سحب)، إلى بطاقة = مستحق يقل (سداد). الرسوم تتضاف على البطاقة لو هي المصدر.
-    if(qmState.editId && qmState.editKind === 'ledger'){
-      const l = state.ledger.find(x=>String(x.id)===String(qmState.editId));
-      if(!l)return toast('التحويل المراد تعديله لم يعد موجوداً');
-      const oldOps=(l.cardOpsAdded||[]).map(id=>(state.cardOps||[]).find(o=>String(o.id)===String(id))).filter(Boolean).map(o=>JSON.parse(JSON.stringify(o)));
-      const oldCredits=JSON.parse(JSON.stringify(l.cardCredits||[]));
-      revertCardMovement(l);
-      {
-        l.from = qmState.accountId;
-        l.to = qmState.toAccountId;
-        l.amount = amount; // legacy-compatible source-side amount
-        l.fromAmount = amount;
-        l.toAmount = receivedAmount;
-        l.fee = 0;
-        l.currency = transferFromCurrency;
-        l.fromCurrency = transferFromCurrency;
-        l.toCurrency = transferToCurrency;
-        l.fromExchangeRateAtCreation = transferFromRate;
-        l.toExchangeRateAtCreation = transferToRate;
-        l.exchangeRateAtCreation = transferFromRate;
-        l.note = note;
-        l.description = description;
-        l.date = date;
-        l.time = qmTimeVal;
-      }
-      let editFeeFolded=false;
-      const editMove=applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,cleanFee,date,note);
-      if(!editMove.ok){
+    /* V15.3.243: مسار واحد للتحويل — الإضافة والتعديل */
+    const isEditLedger = !!(qmState.editId && qmState.editKind === 'ledger');
+    let ledger = null;
+    let oldOps = [], oldCredits = [];
+    if(isEditLedger){
+      ledger = state.ledger.find(x=>String(x.id)===String(qmState.editId));
+      if(!ledger) return toast('التحويل المراد تعديله لم يعد موجوداً');
+      oldOps = (ledger.cardOpsAdded||[]).map(id=>(state.cardOps||[]).find(o=>String(o.id)===String(id))).filter(Boolean).map(o=>JSON.parse(JSON.stringify(o)));
+      oldCredits = JSON.parse(JSON.stringify(ledger.cardCredits||[]));
+      revertCardMovement(ledger);
+    }
+    const transferFields = qmTransferFields(amount, receivedAmount, transferFromCurrency, transferToCurrency, transferFromRate, transferToRate);
+    const transferMeta = {from: qmState.accountId, to: qmState.toAccountId, note, description, date, time: qmTimeVal};
+    if(isEditLedger) Object.assign(ledger, transferMeta, transferFields);
+    else ledger = {id: uid('ledger'), type: 'transfer', feeTransactionId: null, ...transferMeta, ...transferFields, createdAt: nowTs};
+    const move = applyCardMovementForTransfer(fromCard, toCard, amount, receivedAmount, cleanFee, date, note);
+    if(!move.ok){
+      if(isEditLedger){
         // رجّع الحركة القديمة زي ما كانت
         if(oldOps.length) state.cardOps.push(...oldOps);
         oldCredits.forEach(c=>reapplyCardCredit(c.parts));
-        l.cardOpsAdded=oldOps.map(o=>o.id);
-        l.cardCredits=oldCredits;
-        persist(); return toast(editMove.message);
+        ledger.cardOpsAdded = oldOps.map(o=>o.id);
+        ledger.cardCredits = oldCredits;
+        persist();
       }
-      l.cardOpsAdded=editMove.cardOpsAdded;
-      l.cardCredits=editMove.cardCredits;
-      editFeeFolded=editMove.feeFolded;
-      l.fee=editFeeFolded?cleanFee:0;
-      saveLinkedTransferFeeTransaction(l,editFeeFolded?0:cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
-      persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تعديل التحويل ✓');
-      return;
+      return toast(move.message);
     }
-    const newLedger={
-      id: uid('ledger'),
-      type: 'transfer',
-      feeTransactionId:null,
-      from: qmState.accountId,
-      to: qmState.toAccountId,
-      amount, // legacy-compatible source-side amount
-      fromAmount:amount,
-      toAmount:receivedAmount,
-      fee: 0,
-      currency:transferFromCurrency,
-      fromCurrency:transferFromCurrency,
-      toCurrency:transferToCurrency,
-      fromExchangeRateAtCreation:transferFromRate,
-      toExchangeRateAtCreation:transferToRate,
-      exchangeRateAtCreation:transferFromRate,
-      note: note,
-      description,
-      date,
-      time: qmTimeVal,
-      createdAt: nowTs
-    };
-    const move=applyCardMovementForTransfer(fromCard,toCard,amount,receivedAmount,cleanFee,date,note);
-    if(!move.ok) return toast(move.message);
-    newLedger.cardOpsAdded=move.cardOpsAdded;
-    newLedger.cardCredits=move.cardCredits;
-    if(move.feeFolded) newLedger.fee=cleanFee;
-    state.ledger.push(newLedger);
-    if(cleanFee>0 && !move.feeFolded)saveLinkedTransferFeeTransaction(newLedger,cleanFee,date,qmState.accountId,transferFromCurrency,note,nowTs+1);
-    persist(); refreshSecondaryFeeds(); closeQuickModal(); toast(cleanFee > 0 ? 'تم تسجيل التحويل والرسوم في معاملة مستقلة ✓' : 'تم تسجيل التحويل ✓');
+    ledger.cardOpsAdded = move.cardOpsAdded;
+    ledger.cardCredits = move.cardCredits;
+    ledger.fee = move.feeFolded ? cleanFee : 0;
+    if(!isEditLedger) state.ledger.push(ledger);
+    saveLinkedTransferFeeTransaction(ledger, move.feeFolded ? 0 : cleanFee, date, qmState.accountId, transferFromCurrency, note, nowTs+1);
+    qmSaveEnd(isEditLedger ? 'تم تعديل التحويل ✓' : (cleanFee > 0 ? 'تم تسجيل التحويل والرسوم في معاملة مستقلة ✓' : 'تم تسجيل التحويل ✓'));
     return;
   }
 
@@ -1115,13 +1079,8 @@ function saveQuickModal(){
           const card = state.cards.find(c=>c.id===op.cardId);
           if(card)op.dueDate=dueDateFor(card,date);
           if(op.type === 'installment' && card && financialTermsChanged){
-            op.purchaseMonth=date.slice(0,7);
-            if(typeof recalculateInstallmentOpWithTerms==='function')recalculateInstallmentOpWithTerms(op,card);
-            else {
-              const nums=computeCardInstallmentNumbers(card,amount,Number(op.months)||12);
-              const built=buildInstallmentSchedulesForCard(card,date.slice(0,7),Number(op.months)||12,nums.base,nums.fee,nums.principalAndInterest);
-              op.interest=nums.interest;op.adminFee=nums.fee;op.installment=nums.base;op.total=nums.total;op.feeMonth=built.feeYM;op.feeDue=nums.fee;op.schedules=built.schedules;
-            }
+            if(typeof recalculateInstallmentOpWithTerms==='function'){ op.purchaseMonth=date.slice(0,7); recalculateInstallmentOpWithTerms(op,card); }
+            else qmApplyInstallmentPlan(op, card, Number(op.months)||12, date, {});
             syncCardInstallmentsToCommitments();
           }
         }
@@ -1137,7 +1096,7 @@ function saveQuickModal(){
         Object.assign(t,currencySnapshot);
       }
     }
-    persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تعديل الحركة ✓');
+    qmSaveEnd('تم تعديل الحركة ✓');
     return;
   }
 
@@ -1162,7 +1121,7 @@ function saveQuickModal(){
       ...currencySnapshot,
       createdAt: nowTs
     });
-    persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم تسجيل الإضافة على البطاقة ✓');
+    qmSaveEnd('تم تسجيل الإضافة على البطاقة ✓');
     return;
   }
 
@@ -1172,16 +1131,7 @@ function saveQuickModal(){
     const title = note || qmState.subCategory || qmState.category || 'شراء بالبطاقة';
     const opType = qmState.cardMode;
     let op = {id:uid('op'), cardId:card.id, type:opType, title, amount, date, ...currencySnapshot, paid:0, dueDate:dueDateFor(card,date), createdAt:nowTs};
-    if(opType === 'installment'){
-      const months = num('qmCardMonths') || 12;
-      const nums = computeCardInstallmentNumbers(card, amount, months);
-      const purchaseYM = date.slice(0,7);
-      const built = buildInstallmentSchedulesForCard(card, purchaseYM, months, nums.base, nums.fee, nums.principalAndInterest);
-      op.purchaseMonth = purchaseYM; op.months = months; op.interest = nums.interest;
-      op.adminFee = nums.fee; op.installment = nums.base; op.total = nums.total;
-      op.feeMonth = built.feeYM; op.feeDue = nums.fee; op.feePaid = 0;
-      op.schedules = built.schedules;
-    }
+    if(opType === 'installment') qmApplyInstallmentPlan(op, card, num('qmCardMonths') || 12, date, {months:true, feePaid:true});
     state.cardOps.push(op);
     const _rTotC = Number(qmState.recurringMonths||0);
     if(opType === 'installment' && Array.isArray(op.schedules) && op.schedules.length > 1){
@@ -1214,7 +1164,7 @@ function saveQuickModal(){
       if(qmState.recurringMonthly) upsertRecurringMonthlyCommitment(cardTx);
     }
     if(opType === 'installment') syncCardInstallmentsToCommitments();
-    persist(); refreshSecondaryFeeds(); closeQuickModal(); toast(opType==='installment'?'تم تسجيل التقسيط وإضافة أقساطه ✓':'تم تسجيل الشراء على البطاقة ✓');
+    qmSaveEnd(opType==='installment'?'تم تسجيل التقسيط وإضافة أقساطه ✓':'تم تسجيل الشراء على البطاقة ✓');
     return;
   }
 
@@ -1245,7 +1195,7 @@ function saveQuickModal(){
     if(rIdx === 0) firstCreatedTx = rowTx;
   }
   if(qmState.recurringMonthly && firstCreatedTx) upsertRecurringMonthlyCommitment(firstCreatedTx);
-  persist(); refreshSecondaryFeeds(); closeQuickModal(); toast('تم الحفظ ✓');
+  qmSaveEnd('تم الحفظ ✓');
 }
 
 

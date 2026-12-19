@@ -1,0 +1,14 @@
+X-Wallet 15.3.243 - 2026-12-19
+- quick-entry.js only: merged duplicated code into single helpers. 1331 -> 1281 lines.
+  1. Account/card picker button: the same markup was written 3 times (grid, list, "to account") -> one qmAccBtn template, byte-identical output.
+  2. Edit screen opener: openEditQuickTx and openEditLedgerModal repeated the same set-date/time/amount/note/description + render + show sequence -> qmOpenEditForm.
+  3. Transfer fields in saveQuickModal: the ledger field block was written twice (edit and create) -> qmTransferFields, and both transfer paths now share one flow (revert old card movement, apply new, fee handling, save). The old "only call the fee writer when cleanFee > 0" shortcut was verified equivalent: writing 0 on a new ledger only re-sets feeTransactionId to null.
+  4. Card installment terms: computed twice (edit fallback and create) -> qmApplyInstallmentPlan. Edit still keeps op.feePaid, create still resets it.
+  5. Month menus: the recurring and card-installment open/close/toggle logic was two copies of the same skeleton -> qmMonthMenuToggle + qmMenuPills. The menus themselves are static markup in index.html.
+  6. Picker lists: account list, "to" list, hidden-account fallback and the accounts/cards group markup were built 4 times -> qmPickerItems, qmEnsureSelected, qmGroupHtml.
+  7. Save end: persist + refreshSecondaryFeeds + closeQuickModal + toast was written 6 times -> qmSaveEnd.
+  8. updateQmEditActionButtons and syncQmEditActionBar did the same job -> one syncQmEditActionBar (display toggle + icons + is-edit class).
+- Also removed: unused qmEntityById, and two unused locals in openQuickAddModal (tree, firstMain).
+- No user-visible change: same texts, same order, same save path, same picker HTML.
+- Verified before/after on an isolated copy with synthetic data: plain income, plain expense, edit, transfer with fee, transfer to/from a card, editing a transfer (reverting the old card movement), refund on a card, card purchase in installments, monthly recurrence, and the rejected saves (no account, no category, zero amount, same-account transfer). Balances, card outstanding, ledger rows, installments, monthly commitments, toasts and generated picker HTML all matched exactly.
+- Everything else is 15.3.242 unchanged.
