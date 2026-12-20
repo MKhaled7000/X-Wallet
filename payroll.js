@@ -4,7 +4,7 @@
 function initSalary(){
   let y=document.getElementById('salYear'), m=document.getElementById('salMonth'); if(!y||!m) return;
   for(let i=new Date().getFullYear()-3; i<=new Date().getFullYear()+10; i++) y.add(new Option(i,String(i)));
-  monthNamesAr.forEach((n,i)=>m.add(new Option(n,String(i+1))));
+  (state?.prefs?.lang === 'en' ? monthNamesEn : monthNamesAr).forEach((n,i)=>m.add(new Option(n,String(i+1))));
   y.value = String(activeYear); m.value = String(activeMonth);
   loadSalaryConfig();
 }

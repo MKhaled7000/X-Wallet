@@ -928,6 +928,17 @@ function xwTr(s){
   return out === s ? s : out.replace(/؟/g, '?').replace(/،/g, ',').replace(/؛/g, ';');
 }
 function xwTrIfEn(s){ return (state?.prefs?.lang === 'en') ? xwTr(s) : s; }
+/* V15.3.248: composed strings (counts, names inside a sentence) that cannot be translated run-by-run. */
+function xwPick(ar, en){ return (state?.prefs?.lang === 'en') ? en : ar; }
+/* V15.3.248: category labels the app itself writes (card purchase / installment). User-typed names pass through. */
+function xwAppCatLabel(name){
+  if((state?.prefs?.lang) !== 'en') return name;
+  const s = String(name ?? '');
+  if(s === '\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0628\u0637\u0627\u0642\u0629') return 'Card purchases';
+  const m = /^\u062a\u0642\u0633\u064a\u0637\s+(\d+)\s+\u0634\u0647\u0631$/.exec(s);
+  if(m) return 'Installment ' + m[1] + ' months';
+  return s;
+}
 const _xwTextOrig = new WeakMap();
 const _xwAttrOrig = new WeakMap();
 const XW_TR_ATTRS = ['title','aria-label','placeholder','alt'];

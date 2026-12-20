@@ -34,8 +34,12 @@ function normalizePersistedState(input){
      (no categories, no transactions, no accounts, no cards, no ledger) — never for an existing one. */
   const _freshProfile = !next.categories.length && !next.incomeCategories.length && !(next.transactions||[]).length && !(next.accounts||[]).length && !(next.cards||[]).length && !(next.ledger||[]).length;
   if(_freshProfile){
-    next.categories=['طعام','مواصلات','سكن','فواتير وخدمات','صحة','تسوق','ترفيه','تعليم','أخرى'];
-    next.incomeCategories=['مرتب','أعمال حرة','أخرى'];
+    /* V15.3.248: a profile created in English starts with English default categories. */
+    const _seedEn = String((next.prefs && next.prefs.lang) || 'ar') === 'en';
+    next.categories = _seedEn
+      ? ['Food','Transport','Housing','Bills & Utilities','Health','Shopping','Entertainment','Education','Other']
+      : ['طعام','مواصلات','سكن','فواتير وخدمات','صحة','تسوق','ترفيه','تعليم','أخرى'];
+    next.incomeCategories = _seedEn ? ['Salary','Freelance','Other'] : ['مرتب','أعمال حرة','أخرى'];
   }
   next.prefs=next.prefs&&typeof next.prefs==='object'&&!Array.isArray(next.prefs)?next.prefs:{
     lang:'ar',fontFamily:'system',fontSize:'1',theme:'coral',bgMode:'mm',userName:'',defaultAccount:'',

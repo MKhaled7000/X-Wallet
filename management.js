@@ -250,18 +250,20 @@ function runXWalletReminders(){
     const created = xwGenerateRecurringTransactions();
     const todayStr = today();
     const lines = [];
-    if(created) lines.push('اتسجلت ' + created + ' معاملة متكررة مستحقة ✓');
+    if(created) lines.push(xwPick('اتسجلت ' + created + ' معاملة متكررة مستحقة ✓', created + ' due recurring transactions recorded ✓'));
     if(state.prefs.dueRemindersEnabled !== false){
       const seen = state.prefs.dueReminderSeenDate === todayStr ? (state.prefs.dueReminderSeenKeys || []) : [];
       const fresh = xwDueReminderItems().filter(it=>!seen.includes(it.key));
       if(fresh.length){
         const first = fresh[0];
         const when = first.dueDate < todayStr ? 'فات ميعاده' : (first.dueDate === todayStr ? 'مستحق النهاردة' : 'مستحق بكرة');
-        lines.push('تذكير: «' + first.title + '» ' + when + (fresh.length > 1 ? '، وفيه ' + (fresh.length - 1) + ' مستحق تاني قريب' : ''));
+        const whenEn = first.dueDate < todayStr ? 'is overdue' : (first.dueDate === todayStr ? 'is due today' : 'is due tomorrow');
+        lines.push(xwPick('تذكير: «' + first.title + '» ' + when + (fresh.length > 1 ? '، وفيه ' + (fresh.length - 1) + ' مستحق تاني قريب' : ''),
+          'Reminder: «' + first.title + '» ' + whenEn + (fresh.length > 1 ? ', and ' + (fresh.length - 1) + ' more due soon' : '')));
         state.prefs.dueReminderSeenDate = todayStr;
         state.prefs.dueReminderSeenKeys = [...new Set([...seen, ...fresh.map(it=>it.key)])].slice(-100);
         if('Notification' in window && Notification.permission === 'granted'){
-          try{ new Notification('X-Wallet — مستحق قريب', { body: first.title + ' — ' + when }); }catch(_){}
+          try{ new Notification(xwPick('X-Wallet — مستحق قريب', 'X-Wallet — Due soon'), { body: first.title + ' — ' + xwPick(when, whenEn) }); }catch(_){}
         }
       }
     }
@@ -298,7 +300,7 @@ function openRecurringRulesModal(){
       <div class="c-row"><label>المبلغ</label><input id="rrAmount" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div class="c-row"><label>النوع</label><select id="rrType"><option value="expense">مصروف</option><option value="income">دخل</option></select></div>
       <div class="c-row"><label>الحساب</label><select id="rrAccount">${accOptions}</select></div>
-      <div class="c-row"><label>القسم</label><input id="rrCategory" type="text" placeholder="سكن"></div>
+      <div class="c-row"><label>القسم</label><input id="rrCategory" type="text" placeholder="${xwPick('سكن','Home')}"></div>
       <div class="c-row"><label>يوم التكرار</label><input id="rrDay" type="number" min="1" max="28" value="1"></div>
     </div>
     <p class="hint">المعاملة بتتسجل تلقائياً كل شهر في يومها عند فتح التطبيق، من غير تكرار لنفس الشهر.</p>`;

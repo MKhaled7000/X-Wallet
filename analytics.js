@@ -230,7 +230,8 @@ function renderReportsScreen(){
   if(!entries.length || grandTotal <= 0){
     donutWrap.innerHTML = '<div class="empty">لا توجد بيانات</div>';
     chipsWrap.innerHTML = '';
-    listEl.innerHTML = `<div class="empty">لا توجد ${isInc?'إيرادات':'مصروفات'} مسجلة في (${esc(periodLabel)}).</div>`;
+    listEl.innerHTML = xwPick(`<div class="empty">لا توجد ${isInc?'إيرادات':'مصروفات'} مسجلة في (${esc(periodLabel)}).</div>`,
+      `<div class="empty">No ${isInc?'income':'expenses'} recorded in (${esc(periodLabel)}).</div>`);
     return;
   }
 
@@ -273,7 +274,7 @@ function renderReportsScreen(){
       <div class="listitem" style="cursor:pointer;align-items:center;padding:11px 6px" onclick="openCategoryDrillDown('${escJs(cat)}', '${escJs(repTypeStr)}')" title="اضغط لتحليل تفاصيل البند">
         <span style="background:${color};color:#08121e;font-weight:400;font-size:.72rem;padding:3px 8px;border-radius:8px;min-width:44px;text-align:center">${pct}%</span>
         <div class="info" data-xw-raw style="padding:0 6px">
-          <b>${esc(cat)}</b>
+          <b>${esc(xwAppCatLabel(cat))}</b>
         </div>
         <strong style="direction:ltr;font-size:.86rem">${maskable(egp(amt))} ›</strong>
       </div>
@@ -371,7 +372,7 @@ function renderCategoryDrillDownContent(){
   const expData = getReportFilteredTransactions(false);
   const { periodLabel, yearForChart, list } = isInc ? incData : expData;
 
-  document.getElementById('catDetailTitle').textContent = subFilter ? `${catName} / ${subFilter}` : catName;
+  document.getElementById('catDetailTitle').textContent = subFilter ? `${xwAppCatLabel(catName)} / ${subFilter}` : xwAppCatLabel(catName);
   document.getElementById('btnToggleMainRepChart')?.classList.toggle('active', catDrillChartOpen);
 
   const allMainCatTxs = list
@@ -492,7 +493,8 @@ function onDonutCenterTap(){
 }
 function onLineChartPointTap(mNum, valNum, hitEl){
   const tip = document.getElementById('lineChartTooltip');
-  const mName = (typeof monthNamesAr !== 'undefined' && monthNamesAr[mNum - 1]) ? monthNamesAr[mNum - 1] : ('شهر ' + mNum);
+  const _mNames = (state?.prefs?.lang === 'en') ? monthNamesEn : monthNamesAr;
+  const mName = (typeof _mNames !== 'undefined' && _mNames[mNum - 1]) ? _mNames[mNum - 1] : (xwPick('شهر ', 'Month ') + mNum);
   if(tip){
     tip.style.display = 'flex';
     tip.innerHTML = `<span>${esc(mName)}</span><b dir="ltr">${maskable(egp(valNum))}</b>`;

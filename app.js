@@ -166,11 +166,11 @@ function openCloudSyncModal(){
     <section class="ft-card"><h3>Google Drive</h3>
       <p class="hint">نسخ مشفرة داخل مجلد X-Wallet Backups. بيانات التطبيق تظل على جهازك.</p>
       <button type="button" class="secondary" onclick="selectGoogleBackupFolder()">اختيار المجلد الموجود</button>
-      <button type="button" class="smallbtn" onclick="clearGoogleDriveSession();refreshCloudBackupUI();toast('اختر الحساب عند الحفظ أو الاسترجاع')">تغيير حساب Google</button>
+      <button type="button" class="smallbtn" onclick="clearGoogleDriveSession();refreshCloudBackupUI();toast('اختر الحساب عند الحفظ أو الاسترجاع')">${xwPick('تغيير حساب Google','Change Google account')}</button>
     </section>
     <details class="fold"><summary>إعداد متقدم</summary><div class="fold-body">
       <label class="ft-field" for="cfgDrvClientId"><span>OAuth Client ID</span><input id="cfgDrvClientId" dir="ltr" value="${esc(p.driveClientId||'')}" autocomplete="off"></label>
-      <p class="hint">الربط جاهز مسبقاً. لا تغير المعرّف إلا عند استخدام مشروع Google مختلف.</p>
+      <p class="hint">${xwPick('الربط جاهز مسبقاً. لا تغير المعرّف إلا عند استخدام مشروع Google مختلف.','The connection is already set up. Do not change the ID unless you use a different Google project.')}</p>
     </div></details>
   </div>`;
   showAppCustomForm('إعداد النسخ الاحتياطي السحابي',html,()=>{

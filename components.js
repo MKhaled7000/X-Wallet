@@ -329,7 +329,8 @@ function renderCompactYMPicker(){
     d.innerHTML = '<div class="sheet"><h3>اختر الشهر والسنة</h3><div id="ymModalBody"></div></div>';
     document.body.appendChild(d);
   }
-  const grid = monthNamesAr.map((n,i)=>`<button type="button" class="ym-cell ${(i+1)===ymPickerState.month?'active':''}" onclick="selectYMCell(${i+1})">${n}</button>`).join('');
+  const _ymNames = (state?.prefs?.lang === 'en') ? monthNamesEn : monthNamesAr;
+  const grid = _ymNames.map((n,i)=>`<button type="button" class="ym-cell ${(i+1)===ymPickerState.month?'active':''}" onclick="selectYMCell(${i+1})">${n}</button>`).join('');
   const yearCenterHtml = ymPickerState.onYearPick
     ? `<button type="button" onclick="selectYMYearOnly()" style="width:auto;padding:0 16px;border-color:var(--mint);color:var(--mint);font-weight:700" title="اضغط لعرض السنة بالكامل">${ymPickerState.year}</button>`
     : `<b>${ymPickerState.year}</b>`;

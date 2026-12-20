@@ -619,7 +619,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
       const itemCurrency=String(it.currency||state.accounts.find(a=>String(a.id)===String(it.accountId))?.currency||'EGP').toUpperCase();
 
       // 2.2 Direct tap on row opens openEditAnyItem directly!
-      let catLabel = it.category || 'أخرى';
+      let catLabel = it.category || (isEn ? 'Other' : 'أخرى');
       let accHtml = `${memoLine ? `<span>${esc(memoLine)}</span>` : ''}<small>${esc(accName)}</small>`;
       if(isCardPayRow){
         catLabel = isEn ? 'Transfer' : 'تحويل';
@@ -630,6 +630,7 @@ function buildDailyGroupedFeedHtml(itemsList, emptyMsg){
         const _toName = (_card && _card.name) || (_tm && _tm[1].trim()) || ((_lbl && _lbl.toLowerCase()!==String(accName).toLowerCase()) ? _lbl : '') || String(it.title||'').trim() || (isEn?'Card':'بطاقة');
         accHtml = `<span class="tx-acc-line" dir="ltr">${esc(accName)} → ${esc(_toName)}</span>`;
       }
+      catLabel = xwAppCatLabel(catLabel);
       return `
         <div class="tx-wrap" onclick="openEditAnyItem('${escJs(it.id)}','${escJs(itemKind)}')">
           <div class="tx-row${isCardPayRow?' tx-row-xfer':''}">
