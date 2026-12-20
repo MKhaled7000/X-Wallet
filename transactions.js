@@ -1138,7 +1138,9 @@ function alignTransactionAmountColumns(feed){
   }
   /* amount format (minus, no EGP suffix on rows) is identical
      across themes, so no per-theme column-width compensation. */
-  width=Math.max(98,width);
+  /* V15.3.249: column floor back to 109px so the amount column and the
+     account column keep the 164 geometry (109 / 87). */
+  width=Math.max(109,width);
   const value=width+'px';if(feed.style.getPropertyValue('--tx-amount-width')!==value)feed.style.setProperty('--tx-amount-width',value);
   if(!feed._amountColumnObserver&&typeof ResizeObserver!=='undefined'){
     feed._amountColumnObserver=new ResizeObserver(()=>alignTransactionAmountColumns(feed));

@@ -4829,10 +4829,10 @@ html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerMo
 html body :is(#settingsSubModal,#financialToolsModal,#salaryModal,#catsManagerModal,#aboutAppModal).more-subpage .dev-profile-card.more-page-identity .tag {font-size:.74rem!important;}
 /* Amount dividers stay in one column regardless of the number of digits. */
 html body :is(#trans,#analytics) .tx-amt-col {
-  width:var(--tx-amount-width,98px)!important;
-  min-width:var(--tx-amount-width,98px)!important;
-  max-width:var(--tx-amount-width,98px)!important;
-  flex:0 0 var(--tx-amount-width,98px)!important;
+  width:var(--tx-amount-width,109px)!important;
+  min-width:var(--tx-amount-width,109px)!important;
+  max-width:var(--tx-amount-width,109px)!important;
+  flex:0 0 var(--tx-amount-width,109px)!important;
   box-sizing:border-box;
 }
 html[data-separators-vertical="hide"] body :is(#trans,#analytics) .tx-amt-col {border-left:0!important;}
@@ -6693,3 +6693,30 @@ html[data-xw-tabcolor="cocktail"][data-mode] body nav.bottom .nav.active svg :is
    accent ring from the rule above. */
 html[data-mode="dark"] .xw-tabcolor-row button:not(.active){border-color:#93a4b4!important}
 html[data-theme="mizan"][data-mode="dark"] .xw-tabcolor-row button:not(.active){border-color:#9a9ba1!important}
+
+/* =========================================================
+   V15.3.249 — card geometry back to the 164 look (Mohamed approved
+   1, 2 and 4 on 2026-12-20; the EGP suffix stays removed).
+   1) day-group corner 8px -> 14px on the log and the analysis page
+   2) analytics list inset 0 -> 10px, row padding 3px -> 10px
+   3) analytics first/last row corner 8px -> 20px
+   The shape switches keep their own geometry: item-style frameless /
+   underline and «group frames off» stay square, item-style soft keeps
+   its 16px corners. Specificity matches the id-doubled rules these
+   override (they sit earlier in the file), so these are last on purpose.
+   ========================================================= */
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body :is(#trans#trans .day-group,#analytics#analytics .day-group){
+  border-radius:14px!important}
+/* The list and the donut card take the same 20px outer corner they had in
+   164; without it the 20px first/last row corners are clipped by the
+   container's own 8px radius and the row change would not be visible. */
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics#analytics#analytics :is(#repCatBreakdownList#repCatBreakdownList,#repChartPanel#repChartPanel){
+  border-radius:20px!important}
+html body #analytics #repCatBreakdownList{
+  padding-left:10px!important;padding-right:10px!important}
+html body #analytics #repCatBreakdownList > .listitem{
+  padding-left:10px!important;padding-right:10px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:first-child{
+  border-top-left-radius:20px!important;border-top-right-radius:20px!important}
+html:not([data-item-style="soft"]):not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #analytics#analytics#analytics #repCatBreakdownList#repCatBreakdownList .listitem:last-child{
+  border-bottom-left-radius:20px!important;border-bottom-right-radius:20px!important}
