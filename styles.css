@@ -8436,12 +8436,13 @@ html[data-mode="dark"] .xw-tabcolor-row button[data-tabcolor="cocktail"]{backgro
    37px tall, 10px radius (≈27% of the height — the ratio measured from his
    reference screenshot). The row stays 44px and the 6px gap to the stats
    strip is untouched; the frames end 4px above the header's divider line.
+   The header keeps its sticky top:0 and its glass background + blur from
+   V15.3.60 / V15.3.149: this block must never set position or background on
+   the header (V15.3.251 did, and the header stopped sticking on scroll).
    ========================================================================= */
 html body #mainUnifiedHeader{
-  position:relative!important;
   height:44px!important;min-height:44px!important;
   padding:2px 0 4px!important;margin:0 0 6px!important;
-  background:transparent!important;
   border:0!important;border-bottom:1px solid var(--line)!important;
   box-sizing:border-box!important;
 }
