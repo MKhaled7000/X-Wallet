@@ -8479,3 +8479,50 @@ html body #mainUnifiedHeader .xw-ico-frame .xw-theme-cycle-btn{
 }
 /* More page has no header icons, so it gets no icon frame. */
 html[data-tab="settings"] body #mainUnifiedHeader .xw-ico-frame{display:none!important}
+
+/* =========================================================================
+   V15.3.253 — كشف الحساب/البطاقة ياخد شكل السجل بالحرف (CSS فقط).
+   نفس أشرطة الأيام (لون --pa-cur + خط فاصل + زوايا 8px)، ونفس مقاسات الصف
+   (عمود صنف 98px، عمود مبلغ 98px، ارتفاع صف 52px، حشو رأسي 4.65px، الفواصل
+   العمودية)، ونفس أحجام الخط (11px/300 للصنف، 10.6px/300 لسطر الحساب،
+   11px/300 لاسم الحساب، 12px/400 للمبلغ)، ونفس رأس اليوم (32.2px، والتاريخ
+   واسم اليوم 11px/300). الأرقام ومنطق الحساب مش متغيرين: البلوك ده CSS بس.
+   ========================================================================= */
+/* 1) أشرطة الأيام: لون البالِت + خط فاصل سفلي، بدون فريم أو ظل. */
+#statementFullModal .day-group{background:var(--pa-cur)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-bottom:0!important;border-bottom:1px solid var(--line)!important}
+#statementFullModal .day-group .day-head,
+#statementFullModal .day-group .tx-row{background:transparent!important}
+/* 2) رأس اليوم: نفس ارتفاع وخط السجل. */
+#statementFullModal .day-group .day-head{height:32.2px!important;min-height:0!important;box-sizing:border-box!important;padding:0 4px!important;align-items:center!important;border-bottom:.73px solid var(--line)!important}
+/* 3) الصف: نفس الأعمدة والارتفاع والحشو. */
+#statementFullModal .day-group .tx-row{min-height:52px!important;box-sizing:border-box!important;align-items:center!important;padding-top:4.65px!important;padding-bottom:4.65px!important}
+#statementFullModal .tx-cat-col{width:98px!important;min-width:98px!important;max-width:98px!important}
+#statementFullModal .tx-amt-col{width:98px!important;min-width:98px!important;max-width:98px!important;flex:0 0 98px!important;box-sizing:border-box!important}
+/* 4) الفواصل العمودية بين الأعمدة زي السجل. */
+html[data-separators-vertical="show"] #statementFullModal :is(.tx-cat-col,.tx-acc-col){border-right:1px solid var(--line2)!important;padding-inline:10px!important}
+html[data-separators-vertical="show"] #statementFullModal .tx-acc-col{border-right:0!important}
+html[data-separators-vertical="show"] #statementFullModal .tx-amt-col{border-left:1px solid var(--line2)!important;padding-left:8px!important}
+/* 5) أحجام وأوزان الخط زي صفوف السجل. */
+#statementFullModal :is(.tx-cat-col b,.tx-cat-col small,.tx-acc-col small,.tx-acc-col span){font-size:10.6px!important;font-weight:300!important}
+#statementFullModal .tx-cat-col b{font-size:11px!important;line-height:15px!important}
+#statementFullModal .tx-acc-col small{font-size:11px!important}
+#statementFullModal .tx-amt-col{font-size:12px!important;font-weight:400!important}
+/* 6) زوايا 8px زي كروت السجل (نفس شرط شكل العناصر). */
+html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([data-group-frames="off"]) body #statementFullModal .day-group{border-radius:8px!important}
+/* 7) بالِت ألوان الأيام لصفحات الكشف (السجل بياخدها من قواعد :is(#trans,#analytics)). */
+#statementFullModal .day-group:nth-child(14n+1){--pa-cur:var(--pa1)}
+#statementFullModal .day-group:nth-child(14n+2){--pa-cur:var(--pa2)}
+#statementFullModal .day-group:nth-child(14n+3){--pa-cur:var(--pa3)}
+#statementFullModal .day-group:nth-child(14n+4){--pa-cur:var(--pa4)}
+#statementFullModal .day-group:nth-child(14n+5){--pa-cur:var(--pa5)}
+#statementFullModal .day-group:nth-child(14n+6){--pa-cur:var(--pa6)}
+#statementFullModal .day-group:nth-child(14n+7){--pa-cur:var(--pa7)}
+#statementFullModal .day-group:nth-child(14n+8){--pa-cur:var(--pa8)}
+#statementFullModal .day-group:nth-child(14n+9){--pa-cur:var(--pa9)}
+#statementFullModal .day-group:nth-child(14n+10){--pa-cur:var(--pa0)}
+#statementFullModal .day-group:nth-child(14n+11){--pa-cur:var(--pa10)}
+#statementFullModal .day-group:nth-child(14n+12){--pa-cur:var(--pa11)}
+#statementFullModal .day-group:nth-child(14n+13){--pa-cur:var(--pa12)}
+#statementFullModal .day-group:nth-child(14n){--pa-cur:var(--pa13)}
+/* 8) اسم اليوم والتاريخ: 11px وزن 300 في السجل والكشف (اللون كما هو). */
+html[data-theme] body :is(#trans,#analytics,#statementFullModal) .day-head-right span{font-size:11px!important;font-weight:300!important}
