@@ -9,7 +9,32 @@ function syncUnifiedHeaderForPage(pageId){
   if(hAna) hAna.style.display = (curId === 'analytics') ? 'inline-flex' : 'none';
   if(hWal) hWal.style.display = (curId === 'wallet') ? 'inline-flex' : 'none';
   if(hCom) hCom.style.display = (curId === 'commitments') ? 'inline-flex' : 'none';
+  try{ xwPlaceThemeButtonInIconsFrame(); }catch(_){}
 }
+
+/* V15.3.251 — the theme-cycle button rides inside the visible header icon
+   frame. There is one button and four header control blocks, so it moves to
+   whichever block is on screen (Mohamed's approved two-frame header). */
+function xwPlaceThemeButtonInIconsFrame(){
+  const btn = document.getElementById('btnCycleTheme');
+  if(!btn) return;
+  const ids = ['hdrTransControls','hdrAnaControls','hdrWalletControls','hdrComControls'];
+  let frame = null;
+  for(const id of ids){
+    const box = document.getElementById(id);
+    if(box && box.style.display !== 'none'){ frame = box.querySelector('.xw-ico-frame'); if(frame) break; }
+  }
+  if(!frame){
+    for(const id of ids){
+      const box = document.getElementById(id);
+      const f = box && box.querySelector('.xw-ico-frame');
+      if(f){ frame = f; break; }
+    }
+  }
+  if(frame && btn.parentElement !== frame) frame.insertBefore(btn, frame.firstChild);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', xwPlaceThemeButtonInIconsFrame);
+else setTimeout(xwPlaceThemeButtonInIconsFrame, 0);
 
 function cycleCurrentTopSubTab(){
   const curId = document.querySelector('.screen.active')?.id || 'trans';
