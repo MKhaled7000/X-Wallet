@@ -54,6 +54,11 @@ CREATE INDEX IDX_INOUTCOME_DATE ON INOUTCOME(ZDATE);
 
 function mmbakPad2(n){ return String(n).padStart(2,'0'); }
 
+async function mmbakSha256Hex(bytes){
+  const digest = await getBackupCrypto().subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
 function mmbakSqlLib(){
   if(typeof initSqlJs !== 'function'){
     throw new Error('مكتبة قراءة النسخة غير متاحة. تحقق من اتصال الإنترنت ثم أعد تحميل التطبيق.');
@@ -420,9 +425,13 @@ async function buildMmbakDatabase(wallet){
 
 /* Downloads the app's .mmbak backup: a plain Money Manager database, the same
    kind of file Money Manager itself writes, so it opens there directly. */
-async function exportMmbakBackup(){
+async function mmbakBackupBytes(){
   const bytes = await buildMmbakDatabase(state);
-  const fileName = 'X-Wallet-' + today() + '.mmbak';
+  return { bytes, fileName: 'X-Wallet-' + today() + '.mmbak' };
+}
+
+async function exportMmbakBackup(){
+  const { bytes, fileName } = await mmbakBackupBytes();
   const blob = new Blob([bytes], { type:'application/octet-stream' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');

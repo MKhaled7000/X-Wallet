@@ -8526,3 +8526,73 @@ html:not([data-item-style="frameless"]):not([data-item-style="underline"]):not([
 #statementFullModal .day-group:nth-child(14n){--pa-cur:var(--pa13)}
 /* 8) اسم اليوم والتاريخ: 11px وزن 300 في السجل والكشف (اللون كما هو). */
 html[data-theme] body :is(#trans,#analytics,#statementFullModal) .day-head-right span{font-size:11px!important;font-weight:300!important}
+
+/* =========================================================================
+   V15.3.255 — كل الفريمات بالشكل الجديد الموحّد:
+   برواز 1px --line2، خلفية شفافة، راديوس 10px، ارتفاع 37px (أو نفس النسبة)،
+   والحالة النشطة/المختارة تفضل تلوين خفيف بلون حالتها. CSS فقط:
+   مفيش أي تغيير في المنطق أو الأرقام أو النسخ الاحتياطي.
+   ========================================================================= */
+/* 1) عناوين الصفحات والصفحات الفرعية والموديولات (كانت كبسولة بيضاء ممتلئة). */
+html body .utb-left > .utb-tab-btn,
+html body #mainUnifiedHeader .utb-left > .utb-tab-btn,
+html body #mainUnifiedHeader #topActiveTabTitle.utb-tab-btn,
+html body #topActiveTabTitle.utb-tab-btn,
+html body .modal .utb-left > .utb-tab-btn,
+html body .modal .utb-left > span.utb-tab-btn,
+html body #qmHeaderTitle.utb-tab-btn,
+html body #stmtModalTitle.utb-tab-btn,
+html body #settingsSubModalTitle.utb-tab-btn,
+html body #financialToolsTitle.utb-tab-btn{
+  height:37px!important;min-height:37px!important;max-height:37px!important;
+  background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;
+  box-shadow:none!important;padding:0 12px!important;
+  width:auto!important;min-width:0!important;max-width:190px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  font-size:12.5px!important;font-weight:400!important;color:var(--text)!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+/* 2) أزرار النوع في إضافة معاملة: دخل/مصروف/تحويل = 3 فريمات، والنشط بتلوين خفيف. */
+html body #quickModal .mm-type-tabs,
+html body .mm-type-tabs.qm-sym-tabs{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  height:37px!important;min-height:37px!important;padding:0!important;gap:6px!important;align-items:stretch!important;
+}
+html body #quickModal .mm-type-tabs > .mm-tab{
+  background:transparent!important;border-radius:10px!important;box-shadow:none!important;
+  height:37px!important;min-height:37px!important;padding:0 4px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+html body #quickModal .mm-type-tabs > .mm-tab.active.inc{background:#73a7ff18!important}
+html body #quickModal .mm-type-tabs > .mm-tab.active.exp{background:#ff728518!important}
+html body #quickModal .mm-type-tabs > .mm-tab.active.trn{background:color-mix(in srgb,var(--mint) 9%,transparent)!important}
+/* 3) كارت الفورم وكارت الحساب/البطاقة وأزرار الحسابات في إضافة معاملة. */
+html body #qmUpperScroll.qm-form-scroll{background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden!important;margin:0 12px 8px!important}
+html body #qmUpperScroll.qm-form-scroll .c-row{border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important}
+html body #qmUpperScroll.qm-form-scroll .c-row:last-child{border-bottom:0!important}
+html body #qmBottomDock.qm-bottom-dock{background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:none!important;margin:0 12px 8px!important;overflow:hidden!important}
+html body #qmBottomDock .quick-grid-head,html body #qmBottomDock .shaded-dock-head{background:transparent!important;border-bottom:1px solid var(--line)!important}
+html body #qmBottomDock .mm-cat-col{background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important}
+html body #qmBottomDock .qg-item{background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:none!important}
+html body #qmBottomDock .qg-item.selected{background:color-mix(in srgb,var(--mint) 13%,transparent)!important;border-color:var(--mint)!important;color:var(--mint)!important}
+html body #qmBottomDock .qm-cat-pencil-btn,html body #qmBottomDock .qm-view-toggle-btn{background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:none!important;color:var(--text)!important}
+/* 4) التابات الفرعية وأزرار الأيقونات الصغيرة وكروت الإعدادات. */
+html body .sub-tab-btn,html body .icon-act-btn,html body .smallbtn,html body .cat-mgr-row,html body .cat-mgr-sub-row,html body details.fold,html body #salaryResult.panel{
+  background:transparent!important;border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:none!important;
+}
+html body .sub-tab-btn.active{background:color-mix(in srgb,var(--mint) 12%,transparent)!important;border-color:var(--mint)!important;color:var(--mint)!important}
+/* 5) شيتات الموديولات: نفس البرواز والراديوس، والخلفية تفضل سطح مش شفاف. */
+html body .modal .sheet:not(.fullpage-sheet){border:1px solid var(--line2)!important;border-radius:10px!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
+/* 6) كشف الحساب = السجل بالحرف: مفيش خط بين المعاملات، 8px بين الأيام، برواز اليوم. */
+html body #stmtTransactionsFeed{padding-top:8px!important}
+#statementFullModal .day-group{background:var(--pa-cur)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-bottom:8px!important;border-bottom:1px solid var(--line)!important}
+html[data-group-frames="on"] body #statementFullModal .day-group{border:1px solid var(--line)!important;border-radius:14px!important}
+html[data-group-frames="off"] body #statementFullModal .day-group{padding-bottom:4px!important}
+html body #statementFullModal .day-group .tx-row{border-bottom:0!important}
+/* 7) شريط الدخل/المصروفات/الصافي في الكشف = السجل: نفس الحشو والارتفاع والخط والإزاحة. */
+html[data-theme][data-mode] body #statementFullModal .mm-stats-card{min-height:56px!important;height:56px!important;padding:5px 10px 4px!important;box-sizing:border-box!important;margin-bottom:0!important}
+html[data-theme][data-mode] body #statementFullModal .mm-stats-card .mm-stat-box{padding:3px 4px!important}
+html[data-theme][data-mode] body #statementFullModal .mm-stats-card .mm-stat-box small{font-size:11px!important;font-weight:400!important;color:var(--text)!important;line-height:1.2!important;margin-bottom:6px!important}
+html[data-theme][data-mode] body #statementFullModal .mm-stats-card .mm-stat-box b{font-size:12px!important;font-weight:300!important;line-height:1.25!important;transform:translateY(-3px)!important}
+/* 8) هيدر كشف الحساب: نفس فريمات الهيدر الجديدة (زر التعديل وشريط الشهر على الشمال). */
+html body #statementFullModal header.top .utb-ico-btn,html body #statementFullModal header.top .ym-stepper{height:37px!important;min-height:37px!important;border:1px solid var(--line2)!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important}

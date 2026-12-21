@@ -63,41 +63,41 @@ async function googleDriveFetch(url,options={}){
   if(!response.ok)throw new Error(response.status===403?'رفض Google الطلب. تحقق من تفعيل Drive API والصلاحية وحصة الحساب':`تعذر الاتصال بـ Google Drive (HTTP ${response.status})`);
   return response;
 }
+/* The cloud backup is the same .mmbak file the local export writes: an open
+   Money Manager database, uploaded to Drive exactly as it is. */
 async function exportBackupToGoogleDrive(silentAuto,options={}){
-  if(typeof options.content!=='string'){
-    if(!silentAuto){try{await authorizeGoogleDrive();requestEncryptedCloudBackup('google');}catch(err){toast(err.message);}}
-    return {success:false,reason:'awaiting-encryption'};
-  }
-  if(!isEncryptedBackupDocument(options.content))throw new Error('لن تُرفع نسخة غير مشفرة');
   if(_googleDriveBusy){if(!silentAuto)toast('انتظر اكتمال عملية Google الحالية');return {success:false,reason:'busy'};}
   _googleDriveBusy=true;
   try{
     if(!googleDriveToken())throw new Error('انتهت جلسة Google؛ اضغط المزامنة مجدداً لتسجيل الدخول');
-    if(!silentAuto)toast('جاري رفع النسخة المشفرة إلى Google Drive…');
+    const bytes=options.bytes instanceof Uint8Array?options.bytes:await buildMmbakDatabase(state);
+    if(!mmbakIsSqlite(bytes))throw new Error('ملف النسخة غير صالح؛ لم يُرفع شيء');
+    if(!silentAuto)toast('جاري رفع النسخة إلى Google Drive…');
     const folder=await ensureGoogleBackupFolder();
     const name=googleBackupFileName();
-    const metadata={name,mimeType:'application/json',parents:[folder.id],appProperties:{xWalletBackup:'encrypted-v1'}};
+    const metadata={name,mimeType:'application/octet-stream',parents:[folder.id],appProperties:{xWalletBackup:'mmbak-v1'}};
     // Resumable protocol also supports backups above the multipart 5 MB range.
     // The session URL stays in memory; a failed upload is never reported as success.
     const init=await googleDriveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size',{
-      method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/json'},body:JSON.stringify(metadata)
+      method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/octet-stream'},body:JSON.stringify(metadata)
     });
     const uploadLocation=init.headers.get('Location');
     if(!uploadLocation)throw new Error('Google لم يرجع رابط جلسة الرفع؛ لم يتم إرسال النسخة');
     const uploadURL=new URL(uploadLocation);
     if(uploadURL.protocol!=='https:'||uploadURL.hostname!=='www.googleapis.com'||uploadURL.username||uploadURL.password||!uploadURL.pathname.startsWith('/upload/drive/v3/files'))throw new Error('رابط جلسة الرفع غير موثوق؛ لم يتم إرسال النسخة');
-    const res=await googleDriveFetch(uploadURL.toString(),{method:'PUT',headers:{'Content-Type':'application/json'},body:options.content});
+    const res=await googleDriveFetch(uploadURL.toString(),{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:bytes});
     const uploaded=await res.json();
     if(!uploaded?.id)throw new Error('Google لم يؤكد إنشاء ملف النسخة');
-    // Read the uploaded ciphertext back before declaring backup success.
+    // Read the uploaded file back before declaring backup success.
     const verify=await googleDriveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id)+'?alt=media');
-    if(await verify.text()!==options.content)throw new Error('لم يتطابق الملف بعد الرفع. لم نؤكد نجاح النسخة؛ حاول مجدداً');
+    const back=new Uint8Array(await verify.arrayBuffer());
+    if(back.length!==bytes.length || await mmbakSha256Hex(back)!==await mmbakSha256Hex(bytes))throw new Error('لم يتطابق الملف بعد الرفع. لم نؤكد نجاح النسخة؛ حاول مجدداً');
     const locationCheck=await googleDriveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id)+'?fields=name,parents');
     const savedMetadata=await locationCheck.json();
     if(savedMetadata.name!==name||!savedMetadata.parents?.includes(folder.id))throw new Error('لم يؤكد Google اسم النسخة ومجلدها. لم نسجل نجاح الحفظ');
     state.prefs.lastDriveBackup=today();state.prefs.lastBackupDate=today();state.prefs.lastDriveBackupAt=new Date().toISOString();
     persist();refreshCloudBackupUI();
-    if(!silentAuto)toast('تم رفع نسخة مشفرة والتحقق من محتواها على Google Drive ✓');
+    if(!silentAuto)toast('تم رفع النسخة والتحقق من محتواها على Google Drive ✓');
     return {success:true,verified:true,provider:'google-drive-api',fileId:uploaded.id};
   }catch(err){if(!silentAuto)toast(err.message||'تعذر الرفع؛ لم نؤكد حفظ نسخة جديدة');return {success:false,reason:'upload-failed',error:err};}
   finally{_googleDriveBusy=false;}
@@ -107,15 +107,25 @@ async function restoreGoogleDriveBackup(){
   _googleDriveBusy=true;
   try{
     await authorizeGoogleDrive();
-    const query="trashed = false and appProperties has { key='xWalletBackup' and value='encrypted-v1' }";
-    let token='';const files=[];
-    do{
-      const url='https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(query)+'&orderBy=modifiedTime%20desc&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)'+(token?'&pageToken='+encodeURIComponent(token):'');
-      const response=await googleDriveFetch(url);const result=await response.json();files.push(...(result.files||[]));token=result.nextPageToken||'';
-    }while(token);
+    /* .mmbak backups from this release, and the password-encrypted JSON files
+       older releases uploaded. */
+    const queries=[
+      {kind:'mmbak',q:"trashed = false and appProperties has { key='xWalletBackup' and value='mmbak-v1' }"},
+      {kind:'encrypted',q:"trashed = false and appProperties has { key='xWalletBackup' and value='encrypted-v1' }"}
+    ];
+    const files=[];
+    for(const item of queries){
+      let token='';
+      do{
+        const url='https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(item.q)+'&orderBy=modifiedTime%20desc&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)'+(token?'&pageToken='+encodeURIComponent(token):'');
+        const response=await googleDriveFetch(url);const result=await response.json();
+        files.push(...(result.files||[]).map(f=>({...f,kind:item.kind})));token=result.nextPageToken||'';
+      }while(token);
+    }
+    files.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')));
     _googleRestoreFiles=files;
     if(!files.length)throw new Error('لا توجد نسخ لهذا التطبيق في الحساب المختار. يمكنك استيراد ملف قديم من جهازك');
-    const html='<p class="hint">اختر نسخة. تُحفظ نقطة استعادة محلية قبل استبدال بياناتك. لن تُحذف النسخ القديمة.</p><div class="cloud-restore-list">'+files.map((file,index)=>'<button type="button" class="secondary cloud-restore-item" onclick="chooseGoogleRestoreFile('+index+')"><b dir="ltr">'+esc(file.name)+'</b><small>'+esc(new Date(file.modifiedTime).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}))+'</small></button>').join('')+'</div>';
+    const html='<p class="hint">اختر نسخة. تُحفظ نقطة استعادة محلية قبل استبدال بياناتك. لن تُحذف النسخ القديمة.</p><div class="cloud-restore-list">'+files.map((file,index)=>'<button type="button" class="secondary cloud-restore-item" onclick="chooseGoogleRestoreFile('+index+')"><b dir="ltr">'+esc(file.name)+'</b><small>'+esc(new Date(file.modifiedTime).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}))+(file.kind==='encrypted'?esc(' · مشفرة بكلمة مرور'):'')+'</small></button>').join('')+'</div>';
     showAppCustomForm('استرجاع نسخة سحابية',html,null,true);
   }catch(error){toast(error.message||'تعذر عرض النسخ؛ لم تتغير بياناتك');}
   finally{_googleDriveBusy=false;}
@@ -180,7 +190,7 @@ async function ensureGoogleBackupFolder(){
 }
 function googleBackupFileName(date=new Date()){
   const part=n=>String(n).padStart(2,'0');
-  return 'X-Wallet '+date.getFullYear()+'-'+part(date.getMonth()+1)+'-'+part(date.getDate())+' '+part(date.getHours())+'-'+part(date.getMinutes())+'-'+part(date.getSeconds())+'.json';
+  return 'X-Wallet-'+date.getFullYear()+'-'+part(date.getMonth()+1)+'-'+part(date.getDate())+'.mmbak';
 }
 let _googleRestoreFiles=[];
 async function chooseGoogleRestoreFile(index){
@@ -191,10 +201,20 @@ async function chooseGoogleRestoreFile(index){
   try{
     await authorizeGoogleDrive();
     const response=await googleDriveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'?alt=media');
-    const raw=await response.text();
-    if(!isEncryptedBackupDocument(raw))throw new Error('الملف ليس نسخة مشفرة صالحة؛ لم تتغير بياناتك');
+    if(file.kind==='encrypted'){
+      const raw=await response.text();
+      if(!isEncryptedBackupDocument(raw))throw new Error('الملف ليس نسخة مشفرة صالحة؛ لم تتغير بياناتك');
+      closeAppDialog();
+      showAppConfirm('استرجاع نسخة Google Drive','سيتم استبدال بيانات المحفظة بنسخة '+file.name+'. تُحفظ نقطة استعادة محلية قبل التغيير. أكمل؟',()=>restoreCloudBackupText(raw,'Google Drive'),true);
+      return;
+    }
+    /* a .mmbak backup: the same file the local export writes, restored through
+       the same preview and full-replace confirmation. */
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    if(!mmbakIsSqlite(bytes)&&!mmbakIsZip(bytes))throw new Error('الملف المنزّل ليس نسخة صالحة؛ لم تتغير بياناتك');
     closeAppDialog();
-    showAppConfirm('استرجاع نسخة Google Drive','سيتم استبدال بيانات المحفظة بنسخة '+file.name+'. تُحفظ نقطة استعادة محلية قبل التغيير. أكمل؟',()=>restoreCloudBackupText(raw,'Google Drive'),true);
+    openSettingsSubPage('backup', xwPick('النسخ المحلي','Local backup'));
+    await importMmbakFile(new File([bytes], file.name, {type:'application/octet-stream'}));
   }catch(error){toast(error.message||'تعذر تنزيل النسخة؛ لم تتغير بياناتك');}
   finally{_googleDriveBusy=false;}
 }

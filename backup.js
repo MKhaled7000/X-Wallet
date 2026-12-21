@@ -123,26 +123,6 @@ function isEncryptedBackupDocument(rawText){
   }catch(_){return false;}
 }
 
-async function createEncryptedBackupDocument(rawState, passphrase){
-  if(String(passphrase ?? '').length < 10) throw new Error('كلمة مرور النسخة يجب ألا تقل عن 10 أحرف');
-  const api = getBackupCrypto();
-  const salt = api.getRandomValues(new Uint8Array(16));
-  const iv = api.getRandomValues(new Uint8Array(12));
-  const key = await deriveBackupKey(passphrase, salt, BACKUP_KDF_ITERATIONS);
-  const plainDocument = await createBackupDocument(rawState);
-  const cipher = await api.subtle.encrypt({name:'AES-GCM',iv}, key, new TextEncoder().encode(plainDocument));
-  return JSON.stringify({
-    format: ENCRYPTED_BACKUP_FORMAT,
-    schemaVersion: ENCRYPTED_BACKUP_SCHEMA_VERSION,
-    kdf: 'PBKDF2-SHA256',
-    iterations: BACKUP_KDF_ITERATIONS,
-    cipher: 'AES-256-GCM',
-    salt: backupBytesToBase64(salt),
-    iv: backupBytesToBase64(iv),
-    data: backupBytesToBase64(cipher)
-  });
-}
-
 async function parseEncryptedBackupDocument(rawText, passphrase){
   const doc = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
   if(!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new Error('ملف النسخة المشفرة غير صالح');

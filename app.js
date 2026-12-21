@@ -164,7 +164,7 @@ function openCloudSyncModal(){
   const p=state.prefs||{};
   const html=`<div class="ft-form" dir="rtl">
     <section class="ft-card"><h3>Google Drive</h3>
-      <p class="hint">نسخ مشفرة داخل مجلد X-Wallet Backups. بيانات التطبيق تظل على جهازك.</p>
+      <p class="hint">نسخة .mmbak زي اللي بتنزل على جهازك، بتترفع زي ما هي جوه مجلد X-Wallet Backups. بيانات التطبيق تظل على جهازك.</p>
       <button type="button" class="secondary" onclick="selectGoogleBackupFolder()">اختيار المجلد الموجود</button>
       <button type="button" class="smallbtn" onclick="clearGoogleDriveSession();refreshCloudBackupUI();toast('اختر الحساب عند الحفظ أو الاسترجاع')">${xwPick('تغيير حساب Google','Change Google account')}</button>
     </section>

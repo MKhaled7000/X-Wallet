@@ -1,33 +1,19 @@
 // Retire only the old backup-password biometric record, never the app lock.
 try { localStorage.removeItem('xw_backup_biometric_prf_v1'); } catch (_) {}
-/* X-Wallet cloud backups: encrypted Google Drive only. */
-async function uploadCloudBackupContent(content, options={}){
-  if(!isEncryptedBackupDocument(content))throw new Error('لن تُرفع نسخة غير مشفرة');
-  return exportBackupToGoogleDrive(!!options.silent,{content});
-}
-
-function requestEncryptedCloudBackup(provider){
-  showAppPrompt('تشفير النسخة السحابية','كلمة مرور لا تقل عن 10 أحرف. لن تُحفظ؛ احتفظ بها للاستعادة.','',password=>{
-    if(String(password).length<10){toast('كلمة المرور يجب ألا تقل عن 10 أحرف');return;}
-    showAppPrompt('تأكيد كلمة مرور النسخة','أعد كتابة كلمة المرور','',async confirmation=>{
-      if(password!==confirmation){toast('كلمتا المرور غير متطابقتين؛ لم يتم الرفع');return;}
-      try{
-        const content=await createEncryptedBackupDocument(state,password);
-        await uploadCloudBackupContent(content,{encrypted:true,provider});
-      }catch(err){toast(err?.message||'تعذر تجهيز النسخة المشفرة');}
-      finally{password='';confirmation='';}
-    },false,'password');
-  },false,'password');
-}
+/* X-Wallet cloud backups: the same .mmbak file the local export writes, uploaded
+   to Google Drive as it is. Old password-encrypted backups still restore. */
 async function syncCloudNow(){
-  try{await authorizeGoogleDrive();await ensureGoogleBackupFolder();requestEncryptedCloudBackup('google');}
-  catch(error){toast(error.message||'تعذر تجهيز النسخ الاحتياطي');}
+  try{
+    await authorizeGoogleDrive();
+    await exportBackupToGoogleDrive(false);
+  }catch(error){toast(error.message||'تعذر تجهيز النسخ الاحتياطي');}
 }
 
 async function applyCloudBackupState(parsedDoc, source, encrypted){
   await applyImportedBackupState(parsedDoc, source, encrypted);
 }
 
+/* Only for backups made before this release: an encrypted JSON document. */
 function restoreCloudBackupText(rawText, source){
   if(isEncryptedBackupDocument(rawText)){
     showAppPrompt(

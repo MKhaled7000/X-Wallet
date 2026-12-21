@@ -277,45 +277,47 @@ function restoreFromAutoSnapshot(idx){
 
 async function quickShareBackupToDrive(){
   const p = state.prefs || {};
-  const fileName = `x-wallet-backup-${today()}.json`;
-  // Keep navigator.share in the original user-activation turn; legacy JSON remains importable.
-  const shareJsonStr = JSON.stringify(getSanitizedStateForBackup(state));
+  let bytes, fileName;
+  try{
+    ({bytes, fileName} = await mmbakBackupBytes());
+  }catch(err){
+    toast('تعذر تجهيز ملف النسخة الاحتياطية');
+    return;
+  }
+  // كل مسارات التصدير بقت بتطلع نفس ملف .mmbak المفتوح، مفيش JSON ولا تشفير.
   if(navigator.share){
-    for(const [shareName, shareType] of [[fileName,'application/json'],[`x-wallet-backup-${today()}.txt`,'text/plain']]){
-      try{
-        const shareFile = new File([shareJsonStr], shareName, {type: shareType});
-        if(!navigator.canShare || navigator.canShare({files: [shareFile]})){
-          await navigator.share({
-            title: fileName,
-            text: 'نسخة X-Wallet عادية غير مشفرة — اختر Google Drive للحفظ',
-            files: [shareFile]
-          });
-          state.prefs.lastBackupDate = today();
-          state.prefs.lastDriveBackup = today();
-          persist();
-          toast('تمت مشاركة نسخة عادية غير مشفرة؛ احتفظ بها في مكان آمن');
-          return;
-        }
-      }catch(err){
-        if(err && err.name === 'AbortError') return;
+    try{
+      const shareFile = new File([bytes], fileName, {type:'application/octet-stream'});
+      if(!navigator.canShare || navigator.canShare({files: [shareFile]})){
+        await navigator.share({
+          title: fileName,
+          text: 'نسخة X-Wallet .mmbak — اختر Google Drive للحفظ',
+          files: [shareFile]
+        });
+        state.prefs.lastBackupDate = today();
+        state.prefs.lastDriveBackup = today();
+        persist();
+        toast('تمت مشاركة ملف .mmbak؛ احتفظ به في مكان آمن');
+        return;
       }
+    }catch(err){
+      if(err && err.name === 'AbortError') return;
     }
   }
   if(p.driveClientId){
     await exportBackupToGoogleDrive(false);
     return;
   }
-  const verifiedJson = await createBackupDocument(state);
-  await triggerEasyDriveSave(verifiedJson, fileName);
+  await triggerEasyDriveSave(bytes, fileName);
 }
 
-async function triggerEasyDriveSave(jsonStr, fileName){
-  const blob = new Blob([jsonStr], {type: 'application/json'});
+async function triggerEasyDriveSave(bytes, fileName){
+  const blob = new Blob([bytes], {type: 'application/octet-stream'});
   if(window.showSaveFilePicker){
     try{
       const handle = await window.showSaveFilePicker({
         suggestedName: fileName,
-        types: [{ description: 'JSON Backup', accept: {'application/json': ['.json']} }]
+        types: [{ description: 'X-Wallet backup', accept: {'application/octet-stream': ['.mmbak']} }]
       });
       const writable = await handle.createWritable();
       await writable.write(blob);
@@ -330,7 +332,7 @@ async function triggerEasyDriveSave(jsonStr, fileName){
   a.href = URL.createObjectURL(blob);
   a.download = fileName;
   a.click();
-  toast('تم تنزيل ملف النسخة الاحتياطية ✓');
+  toast('تم تنزيل ملف النسخة الاحتياطية .mmbak ✓');
 }
 
 async function checkScheduledDriveBackupOnBoot(){
