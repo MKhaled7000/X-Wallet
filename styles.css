@@ -8596,3 +8596,318 @@ html[data-theme][data-mode] body #statementFullModal .mm-stats-card .mm-stat-box
 html[data-theme][data-mode] body #statementFullModal .mm-stats-card .mm-stat-box b{font-size:12px!important;font-weight:300!important;line-height:1.25!important;transform:translateY(-3px)!important}
 /* 8) هيدر كشف الحساب: نفس فريمات الهيدر الجديدة (زر التعديل وشريط الشهر على الشمال). */
 html body #statementFullModal header.top .utb-ico-btn,html body #statementFullModal header.top .ym-stepper{height:37px!important;min-height:37px!important;border:1px solid var(--line2)!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important}
+
+/* =========================================================================
+   V15.3.256 (معاينة) — هوية هيدر واحدة + فريمات تتنفس
+   1) هيدر أي صفحة = هيدر السجل بالظبط (44px، حشو 2px 0 4px، خط فاصل 1px --line).
+   2) الفريمات النصية 40px بحشو 0 16px، وأزرار الحالة/الحسابات حشو أوسع.
+   3) في كشف الحساب والصفحات اللي فيها شريط شهر: الشهر أقصى الشمال،
+      والعنوان + أيقونة القلم على اليمين.
+   CSS فقط: مفيش أي تغيير في المنطق أو الأرقام.
+   ========================================================================= */
+/* 1) توحيد الهيدر مع هيدر السجل (نفس الارتفاع والحشو والخط الفاصل والخلفية) */
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,
+html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body #statementFullModal header.top,
+html body .modal header.unified-top-bar{
+  height:calc(var(--xw-frame-h) + 6px)!important;min-height:calc(var(--xw-frame-h) + 6px)!important;
+  max-height:calc(var(--xw-frame-h) + 6px)!important;
+  padding:2px 0 4px!important;margin:0 0 6px!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;
+  box-sizing:border-box!important;
+  background:color-mix(in srgb,var(--bg) 65%,transparent)!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+}
+/* 2) فريمات العنوان: 40px وحشو أوسع وخط أكبر زي عنوان السجل */
+html body .utb-left > .utb-tab-btn,
+html body #mainUnifiedHeader .utb-left > .utb-tab-btn,
+html body #mainUnifiedHeader #topActiveTabTitle.utb-tab-btn,
+html body #topActiveTabTitle.utb-tab-btn,
+html body .modal .utb-left > .utb-tab-btn,
+html body .modal .utb-left > span.utb-tab-btn,
+html body #qmHeaderTitle.utb-tab-btn,
+html body #stmtModalTitle.utb-tab-btn,
+html body #settingsSubModalTitle.utb-tab-btn,
+html body #financialToolsTitle.utb-tab-btn{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;max-height:var(--xw-frame-h)!important;
+  background:transparent!important;border:1px solid var(--line2)!important;border-radius:var(--xw-frame-r)!important;
+  box-shadow:none!important;padding:0 var(--xw-frame-px)!important;box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;max-width:210px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  font-size:15px!important;font-weight:400!important;color:var(--text)!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+/* 3) أزرار النوع: 40px وحشو أوسع */
+html body #quickModal .mm-type-tabs.qm-sym-tabs,
+html body #quickModal .mm-type-tabs{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;gap:8px!important;
+}
+html body #quickModal .mm-type-tabs.qm-sym-tabs > .mm-tab,
+html body #quickModal .mm-type-tabs.qm-sym-tabs .mm-tab{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;max-height:var(--xw-frame-h)!important;
+  padding:0 var(--xw-frame-px)!important;font-size:12.5px!important;box-sizing:border-box!important;
+  border-radius:var(--xw-frame-r)!important;
+}
+/* 4) أزرار الحسابات/البطاقات والقسم: حشو أوسع وارتفاع مريح */
+html body #qmBottomDock .qg-item{
+  min-height:var(--xw-frame-h)!important;padding:0 var(--xw-frame-px)!important;
+  border-radius:var(--xw-frame-r)!important;
+  font-size:12px!important;line-height:1.25!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+html body #qmBottomDock .quick-grid-head,
+html body #qmBottomDock .shaded-dock-head{padding:10px 16px!important}
+html body #qmBottomDock .qm-acc-grid-grouped{padding:8px 12px 12px!important}
+/* 5) كشف الحساب والصفحات اللي فيها شهر: الشهر أقصى الشمال والعنوان + القلم يمين */
+html body .modal .sheet > header.top:has(.ym-stepper) .utb-left,
+html body #statementFullModal header.top .utb-left{
+  order:2!important;margin:0!important;flex:0 0 auto!important;
+}
+html body .modal .sheet > header.top:has(.ym-stepper) .utb-right,
+html body #statementFullModal header.top .utb-right{
+  order:1!important;flex:1 1 auto!important;min-width:0!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin:0!important;
+}
+html body .modal .sheet > header.top:has(.ym-stepper) .utb-right .ym-stepper,
+html body #statementFullModal header.top .utb-right .ym-stepper{
+  order:-1!important;margin:0!important;height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+}
+html body .modal .sheet > header.top:has(.ym-stepper) .utb-right .utb-ico-btn,
+html body #statementFullModal header.top .utb-right .utb-ico-btn{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  width:var(--xw-frame-h)!important;min-width:var(--xw-frame-h)!important;
+}
+/* 4b) خلفية هيدر إضافة معاملة = خلفية هيدر السجل (ورا فريم الشهر) */
+html body #quickModal#quickModal header.top,
+html body #quickModal#quickModal .sheet.fullpage-sheet > header.top.top{
+  background:var(--bg)!important;
+  backdrop-filter:none!important;
+  margin-inline:-18px!important;
+  width:calc(100% + 36px)!important;
+  padding-inline:18px!important;
+  border-radius:0!important;
+}
+html body #quickModal#quickModal .sheet.fullpage-sheet{overflow:visible!important}
+html body #statementFullModal#statementFullModal header.top,
+html body #mainUnifiedHeader#mainUnifiedHeader.unified-top-bar{
+  height:calc(var(--xw-frame-h) + 6px)!important;
+  min-height:calc(var(--xw-frame-h) + 6px)!important;
+  max-height:calc(var(--xw-frame-h) + 6px)!important;
+}
+/* 4c) ترتيب هيدر كشف الحساب من اليمين: العنوان (Cash) الأول وبعده القلم على أقصى اليمين */
+html body #statementFullModal header.top{
+  justify-content:flex-start!important;column-gap:8px!important;
+}
+html body #statementFullModal header.top > .utb-right{display:contents!important}
+html body #statementFullModal header.top .utb-right .ym-stepper{
+  order:0!important;margin-inline-start:0!important;margin-inline-end:auto!important;
+}
+html body #statementFullModal header.top .utb-left{order:1!important;margin:0!important}
+html body #statementFullModal header.top .utb-right .utb-ico-btn{order:2!important;margin:0!important}
+/* 5b) الصفحات الفرعية (drill): العنوان + سهم الرجوع يمين، والشهر والأيقونات شمال */
+html body #mainUnifiedHeader[data-drill="1"] .utb-left{
+  order:2!important;margin-inline-start:auto!important;margin-inline-end:0!important;
+}
+html body #mainUnifiedHeader[data-drill="1"] .utb-right{
+  order:1!important;margin-inline-start:0!important;
+}
+html body #mainUnifiedHeader[data-drill="1"] .utb-right .ym-stepper{order:-1!important;margin:0!important}
+html body #mainUnifiedHeader[data-drill="1"] .utb-right :is(.xw-ico-frame,.ym-stepper,.utb-ico-btn){
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+}
+html body #mainUnifiedHeader[data-drill="1"] .utb-right .utb-ico-btn{width:var(--xw-frame-h)!important;min-width:var(--xw-frame-h)!important}
+
+/* =========================================================================
+   V15.3.256b (معاينة) — توكن واحد للفريم: نفس الارتفاع والراديوس والحشو في كل حاجة
+   ========================================================================= */
+:root{
+  --xw-frame-h: 40px;   /* ارتفاع الفريم */
+  --xw-frame-r: 10px;   /* راديوس الفريم */
+  --xw-frame-px: 14px;  /* الحشو الأفقي */
+}
+
+/* 1) فريمات الهيدر: العنوان + الأيقونات + الشهر */
+html body .utb-tab-btn{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+}
+html body .utb-ico-btn,
+html body #mainUnifiedHeader .utb-ico-btn,
+html body .utb-right .utb-ico-btn{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  width:var(--xw-frame-h)!important;min-width:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;padding:0!important;
+}
+html body .xw-ico-frame{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+}
+html body .ym-stepper,
+html body .ym-stepper.ym-stepper.ym-stepper.ym-stepper,
+html body #mainUnifiedHeader#mainUnifiedHeader .ym-stepper,
+html body .modal .sheet > header.top .ym-stepper{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  max-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+}
+
+/* 2) تابات النوع */
+html body .mm-tab{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+}
+
+/* 3) مربعات الحسابات والبطاقات */
+html body .qg-item{
+  min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+  line-height:1.25!important;
+}
+
+/* 4) أزرار الفورم الأساسية */
+html body .modal button.primary,
+html body .modal .btn.primary,
+html body .sheet button.primary,
+html body .sheet .btn.primary,
+html body #quickModal button.primary,
+html body #qmBottomDock button.primary,
+html body button.primary,
+html body .btn.primary{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+}
+
+/* 5) أزرار صفحة المزيد / الإعدادات */
+html body #settings#settings#settings#settings .more-menu-row{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+}
+
+/* 6) كروت القوائم: نفس الراديوس */
+html body .day-group,
+html body .wallet-table-head,
+html body .qm-form-scroll,
+html body .qm-bottom-dock{
+  border-radius:var(--xw-frame-r)!important;
+}
+
+/* 6c) صفوف القوائم: نفس ارتفاع الفريم */
+html body #analytics#analytics .listitem{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  padding-block:0!important;
+}
+html body #wallet#wallet .wallet-table-head{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  padding-block:0!important;
+}
+
+/* 6e) V15.3.256: مربعات الحسابات/الفئات — ارتفاع وراديوس التوكِن، لكن الحشو الأفقي 10px
+   لأن الاسم زي «Fawry - Debit» ما بيسعش 3 أعمدة بحشو 14px (كان بيلفّ سطرين) */
+html body #qmBottomDock .qg-item,
+html body #quickModal .qg-item{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding-inline:10px!important;
+  white-space:nowrap!important;
+}
+
+/* 6f) V15.3.256: زر الحفظ (بيظهر لما الفورم يكتمل) — نفس التوكِن */
+html body #quickModal#quickModal .actions button.primary,
+html body #quickModal#quickModal .qm-mid-actions button.primary,
+html body #qmBottomDock#qmBottomDock button.primary{
+  height:var(--xw-frame-h)!important;min-height:var(--xw-frame-h)!important;
+  border-radius:var(--xw-frame-r)!important;
+  padding:0 var(--xw-frame-px)!important;
+}
+
+/* 7) V15.3.256c: فريم الهيدر 46px (استثناء وحيد في الارتفاع) وحشو الهيدر متساوي فوق/تحت */
+:root{--xw-hdr-h:46px}
+
+/* 7a) الهيدرات: الارتفاع = 46 فريم + 4 فوق + 4 تحت = 54 */
+html body #mainUnifiedHeader#mainUnifiedHeader.unified-top-bar,
+html body #statementFullModal#statementFullModal header.top,
+html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,
+html body :is(#salaryModal,#catsManagerModal,#financialToolsModal,#planItemsModal,#aboutAppModal) .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body .modal header.unified-top-bar{
+  height:calc(var(--xw-hdr-h) + 8px)!important;
+  min-height:calc(var(--xw-hdr-h) + 8px)!important;
+  max-height:calc(var(--xw-hdr-h) + 8px)!important;
+  padding:4px 0!important;
+}
+
+/* 7b) كل فريمات الهيدر على 46 (العنوان/الشهر/أيقونات) */
+html body :is(#mainUnifiedHeader,#statementFullModal header.top,header.top) :is(.utb-tab-btn,.ym-stepper,.xw-ico-frame,.utb-ico-btn){
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+}
+html body :is(#mainUnifiedHeader,#statementFullModal header.top,header.top) .utb-ico-btn{
+  width:var(--xw-hdr-h)!important;
+  min-width:var(--xw-hdr-h)!important;
+}
+
+/* 7c) فرض فريم 46 على فريمات الهيدر في السجل/كشف الحساب/إضافة معاملة (قواعد قديمة كانت بتغلب) */
+html body #mainUnifiedHeader#mainUnifiedHeader :is(.utb-tab-btn,.ym-stepper,.xw-ico-frame,.utb-ico-btn),
+html body #statementFullModal#statementFullModal header.top :is(.utb-tab-btn,.ym-stepper,.xw-ico-frame,.utb-ico-btn),
+html body #quickModal#quickModal header.top .utb-tab-btn,
+html body #settingsSubModal#settingsSubModal header.top .utb-tab-btn,
+html body .modal.fullpage-modal.fullpage-modal .sheet > header.top .utb-tab-btn{
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+}
+html body #mainUnifiedHeader#mainUnifiedHeader .utb-ico-btn,
+html body #statementFullModal#statementFullModal header.top .utb-ico-btn{
+  width:var(--xw-hdr-h)!important;
+  min-width:var(--xw-hdr-h)!important;
+}
+
+/* 8) V15.3.256d: كارتَي إضافة معاملة بعرض الصفحة (نفس حدود فريم الهيدر) + كارت الفورم ياخد الارتفاع الفاضي */
+html body #quickModal#quickModal #qmUpperScroll.qm-form-scroll,
+html body #quickModal#quickModal #qmBottomDock.qm-bottom-dock{
+  margin-inline:0!important;
+}
+html body #quickModal#quickModal #qmScrollArea.qm-scroll-area{
+  padding-bottom:0!important;
+}
+html body #quickModal#quickModal #qmUpperScroll.qm-form-scroll{
+  height:100%!important;
+  margin-bottom:0!important;
+  min-height:min-content!important;
+  justify-content:flex-start!important;
+}
+html body #quickModal#quickModal #qmUpperScroll.qm-form-scroll > .c-row{
+  flex:0 0 auto!important;
+  min-height:48px!important; /* 47 (الأصلي) + درجة واحدة */
+}
+/* المساحة الزيادة كلها في بند الوصف */
+html body #quickModal#quickModal #qmUpperScroll.qm-form-scroll > #qmDescRow.qm-lower-desc-section{
+  flex:1 1 auto!important;
+  min-height:48px!important;
+  align-items:flex-start!important;
+}
+html body #quickModal#quickModal #qmDescRow.qm-lower-desc-section .qm-desc-textarea,
+html body #quickModal#quickModal #qmDescRow.qm-lower-desc-section textarea{
+  height:100%!important;
+  min-height:100%!important;
+  max-height:none!important;
+  align-self:stretch!important;
+}
+
+/* 8b) إيقاع رأسي متساوي في إضافة معاملة: 8px بين الهيدر والتابات وبينها وبين الكارت */
+html body #quickModal#quickModal header.top.top{
+  margin-bottom:8px!important;
+}
+html body #quickModal#quickModal .mm-type-tabs{
+  margin-bottom:8px!important;
+}
