@@ -360,20 +360,12 @@ async function checkScheduledDriveBackupOnBoot(){
 }
 
 function openFilePicker(id){ const e=document.getElementById(id); if(e){ e.value=''; e.click(); } }
+/* The app's own backup file is an .mmbak: a plain Money Manager database written
+   by mmbak.js, so Money Manager can open it too. The password-encrypted JSON
+   document (backup.js) still backs the cloud backup, which carries everything. */
 async function backup(){
   try{
-    const cleanJson = await createBackupDocument(state);
-    const blob = new Blob([cleanJson], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'x-wallet-backup-' + today() + '.json';
-    anchor.click();
-    setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    state.prefs = state.prefs || {};
-    state.prefs.lastBackupDate = today();
-    persist();
-    toast('تم تصدير النسخة الاحتياطية بنجاح ✓');
+    await exportMmbakBackup();
   }catch(err){
     toast(err?.message || 'تعذر إنشاء ملف النسخة الاحتياطية');
   }
@@ -430,13 +422,20 @@ function restoreBackupText(rawText, source){
   });
 }
 
-function restore(e){
+async function restore(e){
   const file = e?.target?.files?.[0];
   if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>restoreBackupText(String(reader.result || ''), 'الملف');
-  reader.onerror = ()=>toast('تعذرت قراءة ملف النسخة الاحتياطية');
-  reader.readAsText(file);
+  try{
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    /* an .mmbak — the app's own backup, or one from Money Manager itself, raw
+       SQLite or ZIP-wrapped — replaces the wallet's financial data. */
+    if(typeof mmbakIsSqlite === 'function' && (mmbakIsSqlite(bytes) || mmbakIsZip(bytes))){
+      return importMmbakFile(file);
+    }
+    restoreBackupText(new TextDecoder().decode(bytes), 'الملف');
+  }catch(err){
+    toast(err?.message || 'تعذرت قراءة ملف النسخة الاحتياطية');
+  }
 }
 
 let _latestRemoteVer = '';

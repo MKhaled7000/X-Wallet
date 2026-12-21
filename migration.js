@@ -27,11 +27,18 @@ function mmIsValidCalendarDate(ds){
   const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
   return d<=days[mo-1];
 }
-function mmDefaultType(name, currency, isCardGroup){
+/* Money Manager's own account-group types (ASSETGROUP.TYPE). */
+const MM_GROUP_TYPE_TO_APP = {1:'bank',2:'card',3:'wallet',4:'bank',5:'bank',6:'prepaid',7:'bank',8:'bank',9:'bank',10:'bank',11:'cash'};
+function mmDefaultType(name, currency, isCardGroup, groupType){
   /* card classification comes from the file (ZDATA1 limit / card
      group), never from the account name — renaming a card must not turn it
      into a bank account. The user can still override in the preview. */
   if(isCardGroup) return 'card';
+  /* the group the account sits in is how Money Manager itself says what an
+     account is, so it wins over the name; the name is the fallback for files
+     without groups. */
+  const byGroup = MM_GROUP_TYPE_TO_APP[Number(groupType)];
+  if(byGroup) return byGroup;
   if(/cash|كاش/i.test(String(name||''))) return 'cash';
   if(/vodafone|wallet|wechat|alipay|instapay|محفظ/i.test(String(name||''))) return 'wallet';
   return 'bank';
@@ -145,22 +152,24 @@ async function mmbakSourceFingerprint(arrayBuffer){
   const digest=await window.crypto.subtle.digest('SHA-256',new Uint8Array(arrayBuffer));
   return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-function readMmbak(ev){
-  let file = ev.target.files && ev.target.files[0]; if(!file) return;
+/* Reads a .mmbak the user picked (raw SQLite, or a ZIP-wrapped one) and shows the
+   same preview/commit flow the importer has always used. This is the app's normal
+   restore path now: an .mmbak file needs no separate "import from Money Manager"
+   screen. */
+async function importMmbakFile(file){
+  if(!file) return;
   const dtBox = document.getElementById('mmDateRangeBox'); if(dtBox) dtBox.style.display = 'flex';
-  let out = document.getElementById('mmbakPreview'); out.textContent = 'جارٍ قراءة النسخة والعملات والأقسام…';
-  if(!window.initSqlJs){ out.textContent = 'مكتبة قراءة النسخة غير متاحة. تحقق من اتصال الإنترنت ثم أعد تحميل التطبيق.'; return; }
-  if(!Number.isFinite(Number(file.size))||file.size<16||file.size>150*1024*1024){out.textContent='حجم ملف Money Manager غير صالح أو أكبر من 150 ميجابايت.';return;}
-  let reader = new FileReader();
-  reader.onload = async e => {
-    let db=null;
-    try{
-      const buffer=e.target.result;
-      const header=new TextDecoder().decode(new Uint8Array(buffer,0,16));
-      if(header!=='SQLite format 3\u0000') throw new Error('الملف ليس قاعدة SQLite صالحة بصيغة Money Manager');
-      const sourceFingerprint=await mmbakSourceFingerprint(buffer);
+  const out = document.getElementById('mmbakPreview');
+  if(out) out.textContent = 'جارٍ قراءة النسخة والعملات والأقسام…';
+  if(!window.initSqlJs){ if(out) out.textContent = 'مكتبة قراءة النسخة غير متاحة. تحقق من اتصال الإنترنت ثم أعد تحميل التطبيق.'; return; }
+  if(!Number.isFinite(Number(file.size))||file.size<16||file.size>150*1024*1024){if(out) out.textContent='حجم ملف النسخة غير صالح أو أكبر من 150 ميجابايت.';return;}
+  let db=null;
+  try{
+      const buffer=await file.arrayBuffer();
+      const sqliteBytes=await mmbakExtractSqlite(buffer);
+      const sourceFingerprint=await mmbakSourceFingerprint(sqliteBytes);
       let SQL = await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f});
-      db = new SQL.Database(new Uint8Array(buffer));
+      db = new SQL.Database(sqliteBytes);
 
       let currencyMap = Object.create(null); /* keyed by currency uid/code from file */
       let fxSummary = [];
@@ -211,6 +220,7 @@ function readMmbak(ev){
       }catch(err){ console.warn('MM CURRENCY parse:', err); currencyTableWarning = xwPick('تعذّرت قراءة جدول العملات (CURRENCY) من الملف؛ الحسابات بعملة غير معروفة ستُستبعد ولن تُحوَّل ١:١ إلى جنيه.', 'The currency table (CURRENCY) could not be read from the file; accounts in an unknown currency are excluded and are not converted 1:1 to EGP.'); }
 
       let cardGroupIds = new Set();
+      const groupTypeById = Object.create(null);
       try{
         const tables = (db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values||[]).map(x=>String(x[0]));
         const grpTable = tables.find(tn=>/^ASSETGROUP$/i.test(tn)) || tables.find(tn=>/asset_?group/i.test(tn));
@@ -227,7 +237,7 @@ function readMmbak(ev){
             /* a card group is TYPE=2 in the file only — never the
                group name, so a TYPE=3 group with "card" in its name does not
                turn its accounts into credit cards. */
-            if(gid && gtp === 2) cardGroupIds.add(gid);
+            if(gid){ groupTypeById[gid] = gtp; if(gtp === 2) cardGroupIds.add(gid); }
           }
         }
       }catch(_){}
@@ -294,10 +304,10 @@ function readMmbak(ev){
           const hasLimitSignal = parsedLim > 0 || /limit\s*=/i.test(String(r[8]||''));
           const isCardGrp = hasLimitSignal || Number(r[5]) === 1 || Number(r[5]) === 2;
           const isHiddenAsset = [1,'1','Y','YES','TRUE'].includes(typeof r[10]==='string'?r[10].trim().toUpperCase():r[10]);
-          return [r[0], String(r[1]||'').trim(), r[2], Number(r[3])||0, isCardGrp, Number(r[6])||3, parsedLim, isHiddenAsset];
+          return [r[0], String(r[1]||'').trim(), r[2], Number(r[3])||0, isCardGrp, Number(r[6])||3, parsedLim, isHiddenAsset, groupTypeById[String(r[4]??'').trim()]];
         });
       }catch(_){
-        assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0,false]);
+        assets = (db.exec("SELECT uid,NIC_NAME,currencyUid FROM ASSETS")[0]?.values||[]).map(r=>[r[0],r[1],r[2],0,false,3,0,false,undefined]);
       }
 
       let catInfoMap = Object.create(null); /* keyed by uid/category name — no prototype */
@@ -381,8 +391,20 @@ function readMmbak(ev){
         tagCol ? `"${tagCol}"` : "''"
       ].join(',');
 
+      /* X-Wallet's own table: the plan, the commitments and instalment plans,
+         which Money Manager has no place for. A file from Money Manager itself
+         has no such table and simply imports without them. */
+      let extra = null;
+      try{
+        const hasExtra = (db.exec("SELECT name FROM sqlite_master WHERE type='table' AND lower(name)='x_wallet_extra'")[0]?.values||[]).length > 0;
+        if(hasExtra){
+          const row = db.exec("SELECT VALUE FROM x_wallet_extra WHERE NAME='wallet-extras' LIMIT 1")[0]?.values?.[0];
+          if(row && row[0]) extra = JSON.parse(String(row[0]));
+        }
+      }catch(err){ console.warn('X-Wallet extras:', err); }
+
       const _amtAccSel = ioCols.some(c=>/^AMOUNT_ACCOUNT$/i.test(c)) ? '"AMOUNT_ACCOUNT"' : "''";
-      let tx = db.exec(`SELECT uid,assetUid,toAssetUid,ZDATE,DO_TYPE,ZMONEY,ZCONTENT,ctgUid,currencyUid,WDATE,txUidTrans,${extraSel},${_amtAccSel} FROM INOUTCOME WHERE COALESCE(IS_DEL,0)=0 ORDER BY CASE WHEN DO_TYPE='3' THEN 0 ELSE 1 END`)[0]?.values || [];
+      let tx = db.exec(`SELECT uid,assetUid,toAssetUid,ZDATE,DO_TYPE,ZMONEY,ZCONTENT,ctgUid,currencyUid,WDATE,txUidTrans,${extraSel},${_amtAccSel} FROM INOUTCOME WHERE COALESCE(IS_DEL,0)=0 AND DO_TYPE<>'4' ORDER BY CASE WHEN DO_TYPE='3' THEN 0 ELSE 1 END`)[0]?.values || [];
       // Compute real balance per active asset from INOUTCOME (including DO_TYPE 0,1,3,4,7,8)
       const assetNetRaw = new Map(); /* keyed totals use a Map, not a plain object */
       try{
@@ -409,9 +431,9 @@ function readMmbak(ev){
         const computedBal = _mmHasBalCol
           ? round2(Number(a[3])||0)
           : round2((Number(a[3])||0) + (assetNetRaw.get(String(a[0]))||0));
-        return [a[0], a[1], a[2], computedBal, a[4], a[5], a[6], !!a[7]];
+        return [a[0], a[1], a[2], computedBal, a[4], a[5], a[6], !!a[7], a[8]];
       });
-      mmPending = {assets, tx, catInfoMap, expTree, incTree, currencyMap, currencyTableWarning, skippedAssets, sourceFingerprint,fileName:String(file.name||'Money Manager backup').slice(0,160)};
+      mmPending = {assets, tx, catInfoMap, expTree, incTree, currencyMap, currencyTableWarning, skippedAssets, sourceFingerprint, extra, fileName:String(file.name||'Money Manager backup').slice(0,160)};
 
       const totalCats = Object.keys(expTree).length + Object.keys(incTree).length;
       const totalSubs = Object.values(expTree).reduce((s,a)=>s+a.length,0) + Object.values(incTree).reduce((s,a)=>s+a.length,0);
@@ -426,22 +448,112 @@ function readMmbak(ev){
       const noRateNote = noRateAssets.length ? `<details class="fold" style="margin:4px 0"><summary style="font-size:.75rem;color:var(--red);cursor:pointer">${xwPick('تم استبعاد '+noRateAssets.length+' حساب لعملة غير معروفة أو من غير سعر صرف في الملف', noRateAssets.length+' accounts excluded: unknown currency or no exchange rate in the file')}</summary><div style="font-size:.72rem;color:var(--muted);padding:4px 2px">${esc(noRateAssets.map(x=>x.name+' '+xwPick('(عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)','(currency '+x.code+' unknown or has no exchange rate in the file — excluded)')).join(xwPick('، ', ', ')))}</div></details>` : '';
       const accListHtml = assets.map((a,i)=>{
           const cInfo = detectCurrencyCodeAndRate(a[2], currencyMap);
-          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':'disabled'}><div><b style="font-size:.78rem">${esc(a[1]||xwPick('حساب','Account'))}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · ${xwPick('رصيد: ','Balance: ')}${esc(String(a[3]??0))}</small>${cInfo.supported?'':`<small style="display:block;color:var(--red);font-size:.66rem">${xwPick('عملة '+cInfo.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد من الاستيراد','Currency '+cInfo.code+' is unknown or has no exchange rate in the file — excluded from the import')}</small>`}${a[7]?`<small style="display:block;color:var(--muted);font-size:.66rem">${xwPick('مخفي في Money Manager — سيُستورد مخفياً','Hidden in Money Manager — will be imported hidden')}</small>`:''}${a[4]?`<small style="display:block;color:var(--muted);font-size:.66rem">${xwPick('بطاقة ائتمان · الحد من الملف: ','Credit card · Limit from file: ')}${(Number(a[6])||0)>0?esc(String(a[6])):xwPick('غير موجود في الملف','Not in file')}${xwPick(' · المديونية: ',' · Debt: ')}${esc(String(Math.abs(Number(a[3])||0)))}</small>`:''}${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4]) : 'skip')}</div></div>`;
+          return `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="mmasset" value="${i}" ${cInfo.supported?'checked':'disabled'}><div><b style="font-size:.78rem">${esc(a[1]||xwPick('حساب','Account'))}</b><small style="display:block;color:var(--muted);font-size:.66rem">${esc(cInfo.code)} · ${xwPick('رصيد: ','Balance: ')}${esc(String(a[3]??0))}</small>${cInfo.supported?'':`<small style="display:block;color:var(--red);font-size:.66rem">${xwPick('عملة '+cInfo.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد من الاستيراد','Currency '+cInfo.code+' is unknown or has no exchange rate in the file — excluded from the import')}</small>`}${a[7]?`<small style="display:block;color:var(--muted);font-size:.66rem">${xwPick('مخفي في Money Manager — سيُستورد مخفياً','Hidden in Money Manager — will be imported hidden')}</small>`:''}${a[4]?`<small style="display:block;color:var(--muted);font-size:.66rem">${xwPick('بطاقة ائتمان · الحد من الملف: ','Credit card · Limit from file: ')}${(Number(a[6])||0)>0?esc(String(a[6])):xwPick('غير موجود في الملف','Not in file')}${xwPick(' · المديونية: ',' · Debt: ')}${esc(String(Math.abs(Number(a[3])||0)))}</small>`:''}${mmTypeSelect(i, cInfo.supported ? mmDefaultType(a[1],a[2],!!a[4],a[8]) : 'skip')}</div></div>`;
         }).join('');
 
-      out.innerHTML = `<p class="hint">${xwPick('تم العثور على ','Found ')}<b>${assets.length}</b> ${xwPick('حساب وبطاقة، ','accounts and cards, ')}<b>${tx.length}</b> ${xwPick('حركة، ','transactions, ')}<b>${totalCats}</b> ${xwPick('قسم رئيسي، و','main categories, and ')}<b>${totalSubs}</b> ${xwPick('قسم فرعي','subcategories')}</p>` +
+      /* restoring an .mmbak onto a wallet that already has data adds to it;
+         say so before the user presses استيراد. */
+      const extrasNote = extra
+        ? `<div class="hint" style="color:var(--mint)">${xwPick('الملف فيه كمان الخطة والالتزامات والأقساط، وهترجع مع الاسترجاع.','This file also carries the plan, commitments and instalment plans; they come back with the restore.')}</div>`
+        : '';
+      const existingDataNote = ((state.accounts||[]).length || (state.transactions||[]).length)
+        ? `<div class="hint" style="color:#ffbd69">${xwPick('عندك بيانات بالفعل: الاستيراد هيستبدل الحسابات والكروت والحركات والأقساط الحالية بمحتوى الملف، ونقطة استعادة بتتحفظ قبلها.','This wallet already has data: importing replaces the current accounts, cards, transactions and instalments with the file, after saving a restore point.')}</div>`
+        : '';
+      out.innerHTML = extrasNote + existingDataNote + `<p class="hint">${xwPick('تم العثور على ','Found ')}<b>${assets.length}</b> ${xwPick('حساب وبطاقة، ','accounts and cards, ')}<b>${tx.length}</b> ${xwPick('حركة، ','transactions, ')}<b>${totalCats}</b> ${xwPick('قسم رئيسي، و','main categories, and ')}<b>${totalSubs}</b> ${xwPick('قسم فرعي','subcategories')}</p>` +
         currencyWarningNote + fxNote + skippedNote + noRateNote +
         `<label style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mint);margin:8px 0;cursor:pointer;direction:rtl;text-align:right"><input type="checkbox" id="mmReplaceCatsChk" checked><span>مطابقة واستبدال الأقسام بأقسام Money Manager وتحديث المعاملات</span></label>` +
         `<details class="fold" style="margin:8px 0"><summary><span class="ic-txt"><i>☑</i><span>${xwPick('تحديد الحسابات','Select accounts')} (${assets.length})</span></span><span class="fold-arrow">▼</span></summary><div class="fold-body" style="padding:4px 10px">${accListHtml}</div></details>` +
-        `<button type="button" class="mm-import-outline-btn" onclick="commitMmbakDirect()">استيراد</button>`;
-    }catch(err){ out.textContent = xwPick('تعذر قراءة الملف: ','Could not read the file: ') + (err?.message||err); mmPending=null; }
-    finally{try{db?.close();}catch(_){}}
-  };
-  reader.onerror=()=>{out.textContent=xwPick('تعذرت قراءة ملف Money Manager من الجهاز.','Could not read the Money Manager file from the device.');};
-  reader.readAsArrayBuffer(file);
+        `<button type="button" class="mm-import-outline-btn" onclick="commitMmbakRestore()">استرجاع</button>`;
+  }catch(err){ if(out) out.textContent = xwPick('تعذر قراءة الملف: ','Could not read the file: ') + (err?.message||err); mmPending=null; }
+  finally{try{db?.close();}catch(_){}}
 }
 
-async function commitMmbakDirect(){
+/* Restores the plan, the commitments and the instalment plans that travel in
+   the file's own x_wallet_extra table, remapping the card/account ids the
+   import just created. */
+function mmbakApplyExtras(extra, ctx){
+  if(!extra || typeof extra !== 'object') return 0;
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const cardIdOf = uid => {
+    const card = ctx.cardMap.get(String(uid || ''));
+    return card ? card.id : null;
+  };
+  const accountIdOf = uid => ctx.map.get(String(uid || '')) || null;
+  let applied = 0;
+  if(extra.plan && typeof extra.plan === 'object'){
+    state.planConfig = extra.plan.config && typeof extra.plan.config === 'object' ? copy(extra.plan.config) : {};
+    state.planMonths = extra.plan.months && typeof extra.plan.months === 'object' ? copy(extra.plan.months) : {};
+    state.planGrid = (extra.plan.grid && Array.isArray(extra.plan.grid.cols) && Array.isArray(extra.plan.grid.rows)) ? copy(extra.plan.grid) : null;
+    applied++;
+  }
+  if(Array.isArray(extra.commitments)){ state.commitments = copy(extra.commitments); applied++; }
+  if(Array.isArray(extra.commitmentPayments)){ state.commitmentPayments = copy(extra.commitmentPayments); applied++; }
+  if(Array.isArray(extra.cardOps)){
+    const ops = [];
+    for(const op of extra.cardOps){
+      const cardId = cardIdOf(op?.cardUid);
+      if(!cardId) continue;
+      const row = copy(op);
+      delete row.cardUid;
+      row.cardId = cardId;
+      ops.push(row);
+    }
+    state.cardOps = ops;
+    /* the balance in ASSETS already includes what these instalments owe */
+    for(const card of (state.cards||[])){
+      const owed = typeof cardOpsOutstandingFor === 'function' ? cardOpsOutstandingFor(card.id) : 0;
+      if(owed) card.balance = round2((Number(card.balance)||0) - owed);
+    }
+    applied++;
+  }
+  if(Array.isArray(extra.cardPayments)){
+    const rows = [];
+    for(const payment of extra.cardPayments){
+      const row = copy(payment);
+      delete row.cardUid;
+      row.cardId = cardIdOf(payment?.cardUid) || null;
+      if(row.accountId) row.accountId = accountIdOf('xwa-' + String(row.accountId)) || row.accountId;
+      rows.push(row);
+    }
+    state.cardPayments = rows;
+    applied++;
+  }
+  if(extra.salary && typeof extra.salary === 'object'){
+    state.salaryConfig = extra.salary.config && typeof extra.salary.config === 'object' ? copy(extra.salary.config) : {};
+    state.salaryMonths = extra.salary.months && typeof extra.salary.months === 'object' ? copy(extra.salary.months) : {};
+    applied++;
+  }
+  for(const key of ['budgets','goals','goalMovements','recurringRules']){
+    if(Array.isArray(extra[key])){ state[key] = copy(extra[key]); applied++; }
+  }
+  if(extra.prefs && typeof extra.prefs === 'object'){
+    state.prefs = state.prefs || {};
+    for(const key of ['lang','userName','defaultAccount']){
+      if(extra.prefs[key] !== undefined) state.prefs[key] = extra.prefs[key];
+    }
+    applied++;
+  }
+  return applied;
+}
+
+/* Restoring a file replaces the wallet's financial data, so the user confirms it
+   first. A file with X-Wallet's own table brings the plan and the commitments
+   back too; a plain Money Manager file leaves them as they are. */
+function commitMmbakRestore(){
+  if(!mmPending) return;
+  const withExtras = !!mmPending.extra;
+  showAppConfirm(
+    'استرجاع من ملف',
+    withExtras
+      ? 'الحسابات والكروت والحركات والأقسام الحالية هتتمسح وتتحل مكانها محتويات الملف، ومعاها الخطة والالتزامات والأقساط والإعدادات اللي في النسخة. نقطة استعادة بتتحفظ قبلها.'
+      : 'الحسابات والكروت والحركات والأقسام الحالية هتتمسح وتتحل مكانها محتويات الملف. الخطة والالتزامات مش موجودة في ملفات ماني مانجير وهتفضل زي ما هي. نقطة استعادة بتتحفظ قبلها.',
+    ()=>commitMmbakDirect({replace:true}),
+    true
+  );
+}
+
+async function commitMmbakDirect(options){
+  const replace = options?.replace !== false;
   if(!mmPending) return;
   const currentPending=mmPending;
   let chosen=[...document.querySelectorAll('.mmasset:checked')].map(x=>Number(x.value));
@@ -449,7 +561,7 @@ async function commitMmbakDirect(){
   chosen=chosen.filter(i=>{
     const a=currentPending.assets[i];if(!a)return false;
     const cInfo=detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{});
-    const selectedType=document.querySelector(`.mmtype[data-index="${i}"]`)?.value||mmDefaultType(a[1],a[2],!!a[4]);
+    const selectedType=document.querySelector(`.mmtype[data-index="${i}"]`)?.value||mmDefaultType(a[1],a[2],!!a[4],a[8]);
     return cInfo.supported&&selectedType!=='skip';
   });
   if(!chosen.length) return toast('لا توجد حسابات قابلة للاستيراد. راجع العملة وسعر الصرف ونوع الحساب.');
@@ -459,7 +571,7 @@ async function commitMmbakDirect(){
   const fingerprint=String(currentPending.sourceFingerprint||'');
   const importKey=[fingerprint||'unfingerprinted',chosen.map(i=>String(currentPending.assets[i]?.[0]??'')).sort().join(','),from,dateTo,replaceCats?'replace-cats':'merge-cats'].join('|');
   state.importBatches=Array.isArray(state.importBatches)?state.importBatches:[];
-  if(state.importBatches.some(x=>x.importKey===importKey)) return toast('تم استيراد هذا الملف بنفس الحسابات والفترة والإعدادات من قبل؛ لم تتم إضافة بيانات مكررة');
+  if(!replace && state.importBatches.some(x=>x.importKey===importKey)) return toast('تم استيراد هذا الملف بنفس الحسابات والفترة والإعدادات من قبل؛ لم تتم إضافة بيانات مكررة');
   let previousState;
   try{
     if(typeof flushLiveDatabaseWrites==='function') await flushLiveDatabaseWrites();
@@ -468,6 +580,15 @@ async function commitMmbakDirect(){
     const rollbackSnapshots=Array.isArray(_autoSnapshotsMemory)?JSON.parse(JSON.stringify(_autoSnapshotsMemory)):[];
     state=JSON.parse(JSON.stringify(previousState));
     state.importBatches=Array.isArray(state.importBatches)?state.importBatches:[];
+    /* a restore replaces what Money Manager can describe; everything else
+       (plan, commitments, goals, settings) is left untouched. */
+    if(replace){
+      state.accounts=[];state.cards=[];state.cardOps=[];state.cardPayments=[];
+      state.transactions=[];state.ledger=[];state.cancelledTransactions=[];
+      state.categories=[];state.incomeCategories=[];
+      state.categoryTree={expense:{},income:{}};
+      state.categoryTombstones={expense:{main:[],sub:{}},income:{main:[],sub:{}}};
+    }
 
     if(replaceCats&&(Object.keys(currentPending.expTree||{}).length||Object.keys(currentPending.incTree||{}).length)){
       state.categoryTree={expense:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.expTree||{}))),income:nullProtoCopy(JSON.parse(JSON.stringify(currentPending.incTree||{})))};
@@ -490,7 +611,7 @@ async function commitMmbakDirect(){
     for(const i of chosen){
       const a=currentPending.assets[i],name=String(a[1]||'حساب').trim(),currency=String(a[2]||'');
       const cInfo=detectCurrencyCodeAndRate(currency,currentPending.currencyMap||{});if(!cInfo.supported)continue;
-      const type=document.querySelector(`.mmtype[data-index="${i}"]`)?.value||mmDefaultType(name,currency,!!a[4]);if(type==='skip')continue;
+      const type=document.querySelector(`.mmtype[data-index="${i}"]`)?.value||mmDefaultType(name,currency,!!a[4],a[8]);if(type==='skip')continue;
       const openingEgp=round2((Number(a[3])||0)*cInfo.rate);
       if(type==='card'){
         const resolvedC=resolveMmbakCard(a,name,openingEgp,state.cards,newCards,fingerprint);
@@ -506,7 +627,7 @@ async function commitMmbakDirect(){
     const existingTxById=new Map(state.transactions.map(x=>[String(x.id),x]));
     const seen=new Set([...state.transactions,...state.ledger].map(x=>String(x.id)));
     let fxConvertedCount=0,duplicateCount=0,unsupportedCount=0,skippedCardCardCount=0,skippedCardIncomeCount=0,adjustCount=0;
-    let skippedZeroAmountCount=0,skippedUnknownTypeCount=0,skippedNonImportedAccountCount=0,skippedOutOfPeriodCount=0;
+    let skippedZeroAmountCount=0,skippedUnknownTypeCount=0,skippedNonImportedAccountCount=0,skippedOutOfPeriodCount=0,openingRowCount=0;
     for(const r of currentPending.tx){
       const [uid,asset,to,date,kind,money,content,cat,currency,wdate,txUidTrans,subCtgRaw,catNameRaw,descRaw,tagRaw,amtAccRaw]=r;
       const isFromCard=cardMap.has(asset);const isToCard=cardMap.has(to);if(!map.has(asset)&&!isFromCard){skippedNonImportedAccountCount++;continue;}
@@ -543,6 +664,19 @@ async function commitMmbakDirect(){
       }
       if(!mmIsValidCalendarDate(ds)||ds<from||ds>dateTo){skippedOutOfPeriodCount++;continue;}
       const mmTm=mmbakTimeOf(wdate,date,ds);
+      /* Money Manager's "Modify balance" row (ctgUid -4) changes an account's
+         balance; it is never income or expense. Our own .mmbak export writes an
+         account's opening balance as one of these rows, so it comes back as the
+         opening it was. */
+      if(String(cat??'').trim()==='-4'){
+        if(/^(رصيد افتتاحي|opening balance)$/i.test(String(content??'').trim())){openingRowCount++;continue;}
+        if(!isFromCard && map.has(asset)){
+          const signedDelta=String(kind)==='0'?n:-n;
+          adjustCount++;
+          state.ledger.push({id:'mm-'+(fingerprint?fingerprint.slice(0,12)+'-':'')+String(uid),type:'adjust',from:map.get(asset),delta:signedDelta,amount:n,date:ds,time:mmTm,note:String(content||'').trim()||'تسوية رصيد',description:String(descRaw||'').trim(),currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined});
+        }
+        continue;
+      }
       const t=String(kind)==='1'?'expense':String(kind)==='0'?'income':(String(kind)==='3'||String(kind)==='4')?'transfer':(String(kind)==='7'||String(kind)==='8')?'adjust':null;
       if(!t){skippedUnknownTypeCount++;continue;}
       const transferKey=t==='transfer'?String(txUidTrans||uid):'';
@@ -626,6 +760,9 @@ async function commitMmbakDirect(){
     if(newCards.length){ state.cards = state.cards || []; state.cards.push(...newCards); }
     state.transactions.push(...txs.filter(x=>x.type!=='transfer'));
     state.ledger.push(...txs.filter(x=>x.type==='transfer').map(x=>({id:x.id,type:'transfer',from:x.accountId,to:x.toAccountId,amount:x.amount,fee:0,date:x.date,time:x.time||'',note:x.title,description:x.description||'',currency:'EGP',importSource:'mmbak',importSourceFingerprint:fingerprint||undefined})));
+    /* The plan, commitments and instalment plans travel in the file's own
+       x_wallet_extra table; a Money Manager file has none of it. */
+    const extrasApplied = mmbakApplyExtras(currentPending.extra, { cardMap, map });
     // Exact mathematical calibration so accountBalance(a) matches Money Manager to the exact piaster!
     for(const a of newAccounts){
       const targetBal = targetBalancesByAccId.get(String(a.id)) || 0;
@@ -636,7 +773,7 @@ async function commitMmbakDirect(){
        reported after import too (count in the summary, names+reason on expand), not silently. */
     const noRateExcluded = (currentPending.assets||[]).filter(a=>!detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).supported)
       .map(a=>({name:String(a[1]||'حساب'), code:detectCurrencyCodeAndRate(a[2],currentPending.currencyMap||{}).code}));
-    const batch={id:uid('import-batch'),source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,skippedZeroAmountCount,skippedUnknownTypeCount,skippedNonImportedAccountCount,skippedOutOfPeriodCount,currencyTableWarning:currentPending.currencyTableWarning||'',dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
+    const batch={id:uid('import-batch'),extras:extrasApplied,source:'mmbak',fileName:currentPending.fileName||'Money Manager backup',sourceFingerprint:fingerprint,importKey,importedAt:new Date().toISOString(),accountCount:newAccounts.length,transactionCount:txs.length,duplicateCount,unsupportedCount,skippedAccounts:[...(currentPending.skippedAssets||[]).map(s=>s.name+' ('+s.reason+')'),...noRateExcluded.map(x=>x.name+' (عملة '+x.code+' غير معروفة أو من غير سعر صرف في الملف — مستبعد)')],skippedTransferCount,skippedCardCardCount,skippedCardIncomeCount,skippedZeroAmountCount,skippedUnknownTypeCount,skippedNonImportedAccountCount,skippedOutOfPeriodCount,currencyTableWarning:currentPending.currencyTableWarning||'',dateFrom:from,dateTo,selectedSourceAccountIds:chosen.map(i=>String(currentPending.assets[i][0])),categoriesReplaced:replaceCats};
     state.importBatches.unshift(batch);state.importBatches=state.importBatches.slice(0,100);
     /* sync again after imported transactions are in, before persisting,
        so a tombstoned category re-added by the import tree/tx loop does not
