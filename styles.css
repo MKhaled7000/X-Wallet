@@ -9003,3 +9003,9 @@ html[data-theme] body #qmBottomDock .qg-item.selected :is(span,small),
 html[data-theme] body #quickModal .qg-item.selected :is(span,small){
   color:var(--mint)!important;
 }
+
+/* 13) V15.3.258: خط الحقل نفسه (border-bottom بتاع الـinput) بيتشال — الخط السفلي بيبقى خط الصف بس */
+html body #quickModal .c-row :is(input,textarea){
+  border-bottom:0!important;
+  box-shadow:none!important;
+}
