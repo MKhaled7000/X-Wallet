@@ -8911,3 +8911,95 @@ html body #quickModal#quickModal header.top.top{
 html body #quickModal#quickModal .mm-type-tabs{
   margin-bottom:8px!important;
 }
+
+/* =========================================================================
+   V15.3.257 (معاينة) — إضافة معاملة: خلفية واحدة زي هيدر السجل + الصفين بنفس الارتفاع
+   + الصف المختار خط سفلي مش مربع
+   ========================================================================= */
+
+/* 10a) خلفية واحدة: شيت إضافة معاملة على لون الصفحة (كان شفاف فبيبان أفتح من الهيدر) */
+html body #quickModal#quickModal .sheet.fullpage-sheet{
+  background:var(--bg)!important;
+}
+html body #quickModal#quickModal header.top.top{
+  background:var(--bg)!important;
+}
+
+/* 10b) صف التابات بنفس ارتفاع صف العنوان (54) وأزرار التابات 46 زي فريمات الهيدر */
+html body #quickModal#quickModal .mm-type-tabs{
+  height:54px!important;
+  min-height:54px!important;
+  padding:4px 0!important;
+  background:var(--bg)!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  margin-bottom:8px!important;
+  align-items:center!important;
+}
+html body #quickModal#quickModal .mm-type-tabs > button{
+  height:46px!important;
+  min-height:46px!important;
+}
+
+/* 11) الصف المختار في أي قائمة (الحساب/القسم/التصنيفات): خط سفلي بعرض الصف نفسه
+   الخط بـ inset shadow مش border عشان الارتفاع والمسافات ما يتغيروش بين المختار وغير المختار */
+html[data-theme] body [id] .mm-cat-item.active,
+html[data-theme] body #quickModal .qm-bottom-dock .mm-cat-item.active{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:inset 0 -2px 0 0 var(--mint)!important;
+  color:var(--mint)!important;
+}
+html[data-theme] body [id] .mm-cat-item.active :is(span,small),
+html[data-theme] body #quickModal .qm-bottom-dock .mm-cat-item.active :is(span,small){
+  color:var(--mint)!important;
+}
+
+/* 11b) الحقول: الخط السفلي على الصف كله مش على الحقل نفسه (عشان الطول يبقى واحد في كل حاجة) */
+html body #quickModal .c-row.focused-row,
+html body #quickModal .c-row:focus-within{
+  box-shadow:inset 0 -2px 0 0 var(--mint)!important;
+}
+html body :is(input,textarea,select):focus,
+html body :is(input,textarea,select):focus-visible{
+  outline:none!important;
+  box-shadow:none!important;
+}
+
+/* 12) الحسابات/البطاقات: عمود واحد بعرض الدوك، وكل عنصر سطر سفلي بنفس الطول والسمك */
+html body #qmBottomDock #qmAccGrid,
+html body #qmBottomDock #qmToAccGrid{
+  padding-inline:11px!important;
+}
+html body #qmAccGrid .quick-grid,
+html body #qmToAccGrid .quick-grid{
+  grid-template-columns:1fr!important;
+  gap:0!important;
+  padding:0!important;
+}
+html body #qmBottomDock .qg-item,
+html body #quickModal .qg-item{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  justify-content:flex-start!important;
+  padding-inline:2px!important;
+  text-align:right!important;
+}
+html[data-theme] body #qmBottomDock .qg-item.selected,
+html[data-theme] body #quickModal .qg-item.selected{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:inset 0 -2px 0 0 var(--mint)!important;
+  color:var(--mint)!important;
+}
+html[data-theme] body #qmBottomDock .qg-item.selected :is(span,small),
+html[data-theme] body #quickModal .qg-item.selected :is(span,small){
+  color:var(--mint)!important;
+}
