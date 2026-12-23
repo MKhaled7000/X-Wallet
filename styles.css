@@ -1251,7 +1251,8 @@ input, textarea, [contenteditable="true"] {
   outline: none !important;
   direction: rtl;
 }
-.mm-inline-search-bar #btnClearSearch {
+.mm-inline-search-bar #btnClearSearch,
+.mm-inline-search-bar #btnClearStmtSearch {
   background: transparent;
   border: 0;
   color: var(--muted);
@@ -8830,7 +8831,7 @@ html body #qmBottomDock#qmBottomDock button.primary{
 }
 
 /* 7) V15.3.256c: فريم الهيدر 46px (استثناء وحيد في الارتفاع) وحشو الهيدر متساوي فوق/تحت */
-:root{--xw-hdr-h:46px}
+:root{--xw-hdr-h:38px}
 
 /* 7a) الهيدرات: الارتفاع = 46 فريم + 4 فوق + 4 تحت = 54 */
 html body #mainUnifiedHeader#mainUnifiedHeader.unified-top-bar,
@@ -9074,4 +9075,34 @@ html body #statementFullModal header.top .ym-stepper .step-arrow{
 }
 html body #statementFullModal header.top .ym-stepper .step-label{
   font-size:12px !important;
+}
+
+/* =========================================================================
+   V15.3.261 — سطر التاريخ في نافذة إضافة معاملة: فايض حقيقي بدل 0.3px.
+   قياس 360: الخانة 177.7 والوقت بينتهي عند 284.7 من حد 285. حشو الخانة نزل
+   من 8px لـ4px (+8px فايض). وعلى 320 (أصغر عرض) الوقت واليوم مش بيدخلوا
+   أصلاً (فايض -28.5px)، فبيتشال اسم اليوم والفواصل ويبقى التاريخ والوقت.
+   ========================================================================= */
+html body #qmDateRow #qmDateTrigger{
+  padding:0 4px !important;
+}
+@media (max-width:340px){
+  html body #qmDateRow #qmDateTrigger{
+    padding:0 2px !important;
+  }
+  html body #qmDateRow #qmDateTrigger>#qmDateWd,
+  html body #qmDateRow #qmDateTrigger .qm-dt-sep{
+    display:none !important;
+  }
+}
+
+/* =========================================================================
+   V15.3.261 — أيقونات هيدر كشف الحساب بنفس مقاس السجل + توحيد مقاس الأيقونات.
+   كان svg الكشف 16px والسجل 19px (القاعدة مكتوبة لـ#mainUnifiedHeader بس)،
+   وكانت أيقونة الفلترة أعرض من التانية (20×18 وحدة مقابل 17×17)، فبقت 17×17
+   زي القمر والبحث: كل أيقونة 19px صافي 13.46px مربّع.
+   ========================================================================= */
+html body #statementFullModal header.top .utb-ico-btn svg{
+  width:19px !important;
+  height:19px !important;
 }
