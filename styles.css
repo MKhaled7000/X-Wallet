@@ -9292,3 +9292,13 @@ html body #settings .more-menu-name{
   font-size:12px!important;
   font-weight:300!important;
 }
+
+/* =========================================================================
+   V15.3.266 — صفحة المزيد كان فيها سكرول أفقي 6px: ظل/خط الـ::after بتاع شريط
+   اسم التطبيق كان لسه بيتعوّض -18px على كارت على 12px (12+18 = 390+6). بقى
+   -12px بنفس الهامش، فمفيش أي سكرول أفقي.
+   ========================================================================= */
+html[data-theme][data-mode] body #settings .xw-more-app-strip.xw-more-app-strip::after{
+  left:calc(-1 * var(--xw-gutter))!important;
+  right:calc(-1 * var(--xw-gutter))!important;
+}
