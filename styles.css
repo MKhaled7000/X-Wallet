@@ -9209,3 +9209,38 @@ html body #settings .more-menu-name{
   font-size:11px!important;
   font-weight:300!important;
 }
+
+/* =========================================================================
+   V15.3.263 (مسودة — مستنية أمر محمد) — إصلاحات بعد نشر 262:
+   1) كشف الحساب مكانش بيسكرول خالص (موجود من 259/260، مش من 262): الفيد كان
+      overflow-y:visible وflex:0 0 auto جوه شيت overflow:hidden بارتفاع الشاشة،
+      فالمحتوى الطويل بيتقص ومفيش أي عنصر بيسكرول. الفيد بقى هو اللي بيسكرول.
+   2) تبويبات إضافة معاملة: قاعدة 54px بتغلبت بأعلى تحديد (2,1,2)، فالتوحيد
+      اتعاد بنفس التحديد القوي.
+   3) فريم كارتي المحفظة: تحديد أقوى (3 ids) عشان يغلب قاعدة الفريم.
+   ========================================================================= */
+html body #statementFullModal #stmtTransactionsFeed{
+  overflow-y:auto!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+html body #statementFullModal .sheet.fullpage-sheet{
+  overflow:hidden!important;
+}
+html body #quickModal#quickModal .mm-type-tabs.qm-sym-tabs{
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+  padding:0!important;
+}
+html body #quickModal#quickModal .mm-type-tabs.qm-sym-tabs > .mm-tab{
+  height:var(--xw-hdr-h)!important;
+  min-height:0!important;
+  font-size:12px!important;
+  font-weight:300!important;
+}
+html body #wallet #accountsSectionCard.wallet-section-card,
+html body #wallet #cardsSectionCard.wallet-section-card{
+  border:1px solid var(--line)!important;
+}
