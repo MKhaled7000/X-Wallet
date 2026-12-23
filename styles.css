@@ -9260,3 +9260,21 @@ html body #wallet #accountsSectionCard .wallet-section-body,
 html body #wallet #cardsSectionCard .wallet-section-body{
   padding:0 4px!important;
 }
+
+/* =========================================================================
+   V15.3.264 — إكمال بندين من 262 مانزلوش:
+   1) فريم كارت الحسابات وكارت البطاقات: قاعدة border بتتغلب (computed style
+      none) فالفريم بيتعمل بـ outline جوّه الكارت (outline-offset:-1px) — نفس
+      الشكل بالظبط ومن غير أي زيادة في الارتفاع.
+   2) اسم الحساب/البطاقة 11px/300: التحديد القديم كان بيتغلب، فبقى
+      html body #wallet #accountsList ... (اتأكد إنه بيدي 11px فعلاً).
+   ========================================================================= */
+html body #wallet .wallet-section-card.wallet-section-card{
+  outline:1px solid var(--line)!important;
+  outline-offset:-1px!important;
+}
+html body #wallet #accountsList .listitem .info b,
+html body #wallet #cardsList .listitem .info b{
+  font-size:11px!important;
+  font-weight:300!important;
+}
