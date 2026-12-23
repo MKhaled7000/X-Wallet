@@ -208,6 +208,19 @@ function mmbakExtrasDocument(wallet){
     commitments: w.commitments || [],
     commitmentPayments: w.commitmentPayments || [],
     cardOps: (w.cardOps||[]).map(o=>({ ...o, cardUid: cardUidOf(o.cardId) })),
+    /* V15.3.267: المستحق الحقيقي لكل بطاقة. ASSETS.BALANCE بيفضل «المتاح» عشان
+       ملفات ماني مانجير تفضل مقروءة، لكن البطاقة اللي حدها صفر/غير معروف
+       المتاح بتاعها بيطلع 0 فالدين بيضيع. هنا بنكتب الدين نفسه، والاستيراد
+       بيستخدمه لو موجود (ملفنا إحنا) وبيتجاهله في ملفات ماني مانجير. */
+    cards: (w.cards||[]).map(c=>({
+      uid: 'xwc-' + String(c.id),
+      name: String(c.name||''),
+      limit: round2(Number(c.limit)||0),
+      limitUnknown: !!c.limitUnknown,
+      payDay: Number(c.payDay)||3,
+      hidden: !!c.hidden,
+      owed: round2((Number(c.balance)||0) + (typeof cardOpsOutstandingFor === 'function' ? cardOpsOutstandingFor(c.id, w) : 0))
+    })),
     cardPayments: (w.cardPayments||[]).map(p=>({ ...p, cardUid: cardUidOf(p.cardId) })),
     salary: { config: w.salaryConfig || {}, months: w.salaryMonths || {} },
     budgets: w.budgets || [],

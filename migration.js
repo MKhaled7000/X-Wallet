@@ -506,6 +506,21 @@ function mmbakApplyExtras(extra, ctx){
     }
     applied++;
   }
+  /* V15.3.267: ملفنا بيحمل المستحق الحقيقي لكل بطاقة جوه x_wallet_extra.
+     بنستخدمه بعد ما العمليات اتحمّلت، فالبطاقة اللي حدها صفر/غير معروف
+     (المتاح بتاعها 0 في ASSETS) بترجع بدينها الصح بدل ما يضيع.
+     ملفات ماني مانجير مفيهاش extra فبتتقرا زي ما هي. */
+  if(Array.isArray(extra.cards)){
+    for(const rec of extra.cards){
+      const card = ctx.cardMap.get(String(rec && rec.uid || ''));
+      if(!card) continue;
+      const owed = Number(rec.owed);
+      if(!isFinite(owed)) continue;
+      const ops = typeof cardOpsOutstandingFor === 'function' ? cardOpsOutstandingFor(card.id) : 0;
+      card.balance = round2(owed - ops);
+    }
+    applied++;
+  }
   if(Array.isArray(extra.cardPayments)){
     const rows = [];
     for(const payment of extra.cardPayments){
