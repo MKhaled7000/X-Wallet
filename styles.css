@@ -9106,3 +9106,106 @@ html body #statementFullModal header.top .utb-ico-btn svg{
   width:19px !important;
   height:19px !important;
 }
+
+/* =========================================================================
+   V15.3.262 — دفعة محمد (٦ ملاحظات، أمره «نفذ التحديث»):
+   1) شريط الإجماليات كان بيلتصق عند top:50px ومكانه الطبيعي 52 → قفزة 2px
+      أول ما تبدأ تسكرول. بقى يلتصق عند calc(var(--xw-hdr-h) + 14px) = 52.
+   2) هيدر إضافة معاملة بقى زي هيدر السجل: العنوان 12px/300 وحشو 12،
+      وصف التبويبات (دخل/مصروف/تحويل) 38 بدل 46.
+   3) الكروت أعرض: هامش الصفحة 18px → 12px (الكارت 366 على 390، و336 على 360).
+      الشريط والفريمات والأشرطة اللي كانت بتتعوّض على 18px اتعوّضت على
+      --xw-gutter، فمفيش سكرول أفقي (كان 6px في البريفيو).
+   4) اسم الحساب/البطاقة 11px وزن 300 زي صف السجل (كان 12px/400).
+      المبالغ زي ما هي (12px/400) لأنها مطابقة للسجل أصلاً.
+   5) فريم 1px solid var(--line) حوالين كارت الحسابات وكارت البطاقات،
+      نفس فريم كارت اليوم في السجل (الراديوس 8 مطابق أصلاً).
+   6) خط صفحة المزيد (أسماء القوائم) 11px/300 زي السجل (كان 12.5px/400).
+   ========================================================================= */
+:root{--xw-gutter:12px}
+
+/* 1) شريط الإجماليات: يلتصق في مكانه الطبيعي بالظبط */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card{
+  top:calc(var(--xw-hdr-h) + 14px)!important;
+}
+
+/* 2) هيدر إضافة معاملة = هيدر السجل */
+html body #qmHeaderTitle.utb-tab-btn{
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+  padding:0 12px!important;
+  border-radius:10px!important;
+  font-size:12px!important;
+  font-weight:300!important;
+}
+html body #quickModal .mm-type-tabs.qm-sym-tabs,
+html body #quickModal .mm-type-tabs{
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+}
+html body #quickModal .mm-type-tabs.qm-sym-tabs .mm-tab{
+  height:100%!important;
+  min-height:0!important;
+  font-size:12px!important;
+  font-weight:300!important;
+}
+
+/* 3) هامش الصفحة 12px على كل الصفحات والشيتات الكاملة */
+html body .app{
+  padding:14px var(--xw-gutter) 84px!important;
+}
+html body .modal.fullpage-modal .sheet.fullpage-sheet,
+html body #settingsSubModal .sheet.fullpage-sheet{
+  padding:14px var(--xw-gutter) 84px!important;
+}
+/* الفريمات اللي كانت بتطلع 18px برّه الكارت (خلفية الشريط والخط) */
+html body :is(#trans,#analytics,#wallet) .mm-stats-card::before{
+  left:calc(-1 * var(--xw-gutter))!important;
+  right:calc(-1 * var(--xw-gutter))!important;
+}
+html body #trans .mm-stats-card::after{
+  left:calc(-1 * var(--xw-gutter))!important;
+  right:calc(-1 * var(--xw-gutter))!important;
+}
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet,#commitments) .mm-stats-card::after,
+html body #settings .xw-more-app-strip::after{
+  left:calc(-1 * var(--xw-gutter) - var(--xw-edge-margin))!important;
+  right:calc(-1 * var(--xw-gutter) - var(--xw-edge-margin))!important;
+}
+/* شريط الدخل/المصروفات/الصافي: يفضل full-bleed على العرض الكامل */
+html[data-theme] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stats{
+  margin-inline:calc(-1 * (var(--xw-gutter) + 10px) - var(--xw-edge-margin,0px))!important;
+  width:calc(100% + 2 * (var(--xw-gutter) + 10px) + 2 * var(--xw-edge-margin,0px))!important;
+}
+/* خلفية هيدر إضافة معاملة كانت بتعوّض 18px */
+html body #quickModal#quickModal header.top,
+html body #quickModal#quickModal .sheet.fullpage-sheet > header.top.top{
+  margin-inline:calc(-1 * var(--xw-gutter))!important;
+  width:calc(100% + 2 * var(--xw-gutter))!important;
+  padding-inline:var(--xw-gutter)!important;
+}
+/* وضع «عرض كروت الأيام: كامل» كان بيعوّض 18px برضه */
+html[data-day-width="full"] body :is(#trans,#analytics) .day-group,
+html[data-theme="mizan"]:not([data-day-width="frame"]) body :is(#trans,#analytics) .day-group{
+  margin-inline:calc(-1 * var(--xw-gutter))!important;
+}
+
+/* 4) اسم الحساب/البطاقة زي صف السجل */
+html body #accountsList .listitem .info b,
+html body #cardsList .listitem .info b{
+  font-size:11px!important;
+  font-weight:300!important;
+}
+
+/* 5) فريم كارت الحسابات وكارت البطاقات = فريم كارت اليوم */
+html body #wallet .wallet-section-card{
+  border:1px solid var(--line)!important;
+}
+
+/* 6) صفحة المزيد: أسماء القوائم زي السجل */
+html body #settings .more-menu-name{
+  font-size:11px!important;
+  font-weight:300!important;
+}
