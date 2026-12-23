@@ -9211,7 +9211,7 @@ html body #settings .more-menu-name{
 }
 
 /* =========================================================================
-   V15.3.263 (مسودة — مستنية أمر محمد) — إصلاحات بعد نشر 262:
+   V15.3.263 — إصلاحات بعد 262 (أمر محمد «نفذ»):
    1) كشف الحساب مكانش بيسكرول خالص (موجود من 259/260، مش من 262): الفيد كان
       overflow-y:visible وflex:0 0 auto جوه شيت overflow:hidden بارتفاع الشاشة،
       فالمحتوى الطويل بيتقص ومفيش أي عنصر بيسكرول. الفيد بقى هو اللي بيسكرول.
@@ -9243,4 +9243,20 @@ html body #quickModal#quickModal .mm-type-tabs.qm-sym-tabs > .mm-tab{
 html body #wallet #accountsSectionCard.wallet-section-card,
 html body #wallet #cardsSectionCard.wallet-section-card{
   border:1px solid var(--line)!important;
+}
+
+/* 2) قفزة الشريط: الـtop الثابت 52 مضبوط على هيدر 46 + 6، لكن على الأجهزة اللي
+   فيها safe-area (شريط حالة/نتش) الهيدر بيطول بالـinset والشريط بيفضل 52 فيتحرك
+   فرق الـinset. بقى الـtop بيزوّد نفس الـinset فالمسافة تفضل 6px بالظبط. */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card{
+  top:calc(var(--xw-hdr-h) + 14px + env(safe-area-inset-top,0px))!important;
+}
+/* 3) كشف الحساب: مفيش فراغ فوق سطر التاريخ — يبدأ تحت الهيدر على طول */
+html body #statementFullModal #stmtTransactionsFeed{
+  padding-top:0!important;
+}
+/* 4) الصفوف الملونة جوه كارتي المحفظة: 4px جوه كل جنب (الصف 358 والكارت 366) */
+html body #wallet #accountsSectionCard .wallet-section-body,
+html body #wallet #cardsSectionCard .wallet-section-body{
+  padding:0 4px!important;
 }
