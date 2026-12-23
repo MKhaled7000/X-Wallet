@@ -384,9 +384,10 @@ else bindStmtStatsLongPress();
 /* XW-STMT-HEADER-END */
 
 function openStatement(kind, list, id){
-  const ent = (list||[]).find(a=>String(a.id)===String(id));
-  if(!ent) return;
-  activeStatementState = { kind, id:ent.id, year:activeYear, month:activeMonth, mode:'monthly' };
+  const allMode = (id === null || id === undefined || id === '');
+  const ent = allMode ? null : (list||[]).find(a=>String(a.id)===String(id));
+  if(!allMode && !ent) return;
+  activeStatementState = { kind, id: allMode ? null : ent.id, year:activeYear, month:activeMonth, mode:'monthly' };
   stmtAdvFilter = { dateFrom:'', dateTo:'', amountFrom:'', amountTo:'', type:'', cat:'' };
   try{ updateStmtFilterUI(); }catch(_){}
   setv('stmtSearchInp', '');
@@ -400,6 +401,8 @@ function openStatement(kind, list, id){
   try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
 }
 function openAccountStatement(id){ openStatement('account', state.accounts, id); }
+/* كشف الحساب في وضع "كل الحسابات": نفس صفوف السجل ونفس الإجماليات. */
+function openAllAccountsStatement(){ openStatement('account', null, null); }
 function openCardStatement(cardId){ openStatement('card', state.cards, cardId); }
 
 function closeFullStatementModal(){
@@ -464,21 +467,22 @@ function renderFullStatementModalContent(){
   const stmtQ = (document.getElementById('stmtSearchInp')?.value || '').trim().toLowerCase();
 
   if(kind === 'account'){
-    acc = (state.accounts||[]).find(a=>String(a.id)===String(id)) || null;
-    document.getElementById('stmtModalTitle').textContent = acc ? acc.name : 'الحساب';
+    const allMode = !id;
+    acc = allMode ? null : ((state.accounts||[]).find(a=>String(a.id)===String(id)) || null);
+    document.getElementById('stmtModalTitle').textContent = allMode ? 'كل الحسابات' : (acc ? acc.name : 'الحساب');
 
     const txItems = activeStatementItems(state.transactions)
-      .filter(t => txMatchesAccount(t, id) && (isYearly ? String(t.date||'').startsWith(yStr) : monthKey(t.date)===ym))
+      .filter(t => (allMode || txMatchesAccount(t, id)) && (isYearly ? String(t.date||'').startsWith(yStr) : monthKey(t.date)===ym))
       .map((x, idx)=>({...x, _kind:'tx', _order:getItemTimestampOrder(x, idx)}));
 
     const ledItems = activeStatementItems(state.ledger)
-      .filter(l => (String(l.from)===String(id) || String(l.to)===String(id)) && (isYearly ? String(l.date||'').startsWith(yStr) : monthKey(l.date)===ym))
+      .filter(l => (allMode || String(l.from)===String(id) || String(l.to)===String(id)) && (isYearly ? String(l.date||'').startsWith(yStr) : monthKey(l.date)===ym))
       .map((l, idx)=>{
         const fromA = transferPartyName(l.from, isEn?'Cash':'كاش');
         const toA = transferPartyName(l.to, isEn?'Cash':'كاش');
-        const isFrom=String(l.from)===String(id);
-      const ledgerCurrency=String(isFrom?(l.fromCurrency||l.currency||acc?.currency||'EGP'):(l.toCurrency||l.currency||acc?.currency||'EGP')).toUpperCase();
-      const ledgerAmount=l.type==='transfer'?(isFrom?(l.fromAmount??l.amount):(l.toAmount??l.amount)):Number(l.delta??l.amount)||0;
+        const isFrom=!allMode && String(l.from)===String(id);
+      const ledgerCurrency=String(allMode?(l.currency||l.fromCurrency||'EGP'):(isFrom?(l.fromCurrency||l.currency||acc?.currency||'EGP'):(l.toCurrency||l.currency||acc?.currency||'EGP'))).toUpperCase();
+      const ledgerAmount=allMode?(l.type==='transfer'?Number(l.amount)||0:Number(l.delta??l.amount)||0):(l.type==='transfer'?(isFrom?(l.fromAmount??l.amount):(l.toAmount??l.amount)):Number(l.delta??l.amount)||0);
       const hasLinkedFee=isFrom&&(state.transactions||[]).some(t=>!t.deletedAt&&(String(t.id)===String(l.feeTransactionId||'')||String(t.linkedTransferLedgerId||'')===String(l.id)));
       const feeCurrency=String(l.feeCurrency||l.fromCurrency||l.currency||acc?.currency||'EGP').toUpperCase();
       const feeTxt = isFrom&&(Number(l.fee)||0)>0&&!hasLinkedFee ? ` (${isEn?'Fee':'رسوم'}: ${fmt(l.fee)} ${feeCurrency})` : '';
@@ -595,8 +599,16 @@ function renderFullStatementModalContent(){
   combined.sort(compareTxNewestFirst);
 
   // Calculate Income, Expenses, and Net for the statement period (4.1)
+  const stmtAllMode = (kind === 'account' && !id);
   let stmtInc = 0, stmtExp = 0;
   for(const it of combined){
+    if(stmtAllMode){
+      if(it._kind === 'ledger') continue; /* التحويل مش دخل ولا مصروف، زي السجل */
+      const baseAmt = (typeof amountForBaseCurrency === 'function') ? amountForBaseCurrency(it) : (Number(it.amount)||0);
+      if(it.type === 'income') stmtInc += baseAmt;
+      else if(isActualExpenseTx(it)) stmtExp += baseAmt;
+      continue;
+    }
     if(kind === 'account'){
       if(it._kind === 'ledger'){
         const impact=accountStatementLedgerImpact(it,id,acc?.currency||'EGP');
@@ -866,6 +878,7 @@ function saveFullAccountCardForm(){
 function openStatementEntitySwitcher(){
   const curKind = activeStatementState?.kind || 'account';
   const curId = String(activeStatementState?.id || '');
+  const allBtn = `<button type="button" class="cs-opt-btn ${!curId?'selected':''}" onclick="closeAppDialog();openAllAccountsStatement()"><span>🗂 كل الحسابات</span><span>${!curId?'●':'○'}</span></button>`;
   const accBtns = (state.accounts || []).filter(a=>!a.hidden).map(a => {
     const sel = (curKind === 'account' && String(a.id) === curId);
     return `<button type="button" class="cs-opt-btn ${sel?'selected':''}" onclick="closeAppDialog();openAccountStatement('${escJs(a.id)}')"><span>🏦 ${esc(a.name)}</span><span>${sel?'●':'○'}</span></button>`;
@@ -874,8 +887,8 @@ function openStatementEntitySwitcher(){
     const sel = (curKind === 'card' && String(c.id) === curId);
     return `<button type="button" class="cs-opt-btn ${sel?'selected':''}" onclick="closeAppDialog();openCardStatement('${escJs(c.id)}')"><span>${esc(c.name)}</span><span>${sel?'●':'○'}</span></button>`;
   }).join('');
-  const editBtn = `<button type="button" class="cs-opt-btn" style="border-bottom:1px solid var(--line2)" onclick="closeAppDialog();editCurrentStatementEntity()"><span>✎ تعديل</span><span></span></button>`;
-  const html = `<div class="cs-opt-list">${editBtn}${accBtns}${cardBtns}</div>`;
+  const editBtn = curId ? `<button type="button" class="cs-opt-btn" style="border-bottom:1px solid var(--line2)" onclick="closeAppDialog();editCurrentStatementEntity()"><span>✎ تعديل</span><span></span></button>` : '';
+  const html = `<div class="cs-opt-list">${editBtn}${allBtn}${accBtns}${cardBtns}</div>`;
   showAppCustomForm('اختر الحساب أو البطاقة', html, null, true);
 }
 

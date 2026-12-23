@@ -2948,7 +2948,8 @@ body, button, input, select, textarea {
   margin: 0 !important;
   width: 100% !important;
 }
-.mm-inline-search-bar input#actSearch::-webkit-search-cancel-button {
+.mm-inline-search-bar input#actSearch::-webkit-search-cancel-button,
+.mm-inline-search-bar input#stmtSearchInp::-webkit-search-cancel-button {
   -webkit-appearance: none !important;
   appearance: none !important;
   display: none !important;
@@ -9045,4 +9046,32 @@ html body #statementFullModal #stmtTransactionsFeed{
   overflow-y:visible!important;
   flex:0 0 auto!important;
   padding-bottom:0!important;
+}
+
+/* =========================================================================
+   V15.3.260 — كشف الحساب ياخد نفس مقاسات هيدر السجل بالظبط (قياس فعلي على 390):
+   نفس ارتفاع الهيدر 54، نفس الفريم 162×46، الأيقونات 46×46 بدون فريم داخلي،
+   نفس سهم الشهر 18×35، نفس خط الشهر 12px، ونفس مسافة 6px قبل شريط الإجماليات
+   (كان فيه 2px فوق الهيدر و8px تحته فالشريط كان بينزل 10px).
+   ========================================================================= */
+html body #statementFullModal header.top,
+html body #statementFullModal#statementFullModal header.top,
+html body #statementFullModal#statementFullModal .sheet.fullpage-sheet > header.top.top{
+  margin:0 !important;
+  gap:6px !important;
+}
+html body #statementFullModal header.top .xw-ico-frame .utb-ico-btn{
+  border:0 !important;
+  border-radius:10px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html body #statementFullModal header.top .ym-stepper .step-arrow{
+  width:18px !important;
+  min-width:18px !important;
+  height:35px !important;
+  padding-inline:0 !important;
+}
+html body #statementFullModal header.top .ym-stepper .step-label{
+  font-size:12px !important;
 }
