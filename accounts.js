@@ -219,6 +219,170 @@ function updateStmtFilterUI(){
 }
 
 
+/* XW-STMT-HEADER-START */
+function stmtHasAnyFilter(){
+  return !!(stmtAdvFilter.dateFrom || stmtAdvFilter.dateTo || stmtAdvFilter.amountFrom || stmtAdvFilter.amountTo || stmtAdvFilter.type || stmtAdvFilter.cat);
+}
+function stmtRerender(){
+  try{ updateStmtFilterUI(); }catch(_){}
+  document.getElementById('stmtBtnFilter')?.classList.toggle('active', stmtHasAnyFilter());
+  document.getElementById('stmtSearchFilterBtn')?.classList.toggle('active', stmtHasAnyFilter());
+  try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
+}
+function onStmtSearchInput(){
+  const inp = document.getElementById('stmtSearchInp');
+  const clr = document.getElementById('btnClearStmtSearch');
+  if(clr) clr.style.display = (inp && inp.value.trim()) ? 'flex' : 'none';
+  try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
+}
+function clearStmtSearch(){
+  const inp = document.getElementById('stmtSearchInp');
+  if(inp){ inp.value = ''; inp.blur(); }
+  const clr = document.getElementById('btnClearStmtSearch');
+  if(clr) clr.style.display = 'none';
+  try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
+}
+function toggleStmtSearchBar(){
+  const row = document.getElementById('stmtSearchRow');
+  const btn = document.getElementById('stmtBtnSearch');
+  const inp = document.getElementById('stmtSearchInp');
+  if(!row) return;
+  const opening = row.style.display === 'none';
+  row.style.display = opening ? 'flex' : 'none';
+  btn?.classList.toggle('active', opening);
+  if(opening){
+    try{ history.pushState({xwGuard:2, xwSearch:1}, ''); }catch(_){}
+    setTimeout(()=>inp?.focus(), 40);
+  } else {
+    if(inp){ inp.value = ''; inp.blur(); }
+    const clr = document.getElementById('btnClearStmtSearch');
+    if(clr) clr.style.display = 'none';
+    try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
+  }
+}
+function toggleStmtFilterGrid(){
+  const box = document.getElementById('stmtFilterBox');
+  const btn = document.getElementById('stmtBtnFilter');
+  if(!box) return;
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  btn?.classList.toggle('active', open || stmtHasAnyFilter());
+  document.getElementById('stmtSearchFilterBtn')?.classList.toggle('active', open || stmtHasAnyFilter());
+  if(open){ try{ history.pushState({xwGuard:2, xwFilter:1}, ''); }catch(_){} }
+  try{ updateStmtFilterUI(); }catch(e){}
+}
+function handleStmtFilterCardTap(kind){
+  if(kind === 'date' && (stmtAdvFilter.dateFrom || stmtAdvFilter.dateTo)){ stmtAdvFilter.dateFrom = ''; stmtAdvFilter.dateTo = ''; stmtRerender(); return; }
+  if(kind === 'amount' && (stmtAdvFilter.amountFrom || stmtAdvFilter.amountTo)){ stmtAdvFilter.amountFrom = ''; stmtAdvFilter.amountTo = ''; stmtRerender(); return; }
+  if(kind === 'type' && stmtAdvFilter.type){ stmtAdvFilter.type = ''; stmtRerender(); return; }
+  if(kind === 'cat' && stmtAdvFilter.cat){ stmtAdvFilter.cat = ''; stmtRerender(); return; }
+  openStmtFilterPrompt(kind);
+}
+function openStmtFilterPrompt(kind){
+  if(kind === 'date'){
+    const defStart = stmtAdvFilter.dateFrom || today();
+    const defEnd = stmtAdvFilter.dateTo || today();
+    const html = `
+      <div class="c-list">
+        <div class="c-row" onclick="openNativeInputPicker('stmtFltDateFromInp')">
+          <label>من تاريخ</label>
+          <div class="picker-trigger" style="position:relative">
+            <b id="stmtFltFromDisp" dir="ltr">${formatDateDMY(defStart)}</b>
+            <input id="stmtFltDateFromInp" type="hidden" value="${esc(defStart)}" onchange="document.getElementById('stmtFltFromDisp').textContent=formatDateDMY(this.value)">
+          </div>
+        </div>
+        <div class="c-row" onclick="openNativeInputPicker('stmtFltDateToInp')">
+          <label>إلى تاريخ</label>
+          <div class="picker-trigger" style="position:relative">
+            <b id="stmtFltToDisp" dir="ltr">${formatDateDMY(defEnd)}</b>
+            <input id="stmtFltDateToInp" type="hidden" value="${esc(defEnd)}" onchange="document.getElementById('stmtFltToDisp').textContent=formatDateDMY(this.value)">
+          </div>
+        </div>
+      </div>
+    `;
+    showAppCustomForm('فلترة بالتاريخ (من : إلى)', html, ()=>{
+      stmtAdvFilter.dateFrom = val('stmtFltDateFromInp') || '';
+      stmtAdvFilter.dateTo = val('stmtFltDateToInp') || '';
+      stmtRerender();
+      return true;
+    });
+    return;
+  }
+  if(kind === 'amount'){
+    const html = `
+      <div class="c-list">
+        <div class="c-row"><label>من مبلغ</label><input id="stmtFltAmtFromInp" type="number" step="0.01" placeholder="0" value="${esc(stmtAdvFilter.amountFrom||'')}"></div>
+        <div class="c-row"><label>إلى مبلغ</label><input id="stmtFltAmtToInp" type="number" step="0.01" placeholder="اختياري" value="${esc(stmtAdvFilter.amountTo||'')}"></div>
+      </div>
+    `;
+    showAppCustomForm('فلترة بالمبلغ (من : إلى)', html, ()=>{
+      stmtAdvFilter.amountFrom = String(val('stmtFltAmtFromInp')||'').trim();
+      stmtAdvFilter.amountTo = String(val('stmtFltAmtToInp')||'').trim();
+      stmtRerender();
+      return true;
+    });
+    return;
+  }
+  if(kind === 'type'){
+    const opts = [
+      { id:'income', name:'دخل' },
+      { id:'expense', name:'مصروفات' },
+      { id:'transfer', name:'تحويلات' }
+    ];
+    const listHtml = `<div class="cs-opt-list">` + opts.map(o=>`
+      <button type="button" class="cs-opt-btn ${stmtAdvFilter.type===o.id?'selected':''}" onclick="stmtAdvFilter.type='${escJs(o.id)}';closeAppDialog();stmtRerender()">
+        <span>${esc(o.name)}</span><span>${stmtAdvFilter.type===o.id?'●':'○'}</span>
+      </button>
+    `).join('') + `</div>`;
+    showAppCustomForm('فلترة بالنوع', listHtml, null, true);
+    return;
+  }
+  if(kind === 'cat'){
+    let cats = [];
+    try{
+      cats = [...new Set((activeStatementItems(state.transactions)||[]).map(t=>String(t.category||'').trim()).filter(Boolean))].sort();
+    }catch(_){ cats = []; }
+    const listHtml = cats.length
+      ? `<div class="cs-opt-list">` + cats.map(c=>`
+          <button type="button" class="cs-opt-btn ${stmtAdvFilter.cat===c?'selected':''}" onclick="stmtAdvFilter.cat='${escJs(c)}';closeAppDialog();stmtRerender()">
+            <span>${esc(c)}</span><span>${stmtAdvFilter.cat===c?'●':'○'}</span>
+          </button>
+        `).join('') + `</div>`
+      : `<div style="padding:14px;text-align:center;color:var(--muted)">لا أقسام في هذا الشهر</div>`;
+    showAppCustomForm('فلترة بالقسم', listHtml, null, true);
+    return;
+  }
+}
+
+/* ضغطة طويلة على كارت الإجماليات في كشف الحساب = مبدّل الحسابات/البطاقات */
+var _stmtLpTimer = null;
+var _stmtLpFired = false;
+function _stmtLpStart(){
+  _stmtLpFired = false;
+  clearTimeout(_stmtLpTimer);
+  _stmtLpTimer = setTimeout(()=>{
+    _stmtLpFired = true;
+    try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
+    openStatementEntitySwitcher();
+  }, 550);
+}
+function _stmtLpEnd(){ clearTimeout(_stmtLpTimer); _stmtLpTimer = null; }
+function _stmtLpBlockClick(ev){
+  if(_stmtLpFired){ _stmtLpFired = false; ev.preventDefault(); ev.stopPropagation(); }
+}
+function bindStmtStatsLongPress(){
+  const card = document.querySelector('#statementFullModal .mm-stats-card');
+  if(!card || card.dataset.stmtLp === '1') return;
+  card.dataset.stmtLp = '1';
+  card.addEventListener('pointerdown', _stmtLpStart);
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => card.addEventListener(ev, _stmtLpEnd));
+  card.addEventListener('click', _stmtLpBlockClick, true);
+  card.addEventListener('contextmenu', ev => { if(_stmtLpFired){ ev.preventDefault(); _stmtLpFired = false; } });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindStmtStatsLongPress);
+else bindStmtStatsLongPress();
+/* XW-STMT-HEADER-END */
+
 function openStatement(kind, list, id){
   const ent = (list||[]).find(a=>String(a.id)===String(id));
   if(!ent) return;
@@ -226,6 +390,12 @@ function openStatement(kind, list, id){
   stmtAdvFilter = { dateFrom:'', dateTo:'', amountFrom:'', amountTo:'', type:'', cat:'' };
   try{ updateStmtFilterUI(); }catch(_){}
   setv('stmtSearchInp', '');
+  const _sr = document.getElementById('stmtSearchRow'); if(_sr) _sr.style.display = 'none';
+  const _fb = document.getElementById('stmtFilterBox'); if(_fb) _fb.style.display = 'none';
+  document.getElementById('stmtBtnSearch')?.classList.remove('active');
+  document.getElementById('stmtBtnFilter')?.classList.remove('active');
+  const _cl = document.getElementById('btnClearStmtSearch'); if(_cl) _cl.style.display = 'none';
+  try{ bindStmtStatsLongPress(); }catch(_){}
   document.getElementById('statementFullModal')?.classList.add('show');
   try{ renderFullStatementModalContent(); }catch(e){ console.warn(e); }
 }
@@ -704,7 +874,8 @@ function openStatementEntitySwitcher(){
     const sel = (curKind === 'card' && String(c.id) === curId);
     return `<button type="button" class="cs-opt-btn ${sel?'selected':''}" onclick="closeAppDialog();openCardStatement('${escJs(c.id)}')"><span>${esc(c.name)}</span><span>${sel?'●':'○'}</span></button>`;
   }).join('');
-  const html = `<div class="cs-opt-list">${accBtns}${cardBtns}</div>`;
+  const editBtn = `<button type="button" class="cs-opt-btn" style="border-bottom:1px solid var(--line2)" onclick="closeAppDialog();editCurrentStatementEntity()"><span>✎ تعديل</span><span></span></button>`;
+  const html = `<div class="cs-opt-list">${editBtn}${accBtns}${cardBtns}</div>`;
   showAppCustomForm('اختر الحساب أو البطاقة', html, null, true);
 }
 

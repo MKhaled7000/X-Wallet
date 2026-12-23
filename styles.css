@@ -8968,34 +8968,35 @@ html body :is(input,textarea,select):focus-visible{
   box-shadow:none!important;
 }
 
-/* 12) الحسابات/البطاقات: عمود واحد بعرض الدوك، وكل عنصر سطر سفلي بنفس الطول والسمك */
+/* 12) الحسابات/البطاقات: شبكة 3 أعمدة زي 255 (المربعات رجعت)، والمختار خط سفلي بس */
 html body #qmBottomDock #qmAccGrid,
 html body #qmBottomDock #qmToAccGrid{
-  padding-inline:11px!important;
+  padding-inline:12px!important;
 }
 html body #qmAccGrid .quick-grid,
 html body #qmToAccGrid .quick-grid{
-  grid-template-columns:1fr!important;
-  gap:0!important;
-  padding:0!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  padding:2px!important;
 }
 html body #qmBottomDock .qg-item,
 html body #quickModal .qg-item{
   background:transparent!important;
-  border:0!important;
-  border-bottom:1px solid var(--line)!important;
-  border-radius:0!important;
+  border:1px solid var(--line2)!important;
+  border-radius:var(--xw-frame-r)!important;
   box-shadow:none!important;
-  justify-content:flex-start!important;
-  padding-inline:2px!important;
-  text-align:right!important;
+  justify-content:center!important;
+  text-align:center!important;
+  padding-inline:10px!important;
+  height:var(--xw-frame-h)!important;
+  min-height:var(--xw-frame-h)!important;
+  white-space:nowrap!important;
 }
 html[data-theme] body #qmBottomDock .qg-item.selected,
 html[data-theme] body #quickModal .qg-item.selected{
   background:transparent!important;
-  border:0!important;
-  border-bottom:1px solid var(--line)!important;
-  border-radius:0!important;
+  border:1px solid var(--line2)!important;
+  border-radius:var(--xw-frame-r)!important;
   box-shadow:inset 0 -2px 0 0 var(--mint)!important;
   color:var(--mint)!important;
 }
@@ -9003,9 +9004,45 @@ html[data-theme] body #qmBottomDock .qg-item.selected :is(span,small),
 html[data-theme] body #quickModal .qg-item.selected :is(span,small){
   color:var(--mint)!important;
 }
-
 /* 13) V15.3.258: خط الحقل نفسه (border-bottom بتاع الـinput) بيتشال — الخط السفلي بيبقى خط الصف بس */
 html body #quickModal .c-row :is(input,textarea){
   border-bottom:0!important;
   box-shadow:none!important;
+}
+
+/* 14) V15.3.259: هيدر كشف الحساب يبقى نسخة من هيدر السجل (نفس الأيقونات ونفس الترتيب) */
+html body #statementFullModal header.top{justify-content:space-between!important;column-gap:8px!important}
+html body #statementFullModal header.top > .utb-right{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0!important;min-width:0!important}
+html body #statementFullModal header.top .utb-left{display:none!important}
+html body #statementFullModal .mm-stats-card{margin-top:6px!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+html body #statementFullModal header.top .utb-right .ym-stepper{order:0!important;margin-inline:0!important}
+html body #statementFullModal header.top .xw-ico-frame{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  height:var(--xw-hdr-h)!important;min-height:var(--xw-hdr-h)!important;
+  padding:0 6px!important;box-sizing:border-box!important;
+  border:1px solid var(--line2)!important;border-radius:var(--xw-frame-r)!important;
+  background:transparent!important;flex:0 0 auto!important;
+}
+html body #statementFullModal header.top .xw-ico-frame .utb-ico-btn{order:0!important;position:static!important;margin:0!important}
+html body #statementFullModal header.top .xw-ico-frame{order:1!important;margin:0!important}
+html body #statementFullModal #stmtSearchRow{margin:0 0 6px!important}
+html body #statementFullModal #stmtFilterBox{margin:0 0 6px!important}
+html body .mm-filter-chips-grid.four-in-row{direction:ltr;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;padding:0!important}
+html body .mm-filter-chips-grid.four-in-row .mm-f-card{min-height:34px!important;padding:4px 2px!important;border-radius:8px!important}
+html body .mm-filter-chips-grid.four-in-row .mm-f-lbl{font-size:.66rem!important;font-weight:400!important}
+html body .mm-filter-chips-grid.four-in-row .mm-f-val{font-size:.6rem!important}
+html body .mm-filter-chips-grid.four-in-row .mm-f-val:empty{display:none!important}
+
+/* 15) V15.3.259: توحيد مقاسات شريط الدخل/المصروفات/الصافي وكروت الأيام بين السجل وكشف الحساب */
+html[data-theme] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stats,
+html[data-theme="mizan"] body :is(#trans,#analytics,#wallet,#commitments,#statementFullModal) .mm-stats-card .mm-stats{
+  margin-inline:calc(-28px - var(--xw-edge-margin,0px))!important;
+  width:calc(100% + 56px + 2 * var(--xw-edge-margin,0px))!important;
+  max-width:none!important;
+  flex:0 0 auto!important;
+}
+html body #statementFullModal #stmtTransactionsFeed{
+  overflow-y:visible!important;
+  flex:0 0 auto!important;
+  padding-bottom:0!important;
 }
