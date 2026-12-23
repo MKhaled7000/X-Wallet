@@ -9278,3 +9278,17 @@ html body #wallet #cardsList .listitem .info b{
   font-size:11px!important;
   font-weight:300!important;
 }
+
+/* =========================================================================
+   V15.3.265 — سبب قفزة الشريط الحقيقي: مكانه الطبيعي 66px (هيدر 46 + مسافة 14
+   تحت الهيدر + 6 فوق الشريط) والالتصاق كان عند 52، فأول ما تسكرول الشريط
+   بيقفز 14px لفوق. الالتصاق بقى 66 = calc(--xw-hdr-h + 28px) فمفيش حركة.
+   + خط صفحة المزيد أكبر درجة (12px) مع وزن 300 زي السجل.
+   ========================================================================= */
+html[data-theme][data-mode] body :is(#trans,#analytics,#wallet) .mm-stats-card{
+  top:calc(var(--xw-hdr-h) + 28px + env(safe-area-inset-top,0px))!important;
+}
+html body #settings .more-menu-name{
+  font-size:12px!important;
+  font-weight:300!important;
+}
