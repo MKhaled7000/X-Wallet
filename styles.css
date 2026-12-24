@@ -9302,3 +9302,137 @@ html[data-theme][data-mode] body #settings .xw-more-app-strip.xw-more-app-strip:
   left:calc(-1 * var(--xw-gutter))!important;
   right:calc(-1 * var(--xw-gutter))!important;
 }
+
+/* ==========================================================================
+   V15.3.267 — batch (single release, ordered by Mohamed):
+   1) Accounts/cards cards: one frame, header band inside it (option 2).
+   2) Analytics coloured rows: 4px inset inside the cream card.
+   3) Quick-add fields: one green underline only (2px, same length).
+   4) Space above the month bar: 18px -> 8px (all pages).
+   5) More page: 2-up tile grid, bold names, coloured icon chips, no group headings.
+   ========================================================================== */
+
+/* 1) accounts / cards: single frame + header band inside it */
+html body #wallet#wallet#wallet#wallet .wallet-section-card{
+  border-radius:10px!important;
+  outline:1px solid var(--line)!important;
+  outline-offset:-1px!important;
+  overflow:hidden!important;
+}
+html body #wallet#wallet#wallet#wallet .wallet-table-head{
+  margin:0!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  padding:0 10px!important;
+}
+
+/* 2) analytics: coloured rows keep a 4px margin inside the cream card */
+html body #analytics#analytics #repCatBreakdownList#repCatBreakdownList{
+  padding-left:4px!important;
+  padding-right:4px!important;
+}
+
+/* 3) one underline per field (no doubled indicator on picker rows) */
+html body #quickModal#quickModal .qm-form-scroll .c-row.focused-row{
+  border-bottom-color:transparent!important;
+}
+
+/* 4) space above the month bar */
+html body .app.app{padding-top:8px!important}
+html body .modal.fullpage-modal .sheet.fullpage-sheet,
+html body #settingsSubModal .sheet.fullpage-sheet{padding-top:8px!important}
+html body #mainUnifiedHeader#mainUnifiedHeader.unified-top-bar,
+html body .modal.fullpage-modal.fullpage-modal .sheet.fullpage-sheet.fullpage-sheet > header.top.top,
+html body #settingsSubModal .sheet.fullpage-sheet.fullpage-sheet header.top.top,
+html body #statementFullModal#statementFullModal header.top,
+html body #quickModal .sheet.fullpage-sheet.fullpage-sheet > header.top.top{
+  height:calc(var(--xw-hdr-h) + 4px)!important;
+  min-height:calc(var(--xw-hdr-h) + 4px)!important;
+  max-height:calc(var(--xw-hdr-h) + 4px)!important;
+  padding:0 0 4px!important;
+}
+html body :is(#trans#trans,#analytics#analytics,#wallet#wallet) .mm-stats-card.mm-stats-card{
+  top:calc(var(--xw-hdr-h) + 18px + env(safe-area-inset-top,0px))!important;
+}
+
+/* 5) More page: tile grid */
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:10px!important;
+  padding:0 0 10px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  border-radius:0!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group,
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-rows{
+  display:contents!important;border:0!important;background:transparent!important;gap:0!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group h2{display:none!important}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-row{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:178px!important;
+  padding:12px 10px!important;
+  margin:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--panel)!important;
+  text-align:center!important;
+  box-shadow:none!important;
+  width:100%!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-row + .more-menu-row{
+  border-top:1px solid var(--line)!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-row > span:last-child{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;direction:rtl!important;text-align:center!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-icon{
+  width:50px!important;height:50px!important;min-width:50px!important;max-width:50px!important;
+  flex:0 0 50px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:16px!important;
+  background:var(--tile-a,var(--surface))!important;
+  color:var(--tile-s,var(--mint))!important;
+  font-size:0!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-icon svg{
+  width:26px!important;height:26px!important;stroke:currentColor!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-name{
+  display:block!important;
+  font-size:14.5px!important;font-weight:700!important;line-height:1.2!important;
+  text-align:center!important;white-space:normal!important;
+}
+/* per-tile colours (same order as the list) */
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(1) .more-menu-row:nth-of-type(1){--tile-a:var(--pa2);--tile-s:var(--ps2)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(1) .more-menu-row:nth-of-type(2){--tile-a:var(--pa4);--tile-s:var(--ps4)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(2) .more-menu-row:nth-of-type(1){--tile-a:var(--pa3);--tile-s:var(--ps3)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(2) .more-menu-row:nth-of-type(2){--tile-a:var(--pa1);--tile-s:var(--ps1)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(2) .more-menu-row:nth-of-type(3){--tile-a:var(--pa6);--tile-s:var(--ps6)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(3) .more-menu-row:nth-of-type(1){--tile-a:var(--pa9);--tile-s:var(--ps9)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(3) .more-menu-row:nth-of-type(2){--tile-a:var(--pa0);--tile-s:var(--ps0)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(4) .more-menu-row:nth-of-type(1){--tile-a:var(--pa10);--tile-s:var(--ps10)}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-group:nth-of-type(5) .more-menu-row:nth-of-type(1){--tile-a:var(--pa8);--tile-s:var(--ps8)}
+/* danger tile spans both columns */
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-danger .more-menu-row{
+  grid-column:1 / -1!important;
+  flex-direction:row!important;
+  gap:10px!important;
+  min-height:0!important;
+  padding:12px!important;
+  background:var(--pa8)!important;
+  border-color:var(--ps8)!important;
+}
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-danger .more-menu-row > span:last-child{width:auto!important}
