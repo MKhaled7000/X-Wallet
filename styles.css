@@ -9381,7 +9381,7 @@ html body #settings#settings#settings#settings#settings .more-menu-stack.more-me
   gap:8px!important;
   height:auto!important;
   max-height:none!important;
-  min-height:178px!important;
+  min-height:92px!important;
   padding:12px 10px!important;
   margin:0!important;
   border:1px solid var(--line)!important;
@@ -9399,20 +9399,20 @@ html body #settings#settings#settings#settings#settings .more-menu-stack.more-me
   width:100%!important;min-width:0!important;direction:rtl!important;text-align:center!important;
 }
 html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-icon{
-  width:50px!important;height:50px!important;min-width:50px!important;max-width:50px!important;
-  flex:0 0 50px!important;
+  width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;
+  flex:0 0 40px!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  border-radius:16px!important;
+  border-radius:13px!important;
   background:var(--tile-a,var(--surface))!important;
   color:var(--tile-s,var(--mint))!important;
   font-size:0!important;
 }
 html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-icon svg{
-  width:26px!important;height:26px!important;stroke:currentColor!important;
+  width:21px!important;height:21px!important;stroke:currentColor!important;
 }
 html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-name{
   display:block!important;
-  font-size:14.5px!important;font-weight:700!important;line-height:1.2!important;
+  font-size:14px!important;font-weight:700!important;line-height:1.2!important;
   text-align:center!important;white-space:normal!important;
 }
 /* per-tile colours (same order as the list) */
