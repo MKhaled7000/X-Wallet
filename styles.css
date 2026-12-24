@@ -9468,3 +9468,36 @@ html body #settings .xw-more-app-strip .xw-app-mark{
 html body #settings .xw-more-app-strip .xw-app-name{
   font-size:15px;font-weight:700;color:var(--text);
   letter-spacing:0;line-height:1;white-space:nowrap}
+
+/* ==========================================================================
+   V15.3.270 — batch (single release, ordered by Mohamed):
+   1) Analytics: coloured rows inset 4px -> 8px inside the cream card.
+   2) Log: gap between the stats strip and the first day card 8px -> 16px.
+   3) Log: empty space under the last day card before the tab bar 241px -> 79px.
+   4) More: tile names 14px -> 12px.
+   5) Wallet: accounts/cards header band 40px -> 46px (analytics rows untouched).
+   ========================================================================== */
+
+/* 1) analytics: coloured rows sit 8px inside the frame instead of 4px */
+html body #analytics#analytics #repCatBreakdownList#repCatBreakdownList{
+  padding-left:8px!important;
+  padding-right:8px!important;
+}
+
+/* 2) log: restore the gap above the first day card */
+html body #dailyTransactionsFeed#dailyTransactionsFeed{padding-top:16px!important}
+
+/* 3) log only: trim the empty tail (app 84 -> 65, body 208 -> 65) */
+html[data-tab="trans"] body .app.app{padding-bottom:65px!important}
+html[data-tab="trans"] body{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))!important}
+
+/* 4) More page: tile names one step smaller */
+html body #settings#settings#settings#settings#settings .more-menu-stack.more-menu-stack .more-menu-name{
+  font-size:12px!important;
+}
+
+/* 5) wallet: taller accounts/cards header band */
+html body #wallet#wallet#wallet#wallet :is(#accountsSectionCard,#cardsSectionCard) .wallet-table-head{
+  height:46px!important;
+  min-height:46px!important;
+}
