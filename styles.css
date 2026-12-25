@@ -9501,3 +9501,69 @@ html body #wallet#wallet#wallet#wallet :is(#accountsSectionCard,#cardsSectionCar
   height:46px!important;
   min-height:46px!important;
 }
+
+/* ==========================================================================
+   V15.3.272 — batch (Mohamed's 7 requests on 270):
+   1) Empty strip above the header deleted on every main/sub page:
+      app + fullpage sheets padding-top 8px -> 0.
+   5) Header no longer pushed on scroll: it was sticky top:0 but its
+      natural place was 8px down (the deleted strip), so it travelled
+      8px then stuck. Natural place is now 0 = sticky place, no shift.
+      Stats strip sticky top follows: header 42 + 6 gap = 48
+      (was 56 with the 8px strip), so it also sticks where it sits.
+   6) Day-card text no longer shows between header and stats strip:
+      the strip's backing (::before) now extends up behind the whole
+      header (top:-48px) with an opaque page-colour band over the
+      header+gap zone, keeping the 65% glass only over the strip
+      itself. Header position/background untouched.
+   2) Statement: empty strip above the tab bar trimmed
+      (sheet padding-bottom 80px -> 65px in index.html, same tail
+      as the log page since 270).
+   3) Analytics coloured rows: inset 8px -> 12px inside the card,
+      so % pill and amount sit further from the edges.
+   4+7) More page first two rows symmetric with other pages:
+      row 1 is the shared header (42px, frame 38px = month frame);
+      row 2 X-Wallet strip 52px/margin-top 8px -> 56px/margin-top 6px,
+      exactly the stats strip size/place on other pages
+      (starts 48px, ends 104px on every page).
+   ========================================================================== */
+
+/* 1+5) no empty strip on top, header sticks where it sits */
+html body .app.app{padding-top:0!important}
+html body .modal.fullpage-modal .sheet.fullpage-sheet,
+html body #settingsSubModal .sheet.fullpage-sheet,
+html body .sheet.fullpage-sheet{padding-top:0!important}
+html body :is(#trans#trans,#analytics#analytics,#wallet#wallet) .mm-stats-card.mm-stats-card{
+  top:calc(var(--xw-hdr-h) + 10px + env(safe-area-inset-top,0px))!important;
+}
+
+/* 6) opaque backing behind header + gap, glass kept over the strip */
+html body :is(#trans,#analytics,#wallet) .mm-stats-card::before{
+  top:-48px!important;
+  background:linear-gradient(to bottom,
+    var(--bg) 0, var(--bg) 48px,
+    color-mix(in srgb,var(--bg) 65%,transparent) 48px)!important;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body :is(#trans,#analytics,#wallet) .mm-stats-card::before{background:var(--bg)!important}
+}
+
+/* 3) analytics coloured rows further from the edges */
+html body #analytics#analytics #repCatBreakdownList#repCatBreakdownList{
+  padding-left:12px!important;
+  padding-right:12px!important;
+}
+
+/* 4+7) More: second row = stats strip size/place; title frame = month frame */
+html body #settings .xw-more-app-strip,
+html[data-theme][data-mode] body #settings .xw-more-app-strip{
+  height:56px!important;min-height:56px!important;
+  margin-top:6px!important;margin-bottom:8px!important;
+}
+html[data-tab="settings"] body #mainUnifiedHeader .utb-left > .utb-tab-btn{
+  height:var(--xw-hdr-h)!important;
+  min-height:var(--xw-hdr-h)!important;
+  max-height:var(--xw-hdr-h)!important;
+  padding:0 var(--xw-frame-px)!important;
+  border-radius:var(--xw-frame-r)!important;
+}
